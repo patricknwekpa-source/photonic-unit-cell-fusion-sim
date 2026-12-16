@@ -39,13 +39,16 @@ TFLN photonic unit cell. The planar mask baseline is
 - [`config/`](config/): shared baseline and CZ-test parameters.
 - [`04_quantum_gate/`](04_quantum_gate/): cross-phase, QuTiP, and fusion
   comparison scripts plus package-specific notes.
+- [`01_mode_profile/`](01_mode_profile/): preflight configuration template;
+  solver selection is unset and the effective-index result is intentionally
+  `null` until an external eigenmode solver is attached. See
+  [`01_mode_profile/README.md`](01_mode_profile/README.md).
 - [`gds/`](gds/): planar mask layouts. The all-in-one planar baseline is
   [`gds/monolithic_1550nm_unit_cell.gds`](gds/monolithic_1550nm_unit_cell.gds).
 - [`results/`](results/): generated fields, plots, summaries, and comparison
   tables.
-- [`assets/`](assets/): downloaded and public-facing project assets.
-- [`cad_reference/`](cad_reference/): separate 3D or projection reference CAD,
-  not the planar mask baseline.
+- [`assets/`](assets/): simulation-generated plots and project images;
+  [`assets/concept/`](assets/concept/) contains concept illustrations only.
 
 Key generated fusion reports:
 
@@ -66,7 +69,7 @@ The GDSII package uses a `500 x 250 um` unit-cell footprint and layer/datatype
 mapping `1/0` SiO2, `2/0` Si3N4, `3/0` TFLN, and `4/0` RF electrodes. The
 6-ring all-in-one mask is separate from the existing 4-ring per-layer baseline.
 
-## Running the IterSCI comparisons
+## Running the quantum gate simulation suite
 
 From the repository root:
 

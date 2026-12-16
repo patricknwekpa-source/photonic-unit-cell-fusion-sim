@@ -1,7 +1,7 @@
 """Compare entangling options for a 1550 nm Si3N4 + bonded TFLN unit cell.
 Writes results/04_quantum_gate/comparison_table.csv,
 results/04_quantum_gate/comparison_table.md, and
-results/04_quantum_gate/fusion_vs_loss.png.
+results/04_quantum_gate/fusion_vs_loss.png plus assets/fusion_vs_loss.png.
 Run from the repository root: python 04_quantum_gate/fusion_comparison.py
 """
 import csv
@@ -113,6 +113,8 @@ rows.append(dict(Candidate="Rydberg atom-mediated XPM", Type="hybrid atom-photon
 # ---------- write CSV + markdown ----------
 res = root / "results" / "04_quantum_gate"
 res.mkdir(parents=True, exist_ok=True)
+asset_plot = root / "assets" / "fusion_vs_loss.png"
+asset_plot.parent.mkdir(parents=True, exist_ok=True)
 with open(res / "comparison_table.csv", "w", newline="") as f:
     wtr = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
     wtr.writeheader(); wtr.writerows(rows)
@@ -141,6 +143,7 @@ ax.set_title("Linear-optical fusion: CZ rate vs platform efficiency")
 ax.legend(frameon=False, fontsize=8); ax.grid(alpha=0.25)
 for s in ["top", "right"]: ax.spines[s].set_visible(False)
 fig.tight_layout(); fig.savefig(res / "fusion_vs_loss.png", dpi=220, facecolor="#FFFFFF")
+fig.savefig(asset_plot, dpi=220, facecolor="#FFFFFF")
 plt.close(fig)
 
 print(open(res / "comparison_table.md").read())

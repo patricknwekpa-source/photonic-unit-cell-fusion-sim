@@ -36,16 +36,22 @@ python verify.py
 ```
 
 The verifier locates all scripts and configuration relative to its own
-repository-root path. It runs:
+repository-root path. It covers the four Stage 04 quantum-gate scripts:
 
 - `04_quantum_gate/step2_phase.py`
 - `04_quantum_gate/step3_cz_qutip.py`
 - `04_quantum_gate/fusion_comparison.py`
 - `04_quantum_gate/step4_type1_fusion_sim.py`
 
+`01_mode_profile/`, `02_fdtd_coupler/`, and `03_crow_circuit/` are out of scope
+for `verify.py`; this is not a full-repository test suite.
+
 Exit code `0` and `RESULT: ALL 14 CHECKS PASSED` indicate the configured
 numerical comparisons, paths, output files, and fusion CSV consistency checks
 passed.
+
+The 14 automated checks are deterministic regression tests against frozen
+baseline values, complemented by the manual formula verification in Section 4.
 
 The stages may also be run individually from the repository root:
 
@@ -58,9 +64,9 @@ python 04_quantum_gate/step4_type1_fusion_sim.py
 
 ## 3. Inputs and outputs
 
-Shared project values are in `config/baseline_params.yaml`. The IterSCI CZ
-phase and gate stages use the separate `config/cz_test_params.yaml`; neither
-file is modified by `verify.py`.
+Shared project values are in `config/baseline_params.yaml`. The CZ phase and
+gate stages use the separate `config/cz_test_params.yaml`; neither file is
+modified by `verify.py`.
 
 The verification checks representative results within tolerances:
 
@@ -77,10 +83,24 @@ The verification checks representative results within tolerances:
 
 Generated artifacts include `results/04_quantum_gate/step2.npy`,
 `results/04_quantum_gate/comparison_table.csv`,
-`results/type1_fusion_sweep.csv`, and
+`results/type1_fusion_sweep.csv`, `assets/fusion_vs_loss.png`, and
 `assets/type1_fusion_fidelity_vs_loss.png`.
 
-## 4. Model limitations
+## 4. Manual formula verification
+
+The deterministic regression checks confirm outputs against frozen values;
+they do not independently establish that the models are physically complete.
+Review these formulas and assumptions manually:
+
+- Confirm the single-photon peak-power estimate
+  `P = hbar * omega / tau_el`.
+- Confirm the Helstrom parity-readout bound
+  `p_err = (1 - sqrt(1 - |c|^2)) / 2`.
+- Confirm the fusion model's two-fusions-per-CZ and loss scaling.
+- Confirm which conclusions are driven by assumptions rather than measured
+  device parameters.
+
+## 5. Model limitations
 
 The phase and fusion values are outputs of explicit idealized numerical models,
 not measured hardware performance. Step 4 is an analytic screening
@@ -89,8 +109,3 @@ visibility and SPDC extra-pair contamination phenomenologically, and assumes
 independent fusion attempts for the two-fusion CZ equivalent. It is not a
 detector-resolved optical-network simulation. No foundry, fabrication, or
 device-level acceptance test is performed.
-
-For independent review, check the formulas and assumptions in the referenced
-scripts and both parameter files, especially the single-photon peak-power
-estimate, Helstrom parity-readout bound, fusion-loss scaling, and the Step 4
-conditional-fidelity approximation.

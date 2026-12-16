@@ -1,7 +1,8 @@
-"""Run repository checks for the CZ and type-I fusion simulation stages.
+"""Run deterministic regression checks for the four Stage 04 gate scripts.
 
 Run from any working directory with: python verify.py
 Exit code 0 means all configured checks passed; nonzero means a check failed.
+Mode-profile, FDTD, and SAX/JAX circuit stages are out of scope.
 """
 
 from __future__ import annotations
@@ -220,6 +221,7 @@ def main() -> int:
     checks_passed += verify_fusion_csv()
 
     required_outputs = (
+        ROOT / "assets" / "fusion_vs_loss.png",
         ROOT / "assets" / "type1_fusion_fidelity_vs_loss.png",
         ROOT / "results" / "04_quantum_gate" / "step2.npy",
         ROOT / "results" / "04_quantum_gate" / "comparison_table.csv",

@@ -1,10 +1,10 @@
 # CROW CZ gate test: exact setup
 
-This is the IterSCI CZ-test package. It is kept under
+This CZ-test package is kept under
 [`04_quantum_gate/`](./) and uses `config/cz_test_params.yaml`; it does not
 replace the repository's existing `config/baseline_params.yaml`.
 
-Single source of truth: `config/baseline_params.yaml`. Edit starred values first.
+Package parameters: `config/cz_test_params.yaml`. Edit starred values there.
 
 ## Install
 ```
@@ -14,7 +14,7 @@ micromamba install -y -c conda-forge pymeep      # for 3D FDTD of the CROW unit 
 ```
 
 ## Steps
-0. Edit `config/baseline_params.yaml`: replace n0, A_eff, alpha0, Q, n_rings,
+0. Edit `config/cz_test_params.yaml`: replace n0, A_eff, alpha0, Q, n_rings,
    chi_required with your measured or fitted values. Keep every star comment.
 1. Linear CROW (SAX, then Meep):
    - Build 3 and 5 ring CROWs, R = 20 um, sweep coupling kappa and loss alpha0.
@@ -36,7 +36,7 @@ micromamba install -y -c conda-forge pymeep      # for 3D FDTD of the CROW unit 
 5. Credibility package:
    - one `results/summary.json` with seeds, tool versions, convergence checks
    - tests for: photon number conservation, energy conservation, mesh/time-step convergence
-   - pre-register thresholds in `config/baseline_params.yaml`
+   - pre-register thresholds in `config/cz_test_params.yaml`
    - rerun one command: `python3 src/run_all.py` (add when Step 1 scripts exist)
 
 ## Result already obtained with dossier parameters (generous assumptions)

@@ -1,0 +1,6 @@
+# Optional circuit-model dependencies for 03_crow_circuit/
+jax>=0.4
+sax
+
+# Optional FDTD dependency for 02_fdtd_coupler/ (Docker/conda setup may be preferred)
+meep
