@@ -1,0 +1,35 @@
+{
+  "model": {
+    "description": "Mode-profile starter preflight only. No eigenmode solver is invoked and no effective index or confinement is estimated.",
+    "inputs": {
+      "solver": null,
+      "wavelength_m": 1.55e-06,
+      "core_width_m": null,
+      "core_height_m": null,
+      "core_material": null,
+      "cladding_material": null,
+      "substrate_material": null,
+      "cross_section_file": null,
+      "gds_file": null,
+      "note": "Starter only; no mode calculation until geometry and materials are supplied."
+    }
+  },
+  "metrics": {
+    "effective_index": null,
+    "mode_confinement": null,
+    "propagation_loss_db_per_m": null
+  },
+  "status": {
+    "PASS": [
+      "Baseline YAML parsed and mode-profile input fields were inspected."
+    ],
+    "FAIL / BELOW TARGET": [
+      "No mode simulation was run; geometry inputs are missing: cross_section_file, gds_file.",
+      "No mode-profile target or solver-backed metric is configured."
+    ],
+    "BOTTLENECK / ASSUMPTION": [
+      "Core, cladding, and substrate material definitions are missing: core_material, cladding_material, substrate_material.",
+      "Provide a dimensioned cross-section or GDS, dispersive material data, and a named/validated mode solver before reporting effective index, confinement, or loss."
+    ]
+  }
+}

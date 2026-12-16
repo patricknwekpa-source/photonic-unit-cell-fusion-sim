@@ -1,0 +1,77 @@
+{
+  "model": {
+    "description": "One pair of parallel SiN waveguides modeled as a 3D directional-coupler building block; not a full ring or CROW.",
+    "limitations": [
+      "Cross-section, material indices, and gap are illustrative assumptions.",
+      "The SAX field-coupling reference is not calibrated to the chosen gap.",
+      "The saved fields are a single time-domain snapshot, not a frequency-domain solution.",
+      "No measured loss, fabrication variation, or full ring curvature is included."
+    ]
+  },
+  "inputs": {
+    "physical": {
+      "wavelength_um": 1.55,
+      "sin_core_index_illustrative": 2.0,
+      "silica_background_index_illustrative": 1.44,
+      "waveguide_width_um_illustrative": 0.8,
+      "waveguide_height_um_illustrative": 0.4,
+      "waveguide_gap_um_illustrative": 0.2,
+      "step2_ring_radius_um_reference": 10.0047,
+      "step2_ring_to_ring_field_coupling_reference": 0.08,
+      "step2_reference_is_not_calibrated_to_this_gap": true
+    },
+    "simulation": {
+      "cell_size_um": [
+        12.0,
+        4.5,
+        3.0
+      ],
+      "pml_thickness_um": 0.8,
+      "resolution_pixels_per_um": 10,
+      "source_fractional_bandwidth": 0.02,
+      "run_time_after_sources_meep_units": 50.0
+    },
+    "outputs": {
+      "hdf5": "step3_meep_unit_cell.h5",
+      "vtk": "step3_meep_unit_cell_ez.vtk",
+      "plot": "step3_meep_unit_cell_cross_section.png",
+      "summary": "step3_meep_unit_cell_summary.json",
+      "plot_dpi": 300
+    }
+  },
+  "derived": {
+    "waveguide_center_separation_um": 1.0,
+    "source_frequency_per_um": 0.6451612903225806,
+    "field_array_shape_xyz": [
+      120,
+      45,
+      30
+    ],
+    "simulation_time_meep_units": 825.0
+  },
+  "metrics": {
+    "peak_abs_ez_arbitrary_units": 2.715075486372359e-07,
+    "epsilon_min": 2.0736,
+    "epsilon_max": 4.0
+  },
+  "status": {
+    "PASS": [
+      "Meep completed and returned a finite 3D field and permittivity grid.",
+      "Saved field array dimensions and geometry/material arrays were checked."
+    ],
+    "FAIL / BELOW TARGET": [
+      "No measured coupling coefficient or verified coupler target is available; this run does not pass a device-performance acceptance test."
+    ],
+    "BOTTLENECK / ASSUMPTION": [
+      "Straight parallel guides and core/background indices are illustrative, not a validated cross-section or fabrication stack.",
+      "The run does not include ring curvature, a complete CROW, calibrated coupling, measured loss, disorder, or a GDS-derived layout.",
+      "A single time-domain field snapshot and peak |Ez| do not establish power transfer, insertion loss, or a converged S-parameter.",
+      "The reference CROW coupling is not calibrated to the assumed FDTD gap."
+    ]
+  },
+  "artifacts": {
+    "hdf5": "results/02_fdtd_coupler/step3_meep_unit_cell.h5",
+    "vtk": "results/02_fdtd_coupler/step3_meep_unit_cell_ez.vtk",
+    "plot": "results/02_fdtd_coupler/step3_meep_unit_cell_cross_section.png"
+  }
+}

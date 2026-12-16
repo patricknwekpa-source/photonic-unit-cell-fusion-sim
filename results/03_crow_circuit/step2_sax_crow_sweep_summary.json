@@ -1,0 +1,110 @@
+{
+  "model": {
+    "description": "A nearest-neighbor coupled-mode CROW represented as a reciprocal SAX two-port, plus separate SAX models of the CROW-characterization and source time-bin MZIs.",
+    "assumptions": [
+      "All rings have the same resonance at the reference wavelength.",
+      "Adjacent-ring coupling is weak and J = field_coupling / round_trip_time.",
+      "End-ring bus coupling is represented by an external energy-decay rate.",
+      "The MZI directional couplers are ideal and wavelength independent.",
+      "The effective index has a local linear wavelength dependence fixed by the unloaded group index.",
+      "The source-MZI path difference uses group index so its modeled group delay equals tau_el.",
+      "The architecture guide's c * tau_el / neff path-length estimate and its group-delay implication are also reported.",
+      "Recommended design values are assumptions, not measured device parameters or values specified by the guide.",
+      "The passive CROW and MZI paths use Si3N4; no TFLN propagation section is modeled.",
+      "Group index and beta2 use unwrapped CROW transmission phase divided by N ring circumferences.",
+      "Dispersion bounds and peak group index are restricted to wavelengths above the transmission threshold."
+    ]
+  },
+  "inputs": {
+    "physical": {
+      "reference_wavelength_m": 1.55e-06,
+      "time_bin_separation_s": 2e-09,
+      "ring_radius_m": 1.00047e-05,
+      "ring_count": 8,
+      "effective_index": 1.8,
+      "unloaded_group_index": 1.95,
+      "ring_to_ring_field_coupling": 0.08,
+      "bus_to_end_ring_power_coupling": 0.15,
+      "sin_waveguide_loss_db_per_m": 10.0,
+      "tfln_waveguide_loss_db_per_m": null,
+      "mzi_splitter_power_coupling": 0.5,
+      "crow_mzi_extra_arm_length_m": 5e-05,
+      "source_mzi_short_arm_length_m": 0.001,
+      "group_index_transmission_threshold": 0.1
+    },
+    "sweep": {
+      "wavelength_start_m": 1.545e-06,
+      "wavelength_stop_m": 1.555e-06,
+      "wavelength_points": 2001,
+      "source_mzi_zoom_half_span_m": 2e-11,
+      "source_mzi_zoom_points": 2001
+    },
+    "outputs": {
+      "plot": "step2_sax_crow_sweep.png",
+      "summary": "step2_sax_crow_sweep_summary.json",
+      "plot_dpi": 300
+    },
+    "note": "Nearest-neighbor coupled-mode/SAX model; SiN-only propagation loss is assumed."
+  },
+  "derived_parameters": {
+    "ring_circumference_m": 6.28613840427396e-05,
+    "crow_physical_length_m": 0.0005028910723419168,
+    "crow_mzi_reference_arm_length_m": 0.0005528910723419169,
+    "ring_resonance_mode_number": 73,
+    "ring_resonance_wavelength_m": 1.5500067298209767e-06,
+    "source_mzi_path_difference_m": 0.30747944410256417,
+    "source_mzi_path_difference_from_guide_neff_m": 0.33310273111111116,
+    "source_mzi_short_arm_length_m": 0.001,
+    "source_mzi_long_arm_length_m": 0.30847944410256417,
+    "source_mzi_group_delay_s": 2e-09,
+    "guide_neff_path_implied_group_delay_s": 2.1666666666666666e-09,
+    "guide_neff_path_nominal_delay_s": 2e-09,
+    "source_mzi_estimated_fsr_nm": 0.004006938693567801,
+    "ring_to_ring_coupling_power_fraction": 0.0064
+  },
+  "metrics": {
+    "peak_group_index": {
+      "value": 77.49727895292746,
+      "wavelength_nm": 1550.47,
+      "crow_power_transmission": 0.9036257439294988
+    },
+    "beta2_bounds_ps2_per_km": {
+      "minimum": -16611380146.71511,
+      "minimum_wavelength_nm": 1549.535,
+      "maximum": 15761810723.61029,
+      "maximum_wavelength_nm": 1550.4799999999998,
+      "transmission_threshold": 0.1
+    },
+    "crow_transmission_range": {
+      "minimum": 5.856708990325882e-21,
+      "maximum": 0.9925447175258997
+    },
+    "source_mzi_local_zoom_transmission_range": {
+      "minimum": 0.0221693046643497,
+      "maximum": 0.7224299205245206,
+      "wavelength_start_nm": 1549.98,
+      "wavelength_stop_nm": 1550.02
+    }
+  },
+  "status": {
+    "PASS": [
+      "SAX/JAX sweep completed with finite, passive transmission values.",
+      "The modeled source-MZI group-delay calculation matches the configured time-bin separation by construction."
+    ],
+    "FAIL / BELOW TARGET": [
+      "No verified group-index, beta2, propagation-loss, or coupler acceptance limits are configured; model values are not device qualification.",
+      "The alternate c*tau/n_eff arm-length estimate implies 2.167 ns under the assumed n_g=1.95, rather than the configured 2.000 ns; the n_g-based path is the one used in this model."
+    ],
+    "BOTTLENECK / ASSUMPTION": [
+      "Ring radius, coupling, group index, and SiN loss are unvalidated inputs; ideal wavelength-independent MZI couplers are assumed.",
+      "No TFLN propagation section or TFLN loss is modeled.",
+      "alpha_eff approximately alpha_0 * S is not calculated; slow-light loss scaling and fabrication disorder are absent.",
+      "beta2 is differentiated from modeled transmission phase and may be sensitive to finite sweep range, phase behavior, and threshold selection.",
+      "No measured cross-section, GDS, or material-dispersion input is present."
+    ]
+  },
+  "artifacts": {
+    "plot": "results/03_crow_circuit/step2_sax_crow_sweep.png",
+    "summary": "results/03_crow_circuit/step2_sax_crow_sweep_summary.json"
+  }
+}

@@ -1,0 +1,71 @@
+# 1550 nm Slow-Light TFLN / Si3N4 Quantum Photonic Unit Cell
+
+Verification and layout repository for a monolithic 1550 nm Si3N4 + bonded
+TFLN photonic unit cell. The planar mask baseline is
+[`gds/monolithic_1550nm_unit_cell.gds`](gds/monolithic_1550nm_unit_cell.gds).
+
+## Key physics and architecture findings
+
+- **Native TFLN chi(3) cross-Kerr falsified:** the CROW and QuTiP calculations
+  in [`04_quantum_gate/step2_phase.py`](04_quantum_gate/step2_phase.py) and
+  [`04_quantum_gate/step3_cz_qutip.py`](04_quantum_gate/step3_cz_qutip.py)
+  estimate a single-photon conditional phase shift of `5.3e-8 rad` at
+  `Q = 1e6`, versus a `0.15 rad` threshold for approximately 1% parity-readout
+  error. This gives an approximately `2.8e6x` shortfall and a heralded CZ
+  fidelity of `0.500` with no parity information.
+- **Entangling-stage pivot:** the comparison in
+  [`04_quantum_gate/fusion_comparison.py`](04_quantum_gate/fusion_comparison.py)
+  supports switching the entangling stage to 50% type-I linear-optical fusion
+  on the Si3N4 + TFLN platform:
+  `p_fusion = 0.18`, `p_CZ = 0.033`, and modeled fidelity `0.90-0.98` at
+  `eta = 0.60`. The 75% boosted fusion approach crosses over above
+  `eta = 0.82`.
+- The CROW should remain a passive timing/filtering element; it is not currently
+  validated as a practical source of native single-photon Kerr phase.
+
+![Linear-optical fusion CZ rate vs total efficiency](assets/fusion_vs_loss.png)
+
+## Repository layout
+
+- [`config/`](config/): shared baseline and CZ-test parameters.
+- [`04_quantum_gate/`](04_quantum_gate/): cross-phase, QuTiP, and fusion
+  comparison scripts plus package-specific notes.
+- [`gds/`](gds/): planar mask layouts. The all-in-one planar baseline is
+  [`gds/monolithic_1550nm_unit_cell.gds`](gds/monolithic_1550nm_unit_cell.gds).
+- [`results/`](results/): generated fields, plots, summaries, and comparison
+  tables.
+- [`assets/`](assets/): downloaded and public-facing project assets.
+- [`cad_reference/`](cad_reference/): separate 3D or projection reference CAD,
+  not the planar mask baseline.
+
+Key generated fusion reports:
+
+- [`results/04_quantum_gate/comparison_table.md`](results/04_quantum_gate/comparison_table.md)
+- [`results/04_quantum_gate/comparison_table.csv`](results/04_quantum_gate/comparison_table.csv)
+- [`assets/fusion_vs_loss.png`](assets/fusion_vs_loss.png)
+
+## Numerical and layout scope
+
+The Meep, SAX/JAX, and QuTiP stages execute real numerical calculations rather
+than hardcoded or random curves, but the repository remains an exploratory
+baseline rather than a fabrication-ready or measured device qualification.
+Acceptance targets, material dispersion, measured loss, device coupling, and
+foundry design-rule checks remain inputs to be populated or independently
+verified.
+
+The GDSII package uses a `500 x 250 um` unit-cell footprint and layer/datatype
+mapping `1/0` SiO2, `2/0` Si3N4, `3/0` TFLN, and `4/0` RF electrodes. The
+6-ring all-in-one mask is separate from the existing 4-ring per-layer baseline.
+
+## Running the IterSCI comparisons
+
+From the repository root:
+
+```powershell
+python 04_quantum_gate\step2_phase.py
+python 04_quantum_gate\step3_cz_qutip.py
+python 04_quantum_gate\fusion_comparison.py
+```
+
+The scripts use repository-root-relative paths and write comparison artifacts
+under [`results/04_quantum_gate/`](results/04_quantum_gate/).

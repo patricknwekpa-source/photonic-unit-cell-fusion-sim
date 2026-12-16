@@ -1,0 +1,28 @@
+# baseline_params.yaml  --  CROW CZ test, single source of truth
+# Replace starred values with your own fitted numbers before publishing.
+wavelength_m: 1550.47e-9          # signal
+pump_wavelength_m: 775.0e-9
+tau_el_s: 2.000e-9                # time-bin separation
+n0: 2.2                           # material group index *
+ng: 77.497                        # slow-light group index from dossier
+S: 35.2                           # ng / n0
+n2_m2_per_W: 1.9e-19              # Kerr n2 of TFLN at 1550 nm *
+A_eff_m2: 0.5e-12                 # mode area *
+gamma0_per_W_m: 1.54              # omega n2 / (c A_eff), computed
+alpha0_per_m: 0.05                # linear loss at n0 (about 0.2 dB/cm) *
+loss_scaling: linear_S            # alpha_eff = alpha0 * S
+Q_cavity: 1.0e+6
+ring_radius_m: 20.0e-6
+n_rings: 5
+beta2_design: 0.0                 # s^2/m, flat band target
+chi_required_rad: 0.01            # minimum cross-phase for parity readout *
+chi_target_rad: 0.10
+detector_efficiency: 0.85
+qubit_phase_noise_rad: 0.5
+jitter_monte_carlo: 200
+jitter_radius_pct: 0.05           # 1 nm on 20 um ring
+jitter_width_pct: 0.5
+pass_fail:
+  dphi_min_rad: 0.01
+  cz_fidelity_min: 0.95
+  success_prob_min: 0.01
