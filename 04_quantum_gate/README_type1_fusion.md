@@ -12,7 +12,8 @@ uses the YAML wavelength and time-bin separation, plus optional root-level
 settings, documented defaults are used for chip insertion loss (`1.5 dB`),
 detector efficiency (`0.85`), two-photon visibility (`0.98`), and SPDC
 extra-pair mean (`mu = 0.01` per source per attempt). The baseline YAML is not
-modified.
+modified. The sweep includes `V = 0.99` and `V = 1.00` to show behavior above
+the `0.98` visibility reference.
 
 The analytic model combines chip transmission and detector efficiency into
 per-photon `eta`. An ideal type-I fusion succeeds with probability

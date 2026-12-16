@@ -22,6 +22,15 @@ TFLN photonic unit cell. The planar mask baseline is
   `eta = 0.82`.
 - The CROW should remain a passive timing/filtering element; it is not currently
   validated as a practical source of native single-photon Kerr phase.
+- The type-I fusion screening sweep in
+  [`04_quantum_gate/step4_type1_fusion_sim.py`](04_quantum_gate/step4_type1_fusion_sim.py)
+  varies per-photon efficiency, interference visibility, and SPDC extra-pair
+  mean. Its CSV is
+  [`results/type1_fusion_sweep.csv`](results/type1_fusion_sweep.csv), and its
+  diagnostic plot is
+  [`assets/type1_fusion_fidelity_vs_loss.png`](assets/type1_fusion_fidelity_vs_loss.png).
+  It is an analytic screening approximation, not a detector-resolved network
+  simulation.
 
 ![Linear-optical fusion CZ rate vs total efficiency](assets/fusion_vs_loss.png)
 
@@ -65,6 +74,7 @@ From the repository root:
 python 04_quantum_gate\step2_phase.py
 python 04_quantum_gate\step3_cz_qutip.py
 python 04_quantum_gate\fusion_comparison.py
+python 04_quantum_gate\step4_type1_fusion_sim.py
 ```
 
 The scripts use repository-root-relative paths and write comparison artifacts

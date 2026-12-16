@@ -38,7 +38,7 @@ DEFAULTS: dict[str, Any] = {
     "chip_transmission_min": 0.1,
     "chip_transmission_max": 1.0,
     "chip_transmission_points": 41,
-    "visibility_sweep": [0.90, 0.95, 0.98, 1.0],
+    "visibility_sweep": [0.90, 0.95, 0.98, 0.99, 1.0],
     "spdc_mu_sweep": [0.0, 0.001, 0.005, 0.01, 0.025, 0.05, 0.1],
 }
 
