@@ -32,6 +32,13 @@ TFLN photonic unit cell. The planar mask baseline is
   It is an analytic screening approximation, not a detector-resolved network
   simulation.
 
+## Pre-Hardware Prediction Sheet
+
+See [`PREDICTION_SHEET.md`](PREDICTION_SHEET.md) for the dated baseline inputs
+and predicted outputs: `p_fusion ≈ 0.1775`, `p_CZ ≈ 0.0315`, and the conditional
+`F_CZ` proxy `≈ 0.9418` at `eta ≈ 0.6018`, `V = 0.98`, and `mu = 0.01`.
+These are model predictions, not hardware measurements.
+
 ![Linear-optical fusion CZ rate vs total efficiency](assets/fusion_vs_loss.png)
 
 ## Repository layout
