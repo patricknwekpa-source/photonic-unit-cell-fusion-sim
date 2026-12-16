@@ -22,6 +22,16 @@ and RF electrode layers.
 These are model outputs under stated assumptions, not measured device
 performance.
 
+## Proven vs simulated
+
+Physically demonstrated components used as inputs include Si3N4 low-loss routing
+(3 to 9 dB/m measured), TFLN electro-optic modulation (170 GHz, V-pi-L 3.3 V cm),
+TFLN photon-pair sources, the 50% type-I fusion scheme, on-chip two-photon
+interference, and SNSPDs above 90% system efficiency. The bonded stack, coupler
+geometry, chip-loss budget, and circuit-level visibility and efficiency are
+simulated or assumed and have not been measured. See
+[`EVIDENCE_ANCHORS.md`](EVIDENCE_ANCHORS.md).
+
 ## Verification scope
 
 Run `python verify.py` from the repository root for 14 deterministic regression

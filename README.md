@@ -32,6 +32,23 @@ TFLN photonic unit cell. The planar mask baseline is
   It is an analytic screening approximation, not a detector-resolved network
   simulation.
 
+## Physically proven vs simulated
+
+See [`EVIDENCE_ANCHORS.md`](EVIDENCE_ANCHORS.md) for the full separation.
+
+- **Proven components and effects (used as inputs):** Si3N4 routing loss
+  (3 to 9 dB/m measured; 5 dB/m in 8-inch foundry films), TFLN electro-optic
+  modulation (170 GHz bandwidth, V-pi-L = 3.3 V cm), TFLN photon-pair sources,
+  50% type-I fusion and 75% boosted fusion schemes, on-chip Hong-Ou-Mandel
+  interference, and SNSPDs above 90% system detection efficiency.
+- **Simulated or assumed for this unit cell, not yet measured:** the bonded
+  Si3N4/TFLN stack and coupler geometry, CROW dispersion and loss, the 1.5 dB
+  chip-loss budget, visibility and efficiency on this circuit, feedforward
+  latency, and fabrication yield.
+- **Model-only conclusions:** the chi(3) CROW shortfall (5.28e-8 rad at
+  Q = 1e6) and the fusion screening outputs in
+  [`PREDICTION_SHEET.md`](PREDICTION_SHEET.md).
+
 ## Pre-Hardware Prediction Sheet
 
 See [`PREDICTION_SHEET.md`](PREDICTION_SHEET.md) for the dated baseline inputs
@@ -43,6 +60,7 @@ These are model predictions, not hardware measurements.
 
 ## Repository layout
 
+- [`EVIDENCE_ANCHORS.md`](EVIDENCE_ANCHORS.md): measured anchors vs simulated items.
 - [`config/`](config/): shared baseline and CZ-test parameters.
 - [`04_quantum_gate/`](04_quantum_gate/): cross-phase, QuTiP, and fusion
   comparison scripts plus package-specific notes.
