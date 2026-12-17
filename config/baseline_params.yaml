@@ -126,15 +126,23 @@ initial_layout_baseline:
     end_pad_length_x_um: 12.0
     end_pad_width_y_um: 12.0
     gds_output: "gds/layer4_rf_electrodes.gds"
+  gds_layout:
+    electrode_gap_um: 1.5
+    taper_tip_width_um: 0.15
+    taper_length_um: 50.0
+    spiral_center_um: [60.0, 55.0]
+    spiral_r_min_um: 5.0
+    spiral_r_max_um: 35.0
+    spiral_turns: 2.5
   gds_database_unit_um: 0.001
   gds_output: "gds/layer1_sio2_buffer.gds"
   layer2_gds_output: "gds/layer2_sin_crow_bus.gds"
   assumptions:
     - "The 500.0 x 250.0 um footprint and lower-left origin are user-approved illustrative starting values."
-    - "The 4-ring radius, pitch, waveguide width, bus length, and gaps are provisional illustration values, not foundry dimensions."
-    - "The four TFLN windows are illustrative XY regions aligned to ring centers; their dimensions do not define a layer stack, electrode alignment, or verified optical coupling."
-    - "The two electrode rails and end pads are illustrative XY rectangles; their dimensions do not establish RF routing, vertical alignment, or RF/optical performance."
-    - "The centered four-ring row, two straight bus guides, TFLN windows, and electrode placeholders are located within the buffer footprint; no foundry design rules were supplied."
+    - "The 6-ring radius, pitch, waveguide width, bus length, and gaps are provisional illustration values, not foundry dimensions."
+    - "The continuous TFLN film placeholder covers the CROW region plus margin; ridge definition, bonding alignment, and vertical stack are not modeled."
+    - "The local per-ring electrode placeholders and probe pads do not establish RF routing, vertical alignment, or RF/optical performance."
+    - "The centered six-ring row, two bus guides, continuous TFLN placeholder, and electrode placeholders are located within the buffer footprint; no foundry design rules were supplied."
     - "The existing crow_circuit simulation baseline remains at 8 rings; this layout baseline does not alter it."
     - "These GDS files do not establish optical coupling, cross-layer clearance, mask compliance, or fabrication readiness."
 

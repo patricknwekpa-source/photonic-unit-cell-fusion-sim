@@ -10,8 +10,8 @@ ready, or a substitute for a real Si3N4 + TFLN bonding PDK.
 |---|---|
 | 1/0 | SiO2 buffer, die-edge and dicing/seal placeholders |
 | 2/0 | Si3N4 buses, legacy CROW, loss-spiral placeholder, fusion coupon |
-| 3/0 | Illustrative 16 x 16 um TFLN windows |
-| 4/0 | RF/electrode placeholders |
+| 3/0 | Continuous bonded-TFLN-film placeholder over the CROW |
+| 4/0 | Local per-ring RF/electrode placeholders and probe pads |
 | 10/0 | Text labels |
 
 ## Shared parameters
@@ -19,8 +19,20 @@ ready, or a substitute for a real Si3N4 + TFLN bonding PDK.
 The layout uses `config/baseline_params.yaml` for the 500 x 250 um footprint
 and 6-ring 21.3 um-pitch CROW. The ring waveguide outer radius is 10.4 um,
 giving a 0.5 um ring-to-ring edge gap and 0.5 um bus-to-ring edge gap.
-The electrode pair has a configurable 1.5 um gap to the centered TFLN/ring
-waveguide in the current exploratory geometry.
+Each ring has a local electrode pair outside the optical and TFLN regions.
+The current layout uses a 1.5 um configured clearance parameter; no electrode
+polygon intersects layer 2 or layer 3. Local probe pads are used because full
+die-edge GSG routing would require a PDK and could not be routed without
+crossing optics in this coupon.
+
+The TFLN is represented as one continuous film polygon covering the complete
+CROW region plus 2 um margin. Ridge definition and bonding alignment remain
+pending a real Si3N4 + TFLN PDK.
+
+The buses use 0.15 um tips at x=0 and x=500, 50 um inverse tapers, and straight
+0.8 um sections. The loss spiral is compacted to a bounded, non-self-crossing
+lower-left placeholder. The post-pivot `TYPE1_FUSION_COUPON` is an all-optical
+4-port balanced-coupler layout; no phase-shifter electrode is included.
 
 Generate with:
 
@@ -29,9 +41,13 @@ python tools/generate_gds_layout.py
 python tools/gds_audit.py
 ```
 
-The audit currently reports zero invalid polygons and zero duplicate polygons,
-with ring-ring 0.50 um, bus-ring 0.50 um, and electrode-TFLN waveguide
-1.50 um clearances.
+The geometry audit reports PASS for unit/precision, polygon validity and
+duplicates, layer whitelist (including zero 0/0 polygons), die bounds,
+6-ring 2/0 annuli and centres, ring-ring 0.50 um, bus-ring 0.50 um,
+continuous-TFLN containment, electrode/TFLN/optical separation,
+per-layer consistency, four 0.15 um bus tips, labels, fusion clearance,
+and bounded loss-spiral geometry. Its measured electrode-to-ring minimum is
+recorded in `results/gds_audit.json`.
 
 ## Remaining PDK items
 

@@ -2,84 +2,94 @@
   "status": "PASS",
   "pre_pdk_disclaimer": "Illustrative pre-PDK exploratory layout; not foundry DRC/LVS signed.",
   "checks": {
-    "gds_unit_1e-6_m": true,
-    "gds_precision_1e-9_m": true,
+    "unit_1e-6": true,
+    "precision_1e-9": true,
     "zero_invalid_polygons": true,
     "zero_duplicate_polygons": true,
-    "monolithic_labels_present": true,
-    "ring_count_6": true,
-    "ring_ring_gap_0_5_um": true,
-    "bus_ring_gap_0_5_um": true,
-    "electrode_tfln_waveguide_gap_1_5_um": true
-  },
-  "files": {
-    "monolithic_1550nm_unit_cell.gds": {
-      "unit_m": 1e-06,
-      "precision_m": 1e-09,
-      "polygon_counts": {
-        "1/0": 5,
-        "0/0": 84,
-        "2/0": 19,
-        "3/0": 6,
-        "4/0": 18
-      },
-      "invalid_polygons": [],
-      "duplicate_polygons": [],
-      "labels": 7
-    },
-    "layer1_sio2_buffer.gds": {
-      "unit_m": 1e-06,
-      "precision_m": 1e-09,
-      "polygon_counts": {
-        "1/0": 5
-      },
-      "invalid_polygons": [],
-      "duplicate_polygons": [],
-      "labels": 0
-    },
-    "layer2_sin_crow_bus.gds": {
-      "unit_m": 1e-06,
-      "precision_m": 1e-09,
-      "polygon_counts": {
-        "2/0": 6
-      },
-      "invalid_polygons": [],
-      "duplicate_polygons": [],
-      "labels": 0
-    },
-    "layer3_tfln_active_logic.gds": {
-      "unit_m": 1e-06,
-      "precision_m": 1e-09,
-      "polygon_counts": {
-        "3/0": 6
-      },
-      "invalid_polygons": [],
-      "duplicate_polygons": [],
-      "labels": 0
-    },
-    "layer4_rf_electrodes.gds": {
-      "unit_m": 1e-06,
-      "precision_m": 1e-09,
-      "polygon_counts": {
-        "4/0": 18
-      },
-      "invalid_polygons": [],
-      "duplicate_polygons": [],
-      "labels": 0
-    }
+    "layer_whitelist_and_no_0_0": true,
+    "all_polygons_inside_cell": true,
+    "ring_count_centres_and_2_0": true,
+    "ring_ring_gap_0_50": true,
+    "bus_ring_gap_0_50": true,
+    "continuous_tfln_contains_rings": true,
+    "electrodes_no_optical_intersection": true,
+    "electrodes_no_tfln_intersection": true,
+    "electrode_ring_gap": true,
+    "per_layer_consistency": true,
+    "four_bus_tips": true,
+    "text_labels_present": true,
+    "fusion_coupon": true,
+    "fusion_clear_of_crow_bus_spiral": true,
+    "fusion_clearance_5_um": true,
+    "spiral_inside_die": true,
+    "spiral_non_self_intersecting": true,
+    "spiral_clearances": true,
+    "spiral_turn_spacing": true
   },
   "measured": {
-    "ring_count": 6,
-    "ring_centers_x_um": [
-      196.75,
-      218.05,
-      239.35,
-      260.65,
-      281.95,
-      303.25
+    "ring_centres_um": [
+      [
+        196.75,
+        125.0
+      ],
+      [
+        218.05,
+        125.0
+      ],
+      [
+        239.35,
+        125.0
+      ],
+      [
+        260.65,
+        125.0
+      ],
+      [
+        281.95,
+        125.0
+      ],
+      [
+        303.25,
+        125.0
+      ]
     ],
     "ring_to_ring_gap_um": 0.5,
     "bus_to_ring_gap_um": 0.5,
-    "electrode_to_tfln_waveguide_gap_um": 1.5
+    "electrode_to_ring_min_um": 2.0999999999999943,
+    "electrode_optical_intersections": 0,
+    "electrode_tfln_intersections": 0,
+    "tip_width_values_um": [
+      0.15000000000000568,
+      0.15000000000000568,
+      0.15000000000000568,
+      0.15000000000000568
+    ]
+  },
+  "per_file": {
+    "monolithic": {
+      "unit_m": 1e-06,
+      "precision_m": 1e-09,
+      "polygon_count": 98
+    },
+    "layer1": {
+      "unit_m": 1e-06,
+      "precision_m": 1e-09,
+      "polygon_count": 5
+    },
+    "layer2": {
+      "unit_m": 1e-06,
+      "precision_m": 1e-09,
+      "polygon_count": 68
+    },
+    "layer3": {
+      "unit_m": 1e-06,
+      "precision_m": 1e-09,
+      "polygon_count": 1
+    },
+    "layer4": {
+      "unit_m": 1e-06,
+      "precision_m": 1e-09,
+      "polygon_count": 24
+    }
   }
 }

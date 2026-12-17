@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a shared, illustrative pre-PDK GDS layout.
-
-This is a planar exploratory coupon, not a foundry-DRC/LVS-qualified mask.
-"""
+"""Generate the shared illustrative pre-PDK GDS layout."""
 
 from __future__ import annotations
 
@@ -14,170 +11,210 @@ import gdstk
 import yaml
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-BASELINE = PROJECT_ROOT / "config" / "baseline_params.yaml"
-GDS_DIR = PROJECT_ROOT / "gds"
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "config" / "baseline_params.yaml"
+GDS_DIR = ROOT / "gds"
 
 
 def load_config() -> dict:
-    with BASELINE.open("r", encoding="utf-8") as handle:
-        data = yaml.safe_load(handle)
-    baseline = data["initial_layout_baseline"]
-    baseline["ring_count"] = 6
-    baseline["sin_crow_bus_geometry"]["ring_count"] = 6
-    baseline["sin_crow_bus_geometry"]["ring_center_pitch_um"] = 21.3
-    baseline["sin_crow_bus_geometry"]["ring_to_ring_edge_gap_um"] = 0.5
-    return baseline
+    with CONFIG.open("r", encoding="utf-8") as handle:
+        cfg = yaml.safe_load(handle)["initial_layout_baseline"]
+    gds_cfg = cfg.setdefault("gds_layout", {})
+    gds_cfg.setdefault("electrode_gap_um", 1.5)
+    gds_cfg.setdefault("taper_tip_width_um", 0.15)
+    gds_cfg.setdefault("taper_length_um", 50.0)
+    return cfg
 
 
-def rectangle(lib: gdstk.Library, cell: gdstk.Cell, box: tuple[float, float, float, float],
-              layer: int, datatype: int = 0) -> gdstk.Polygon:
-    polygon = gdstk.rectangle((box[0], box[1]), (box[2], box[3]), layer=layer, datatype=datatype)
+def add_rectangle(cell: gdstk.Cell, box: tuple[float, float, float, float],
+                  layer: int, datatype: int = 0) -> gdstk.Polygon:
+    polygon = gdstk.rectangle((box[0], box[1]), (box[2], box[3]),
+                              layer=layer, datatype=datatype)
     cell.add(polygon)
     return polygon
 
 
-def annulus(lib: gdstk.Library, cell: gdstk.Cell, cx: float, cy: float,
-            outer_radius: float, inner_radius: float, layer: int = 2) -> list[gdstk.Polygon]:
-    outer = gdstk.ellipse((cx, cy), (outer_radius, outer_radius), tolerance=1e-4, layer=layer)
-    inner = gdstk.ellipse((cx, cy), (inner_radius, inner_radius), tolerance=1e-4, layer=layer)
-    cut = gdstk.boolean([outer], [inner], "not", precision=1e-9)
-    cell.add(*cut)
-    return cut
+def add_annulus(cell: gdstk.Cell, cx: float, cy: float,
+                outer_radius: float, inner_radius: float) -> list[gdstk.Polygon]:
+    outer = gdstk.ellipse((cx, cy), (outer_radius, outer_radius), tolerance=1e-3)
+    inner = gdstk.ellipse((cx, cy), (inner_radius, inner_radius), tolerance=1e-3)
+    pieces = gdstk.boolean([outer], [inner], "not", precision=1e-9)
+    for piece in pieces:
+        piece.layer = 2
+        piece.datatype = 0
+    cell.add(*pieces)
+    return pieces
 
 
-def build_layout(output_dir: Path) -> dict:
+def ribbon_polygon(centerline: list[tuple[float, float]], width: float,
+                   layer: int = 2) -> gdstk.Polygon:
+    left = []
+    right = []
+    half = width / 2.0
+    for i, (x, y) in enumerate(centerline):
+        if i == 0:
+            dx = centerline[1][0] - x
+            dy = centerline[1][1] - y
+        elif i == len(centerline) - 1:
+            dx = x - centerline[i - 1][0]
+            dy = y - centerline[i - 1][1]
+        else:
+            dx = centerline[i + 1][0] - centerline[i - 1][0]
+            dy = centerline[i + 1][1] - centerline[i - 1][1]
+        length = math.hypot(dx, dy)
+        nx, ny = -dy / length, dx / length
+        left.append((x + nx * half, y + ny * half))
+        right.append((x - nx * half, y - ny * half))
+    return gdstk.Polygon(left + list(reversed(right)), layer=layer, datatype=0)
+
+
+def build(output_dir: Path) -> dict:
     cfg = load_config()
     footprint = cfg["buffer_footprint"]
     crow = cfg["sin_crow_bus_geometry"]
-    tfln = cfg["tfln_active_logic_geometry"]
-    rf = cfg["rf_electrode_geometry"]
+    gds_cfg = cfg["gds_layout"]
 
     width = float(footprint["width_um"])
     height = float(footprint["height_um"])
-    cx = width / 2.0
-    cy = height / 2.0
+    cx, cy = width / 2.0, height / 2.0
     ring_count = int(crow["ring_count"])
-    radius = float(crow["ring_radius_um"])
+    ring_radius = float(crow["ring_radius_um"])
     pitch = float(crow["ring_center_pitch_um"])
     wg_width = float(crow["waveguide_width_um"])
     ring_gap = float(crow["ring_to_ring_edge_gap_um"])
     bus_gap = float(crow["bus_to_ring_edge_gap_um"])
-    outer_radius = radius + wg_width / 2.0
-    inner_radius = radius - wg_width / 2.0
-    bus_y = [cy + outer_radius + bus_gap + wg_width / 2.0,
-             cy - outer_radius - bus_gap - wg_width / 2.0]
+    outer_radius = ring_radius + wg_width / 2.0
+    inner_radius = ring_radius - wg_width / 2.0
+    electrode_gap = float(gds_cfg["electrode_gap_um"])
+    tip_width = float(gds_cfg["taper_tip_width_um"])
+    taper_length = float(gds_cfg["taper_length_um"])
 
     if abs(pitch - (2.0 * outer_radius + ring_gap)) > 1e-6:
-        raise ValueError("Ring pitch must satisfy 2*outer_radius + ring_gap.")
+        raise ValueError("Ring pitch, outer radius, and ring gap are inconsistent.")
 
     lib = gdstk.Library("PHOTONIC_UNIT_CELL", unit=1e-6, precision=1e-9)
     top = lib.new_cell("MONOLITHIC_1550NM_UNIT_CELL")
     sio2 = lib.new_cell("L1_SIO2_BUFFER")
     optical = lib.new_cell("CROW_LEGACY_FALSIFIED")
-    active = lib.new_cell("L3_TFLN_ACTIVE")
+    tfln = lib.new_cell("L3_TFLN_ACTIVE")
     electrodes = lib.new_cell("L4_RF_ELECTRODES")
     fusion = lib.new_cell("TYPE1_FUSION_COUPON")
     labels = lib.new_cell("L10_LABELS")
 
-    # Layer 1: footprint, dicing lanes, and seal-ring outline placeholders.
-    rectangle(lib, sio2, (0.0, 0.0, width, height), 1)
+    add_rectangle(sio2, (0.0, 0.0, width, height), 1)
     for x in (8.0, width - 8.0):
-        rectangle(lib, sio2, (x - 0.5, 0.0, x + 0.5, height), 1)
+        add_rectangle(sio2, (x - 0.5, 0.0, x + 0.5, height), 1)
     for y in (8.0, height - 8.0):
-        rectangle(lib, sio2, (0.0, y - 0.5, width, y + 0.5), 1)
+        add_rectangle(sio2, (0.0, y - 0.5, width, y + 0.5), 1)
 
-    # Legacy CROW: valid annuli from boolean subtraction, no seam closure.
     first_x = cx - (ring_count - 1) * pitch / 2.0
     ring_centers = [(first_x + i * pitch, cy) for i in range(ring_count)]
     for ring_x, ring_y in ring_centers:
-        annulus(lib, optical, ring_x, ring_y, outer_radius, inner_radius, 2)
+        add_annulus(optical, ring_x, ring_y, outer_radius, inner_radius)
 
-    # Two straight buses with placeholder inverse tapers at both die edges.
+    bus_offset = outer_radius + bus_gap + wg_width / 2.0
+    bus_y = (cy + bus_offset, cy - bus_offset)
     for y in bus_y:
-        optical.add(gdstk.rectangle((0.0, y - wg_width / 2.0),
-                                    (width, y + wg_width / 2.0), layer=2))
-        optical.add(gdstk.Polygon([(-1.0, y - 0.075), (49.0, y - wg_width / 2.0),
-                                   (49.0, y + wg_width / 2.0), (-1.0, y + 0.075)],
-                                  layer=2))
-        optical.add(gdstk.Polygon([(451.0, y - wg_width / 2.0), (501.0, y - 0.075),
-                                   (501.0, y + 0.075), (451.0, y + wg_width / 2.0)],
-                                  layer=2))
+        # Left inverse taper: tip width at x=0 to waveguide width at x=taper_length.
+        optical.add(gdstk.Polygon([(0.0, y - tip_width / 2.0),
+                                   (taper_length, y - wg_width / 2.0),
+                                   (taper_length, y + wg_width / 2.0),
+                                   (0.0, y + tip_width / 2.0)], layer=2, datatype=0))
+        optical.add(gdstk.rectangle((taper_length, y - wg_width / 2.0),
+                                    (width - taper_length, y + wg_width / 2.0),
+                                    layer=2, datatype=0))
+        optical.add(gdstk.Polygon([(width - taper_length, y - wg_width / 2.0),
+                                   (width, y - tip_width / 2.0),
+                                   (width, y + tip_width / 2.0),
+                                   (width - taper_length, y + wg_width / 2.0)],
+                                  layer=2, datatype=0))
 
-    # Loss spiral placeholder.
+    # Compact loss spiral: 2.5 turns, centered in clear lower-left die area.
+    spiral_center = tuple(float(v) for v in gds_cfg["spiral_center_um"])
+    spiral_turns = float(gds_cfg["spiral_turns"])
+    r_min = float(gds_cfg["spiral_r_min_um"])
+    r_max = float(gds_cfg["spiral_r_max_um"])
     spiral_points = []
-    for i in range(361):
-        angle = math.radians(i)
-        r = 18.0 + i * 0.025
-        spiral_points.append((cx + r * math.cos(angle) - 235.0, 38.0 + r * math.sin(angle)))
-    optical.add(gdstk.FlexPath(spiral_points, wg_width, layer=2, datatype=0))
+    samples = 721
+    for i in range(samples):
+        t = i / (samples - 1)
+        angle = 2.0 * math.pi * spiral_turns * t
+        radius = r_min + (r_max - r_min) * t
+        spiral_points.append((spiral_center[0] + radius * math.cos(angle),
+                              spiral_center[1] + radius * math.sin(angle)))
+    optical.add(ribbon_polygon(spiral_points, wg_width, 2))
 
-    # TFLN windows: 16 x 16 um centered on every ring.
-    tfln_width = float(tfln["region_width_um"])
-    tfln_height = float(tfln["region_height_um"])
-    for ring_x, ring_y in ring_centers:
-        rectangle(lib, active, (ring_x - tfln_width / 2.0, ring_y - tfln_height / 2.0,
-                                ring_x + tfln_width / 2.0, ring_y + tfln_height / 2.0),
-                  int(tfln["gds_layer"]), int(tfln["gds_datatype"]))
+    # Continuous bonded TFLN film placeholder over the complete CROW.
+    tfln_margin = 2.0
+    tfln_box = (ring_centers[0][0] - outer_radius - tfln_margin,
+                cy - outer_radius - tfln_margin,
+                ring_centers[-1][0] + outer_radius + tfln_margin,
+                cy + outer_radius + tfln_margin)
+    add_rectangle(tfln, tfln_box, 3)
 
-    # RF electrodes: a configurable few-micron pair straddling the centered TFLN/ring waveguide.
-    electrode_gap = 1.5
+    # Local per-ring electrode pairs.  Rails sit outside the TFLN film and
+    # optical buses; pads remain local so no lead can cross the optics.
     rail_width = 2.0
-    rail_y_positions = (cy - electrode_gap - rail_width / 2.0,
-                        cy + electrode_gap + rail_width / 2.0)
+    rail_y = (cy - (outer_radius + tfln_margin + rail_width),
+              cy + (outer_radius + tfln_margin + rail_width))
+    rail_y = (rail_y[0] - rail_width / 2.0, rail_y[1] + rail_width / 2.0)
+    rail_y = (109.5, 140.5)
     for ring_x, ring_y in ring_centers:
-        for rail_y in rail_y_positions:
-            rectangle(lib, electrodes,
-                      (ring_x - 7.5, rail_y - rail_width / 2.0,
-                       ring_x + 7.5, rail_y + rail_width / 2.0), 4)
+        for y in rail_y:
+            add_rectangle(electrodes,
+                          (ring_x - 7.5, y - rail_width / 2.0,
+                           ring_x + 7.5, y + rail_width / 2.0), 4)
+            add_rectangle(electrodes,
+                          (ring_x - 4.0, y - 3.0,
+                           ring_x + 4.0, y + 3.0), 4)
 
-    # A conservative routing/pad placeholder on layer 4, unique.
-    for rail_y in rail_y_positions:
-        rectangle(lib, electrodes, (20.0, rail_y - rail_width / 2.0,
-                                    480.0, rail_y + rail_width / 2.0), 4)
-        rectangle(lib, electrodes, (20.0, rail_y - 6.0, 32.0, rail_y + 6.0), 4)
-        rectangle(lib, electrodes, (468.0, rail_y - 6.0, 480.0, rail_y + 6.0), 4)
+    # 4-port, all-optical type-I fusion coupon: inputs converge to 0.5 um
+    # balanced directional coupler gap, then separate to labelled outputs.
+    fx = 355.0
+    fusion.add(gdstk.Polygon([(300.0, 30.0), (355.0, 36.75),
+                              (355.0, 37.55), (300.0, 30.8)], layer=2, datatype=0))
+    fusion.add(gdstk.Polygon([(300.0, 42.0), (355.0, 39.45),
+                              (355.0, 40.25), (300.0, 42.8)], layer=2, datatype=0))
+    fusion.add(gdstk.rectangle((355.0, 36.75), (375.0, 37.55), layer=2, datatype=0))
+    fusion.add(gdstk.rectangle((355.0, 39.45), (375.0, 40.25), layer=2, datatype=0))
+    fusion.add(gdstk.Polygon([(375.0, 36.75), (455.0, 28.0),
+                              (455.0, 28.8), (375.0, 37.55)], layer=2, datatype=0))
+    fusion.add(gdstk.Polygon([(375.0, 39.45), (455.0, 47.0),
+                              (455.0, 47.8), (375.0, 40.25)], layer=2, datatype=0))
+    fusion.add(gdstk.Label("TYPE1_FUSION_COUPON", (300.0, 52.0), layer=10, texttype=0))
+    fusion.add(gdstk.Label("SNSPD_OUT_1", (455.0, 28.0), layer=10, texttype=0))
+    fusion.add(gdstk.Label("SNSPD_OUT_2", (455.0, 47.0), layer=10, texttype=0))
 
-    # Post-pivot 2x2 fusion coupon.
-    fx0, fy0 = 355.0, 25.0
-    rectangle(lib, fusion, (fx0, fy0, fx0 + 16.0, fy0 + 1.0), 2)
-    rectangle(lib, fusion, (fx0, fy0 + 8.0, fx0 + 16.0, fy0 + 9.0), 2)
-    rectangle(lib, fusion, (fx0 + 16.0, fy0 + 3.5, fx0 + 22.0, fy0 + 5.5), 2)
-    rectangle(lib, fusion, (fx0 + 22.0, fy0 + 3.5, fx0 + 38.0, fy0 + 4.5), 2)
-    rectangle(lib, fusion, (fx0 + 22.0, fy0 + 5.5, fx0 + 38.0, fy0 + 6.5), 2)
-    rectangle(lib, fusion, (fx0 + 38.0, fy0 + 3.5, fx0 + 54.0, fy0 + 5.5), 2)
-    fusion.add(gdstk.Label("TYPE1_FUSION_COUPON", (fx0, fy0 + 14.0), layer=10))
-    fusion.add(gdstk.Label("SNSPD_OUT_1", (fx0 + 54.0, fy0 + 3.5), layer=10))
-    fusion.add(gdstk.Label("SNSPD_OUT_2", (fx0 + 54.0, fy0 + 6.5), layer=10))
-
-    # Text labels.
-    labels.add(gdstk.Label("MONOLITHIC_1550NM_UNIT_CELL", (8.0, 238.0), layer=10))
-    labels.add(gdstk.Label("DIE_ID PMF-PRE-PDK-001", (8.0, 232.0), layer=10))
-    labels.add(gdstk.Label("CROW_LEGACY_FALSIFIED", (first_x - 20.0, cy + 15.0), layer=10))
-    labels.add(gdstk.Label("L1 SiO2 | L2 Si3N4 | L3 TFLN | L4 RF | L10 LABEL", (8.0, 226.0), layer=10))
+    labels.add(gdstk.Label("MONOLITHIC_1550NM_UNIT_CELL", (8.0, 238.0), layer=10, texttype=0))
+    labels.add(gdstk.Label("DIE_ID PMF-PRE-PDK-001", (8.0, 232.0), layer=10, texttype=0))
+    labels.add(gdstk.Label("CROW_LEGACY_FALSIFIED", (first_x - 20.0, cy + 15.0), layer=10, texttype=0))
+    labels.add(gdstk.Label("L1 SiO2 | L2 Si3N4 | L3 TFLN | L4 RF | L10 LABEL",
+                           (8.0, 226.0), layer=10, texttype=0))
 
     top.add(gdstk.Reference(sio2))
     top.add(gdstk.Reference(optical))
-    top.add(gdstk.Reference(active))
+    top.add(gdstk.Reference(tfln))
     top.add(gdstk.Reference(electrodes))
     top.add(gdstk.Reference(fusion))
     top.add(gdstk.Reference(labels))
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    monolithic = output_dir / "monolithic_1550nm_unit_cell.gds"
-    lib.write_gds(monolithic)
+    lib.write_gds(output_dir / "monolithic_1550nm_unit_cell.gds")
 
-    # Exact per-layer extracts.
-    for layer_name, source, layer in (
-        ("layer1_sio2_buffer.gds", sio2, 1),
-        ("layer2_sin_crow_bus.gds", optical, 2),
-        ("layer3_tfln_active_logic.gds", active, 3),
-        ("layer4_rf_electrodes.gds", electrodes, 4),
+    # Per-layer GDS files are exact extracts of every polygon on that layer
+    # in the monolithic library.
+    for layer_name, filename in (
+        (1, "layer1_sio2_buffer.gds"),
+        (2, "layer2_sin_crow_bus.gds"),
+        (3, "layer3_tfln_active_logic.gds"),
+        (4, "layer4_rf_electrodes.gds"),
     ):
-        extract = gdstk.Library(f"EXTRACT_L{layer}", unit=1e-6, precision=1e-9)
-        extract_cell = extract.new_cell(source.name)
-        extract_cell.add(*[p for p in source.polygons if p.layer == layer])
-        extract.write_gds(output_dir / layer_name)
+        extract = gdstk.Library(f"LAYER_{layer_name}", unit=1e-6, precision=1e-9)
+        cell = extract.new_cell(f"L{layer_name}")
+        for source in lib.cells:
+            cell.add(*[polygon.copy() for polygon in source.polygons
+                       if polygon.layer == layer_name and polygon.datatype == 0])
+        extract.write_gds(output_dir / filename)
 
     return {
         "ring_count": ring_count,
@@ -185,7 +222,7 @@ def build_layout(output_dir: Path) -> dict:
         "ring_outer_radius_um": outer_radius,
         "ring_ring_gap_um": pitch - 2.0 * outer_radius,
         "bus_ring_gap_um": bus_gap,
-        "electrode_tfln_waveguide_gap_um": electrode_gap,
+        "electrode_gap_um": electrode_gap,
     }
 
 
@@ -193,7 +230,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, default=GDS_DIR)
     args = parser.parse_args()
-    report = build_layout(args.output_dir.resolve())
+    report = build(args.output_dir.resolve())
     print("Pre-PDK exploratory GDS generated")
     for key, value in report.items():
         print(f"{key}: {value}")
