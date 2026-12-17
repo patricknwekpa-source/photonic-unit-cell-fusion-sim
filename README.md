@@ -20,11 +20,7 @@ pip install -r requirements-gds.txt && python tools/gds_audit.py
 python tools/generate_gds_layout.py
 ```
 
-Verification and layout repository for a monolithic 1550 nm Si3N4 + bonded
-TFLN photonic unit cell. The planar mask baseline is
-[`gds/monolithic_1550nm_unit_cell.gds`](gds/monolithic_1550nm_unit_cell.gds).
-The GDS package is a clean **pre-PDK exploratory layout**, not foundry
-DRC/LVS signed and not fabrication-ready; see [`gds/README.md`](gds/README.md).
+Short technical note (PDF): [docs/Technical_Note_2026-12-17.pdf](docs/Technical_Note_2026-12-17.pdf)
 
 ## Key physics and architecture findings
 
