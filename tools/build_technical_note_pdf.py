@@ -13,6 +13,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
     Image,
     PageBreak,
@@ -47,6 +48,12 @@ def page_footer(canvas_obj: canvas.Canvas, doc: SimpleDocTemplate) -> None:
     canvas_obj.drawRightString(letter[0] - 0.55 * inch, 0.35 * inch,
                                f"{doc.page}")
     canvas_obj.restoreState()
+
+
+class InvariantCanvas(Canvas):
+    def __init__(self, *args, **kwargs):
+        kwargs["invariant"] = 1
+        super().__init__(*args, **kwargs)
 
 
 def main() -> int:
@@ -232,7 +239,8 @@ def main() -> int:
         P("No physical wafer or bench measurements are asserted in this note."),
     ]
 
-    doc.build(story, onFirstPage=page_footer, onLaterPages=page_footer)
+    doc.build(story, onFirstPage=page_footer, onLaterPages=page_footer,
+              canvasmaker=InvariantCanvas)
     return 0
 
 
