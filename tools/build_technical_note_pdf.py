@@ -152,6 +152,7 @@ def main() -> int:
             "F_CZ proxy is 0.9418 at eta 0.6018, V 0.98, and mu 0.01."
         ),
         P("The 75% boosted fusion crossover is at eta 0.816."),
+        P("The 50% type-I comparison uses a two-fusion CZ equivalent."),
         P("The fidelity is an analytic screening proxy, not a detector-resolved network result."),
     ]
     if fusion_plot.exists():
@@ -231,7 +232,7 @@ def main() -> int:
         P(
             "Future coupon or bench measurements should test the stated efficiencies, "
             "visibility, extra-pair contamination, coupler transfer, fusion herald "
-            "rate, and two-fusion conditional outcome against these predictions."
+            "rate and conditional outcome against these predictions."
         ),
         H("7. Replication"),
         P(f"Repository: {REPOSITORY_URL}"),
