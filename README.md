@@ -1,5 +1,5 @@
 # 1550 nm Slow-Light TFLN / Si3N4 Quantum Photonic Unit Cell
-
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25345209.svg)](https://doi.org/10.5281/zenodo.25345209)
 [![Verify](https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim/actions/workflows/verify.yml/badge.svg)](https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
