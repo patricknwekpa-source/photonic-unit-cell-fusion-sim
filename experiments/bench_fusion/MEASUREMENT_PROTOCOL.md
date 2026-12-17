@@ -49,7 +49,9 @@ Run:
 python experiments/bench_fusion/analyze_fusion_data.py <csv>
 ```
 
-The script fits `coinc(delay) = A*(1-V*exp(-(delay/tau)^2))+bg`, computes
+The script fits `coinc(delay) = baseline * (1 - V*exp(-(delay/tau)^2))` with
+three parameters: baseline count rate, visibility `V`, and Gaussian width
+`tau`. It reports uncertainties from the fit covariance, computes
 `eta = eta_chip * eta_det`, and predicts screening values.
 
 ## Acceptance mapping
