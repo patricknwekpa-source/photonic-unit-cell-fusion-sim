@@ -6,3 +6,9 @@ record only and is superseded by the falsification and fusion pivot documented
 in the root README, SUMMARY.md, and PREDICTION_SHEET.md.
 
 Current project summary: [Technical_Note_2026-12-17.pdf](Technical_Note_2026-12-17.pdf).
+
+## Measurement, replication and calibration packs
+
+- [Tabletop fusion measurement](../experiments/bench_fusion/MEASUREMENT_PROTOCOL.md)
+- [Independent replication workflow](replication/REPLICATION_WORKFLOW.md)
+- [Literature calibration plan](calibration/CALIBRATION_PLAN.md)

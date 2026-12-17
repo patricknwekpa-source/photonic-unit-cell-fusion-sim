@@ -47,4 +47,6 @@ No physical wafer or bench measurements have been performed.
 
 ```sh
 python verify.py
+python tools/gds_audit.py
+python experiments/bench_fusion/analyze_fusion_data.py experiments/bench_fusion/synthetic_demo.csv
 ```

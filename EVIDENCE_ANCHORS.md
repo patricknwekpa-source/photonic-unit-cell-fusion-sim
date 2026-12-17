@@ -76,3 +76,12 @@ conditional on the assumed Q, mode area, and n2.
 - Chen et al., "An ultralow-loss integrated photonic platform for discrete-variable quantum information processing," arXiv:2606.26910 (2026). https://arxiv.org/abs/2606.26910
 - Huang et al., "On-chip quantum interference of indistinguishable single photons from integrated independent molecules," Nature Nanotechnology (2025). https://www.nature.com/articles/s41565-025-02043-7
 - Venza & Colangelo, "Research trends in single-photon detectors based on superconducting wires," APL Photonics 10, 040901 (2025). https://pubs.aip.org/aip/app/article/10/4/040901/3343112
+
+### Calibration anchors (not used as model inputs)
+
+- Monat et al., "Four-wave mixing in slow light engineered silicon photonic crystal
+  waveguides," Optics Express 18, 22915 (2010).
+  https://opg.optica.org/abstract.cfm?uri=oe-18-22-22915
+- Li, O'Faolain, Rey, Krauss, "Four-wave mixing in photonic crystal waveguides:
+  slow light enhancement and limitations," Optics Express 19, 4458 (2011).
+  https://opg.optica.org/abstract.cfm?uri=oe-19-5-4458

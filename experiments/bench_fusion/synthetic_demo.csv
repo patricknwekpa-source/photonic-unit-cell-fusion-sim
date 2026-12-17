@@ -1,4 +1,4 @@
-# SYNTHETIC DEMO DATA - not measured; Gaussian HOM dip V=0.96 on a 0.5 normalized background
+# SYNTHETIC DEMO DATA - not measured; Gaussian HOM dip V=0.96, baseline 1500 counts, minimum 60 counts at zero delay, width 10 ps
 run_id,kind,delay_ps,counts_a,counts_b,counts_coinc,integration_s,eta_chip,eta_det,notes
 demo-hom-001,hom_scan,-50,1200,1200,1500,1,,,SYNTHETIC DEMO DATA
 demo-hom-002,hom_scan,-48,1200,1200,1500,1,,,SYNTHETIC DEMO DATA

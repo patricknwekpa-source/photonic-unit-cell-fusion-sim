@@ -4,7 +4,7 @@ title: "Photonic unit-cell fusion simulation"
 authors:
   - family-names: Nwekpa
     given-names: Patrick
-version: 0.3.0
+version: 0.4.0
 date-released: 2026-12-17
 license: MIT
 repository-code: "https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim"
