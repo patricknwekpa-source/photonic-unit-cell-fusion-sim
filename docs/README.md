@@ -12,3 +12,4 @@ Current project summary: [Technical_Note_2026-12-17.pdf](Technical_Note_2026-12-
 - [Tabletop fusion measurement](../experiments/bench_fusion/MEASUREMENT_PROTOCOL.md)
 - [Independent replication workflow](replication/REPLICATION_WORKFLOW.md)
 - [Literature calibration plan](calibration/CALIBRATION_PLAN.md)
+- [Calibration scripts and input templates](../experiments/calibration/README.md)

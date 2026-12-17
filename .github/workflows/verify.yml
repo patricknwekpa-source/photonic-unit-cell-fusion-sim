@@ -31,6 +31,8 @@ jobs:
         run: python tools/gds_audit.py
       - name: Experiment analysis demo
         run: python experiments/bench_fusion/analyze_fusion_data.py experiments/bench_fusion/synthetic_demo.csv
+      - name: Calibration self-test
+        run: python experiments/calibration/run_calibration_checks.py
       - name: Regenerate layout is deterministic
         run: |
           python tools/generate_gds_layout.py
