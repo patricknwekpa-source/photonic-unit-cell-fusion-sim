@@ -20,6 +20,18 @@
 - **Pass criterion:** normalized enhancement trend falls within digitization
   uncertainty and declared model tolerance; no unvalidated absolute claim.
 
+### Slow-light calibration anchors
+
+- Monat et al., "Four-wave mixing in slow light engineered silicon photonic
+  crystal waveguides," Optics Express 18, 22915 (2010):
+  https://opg.optica.org/abstract.cfm?uri=oe-18-22-22915
+- Li, O'Faolain, Rey, Krauss, "Four-wave mixing in photonic crystal waveguides:
+  slow light enhancement and limitations," Optics Express 19, 4458 (2011):
+  https://opg.optica.org/abstract.cfm?uri=oe-19-5-4458
+
+"NA" in reference_value means the number must be read from the cited paper
+before a fit.
+
 ## 3. CROW SAX dispersion versus measured microring transmission
 
 - **Input data:** measured microring/CROW transmission, wavelength calibration,

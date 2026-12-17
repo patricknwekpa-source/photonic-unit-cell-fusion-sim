@@ -41,8 +41,9 @@ def float_value(row: dict[str, str], key: str) -> float:
     return float(value) if value else float("nan")
 
 
-def hom_model(delay, amplitude, visibility, tau, background):
-    return amplitude * (1.0 - visibility * np.exp(-(np.asarray(delay) / tau) ** 2)) + background
+def hom_model(delay, baseline, visibility, tau):
+    # Three-parameter fit: baseline, visibility, and Gaussian width.
+    return baseline * (1.0 - visibility * np.exp(-(np.asarray(delay) / tau) ** 2))
 
 
 def analyze(csv_path: Path, mu: float) -> dict:
@@ -54,14 +55,14 @@ def analyze(csv_path: Path, mu: float) -> dict:
     if hom:
         delays = np.array([float_value(row, "delay_ps") for row in hom], dtype=float)
         counts = np.array([float_value(row, "counts_coinc") for row in hom], dtype=float)
-        p0 = [960.0, 0.96, 10.0, 540.0]
+        p0 = [1500.0, 0.96, 10.0]
         popt, pcov = curve_fit(
             hom_model,
             delays,
             counts,
             p0=p0,
-            bounds=([0.0, 0.0, 1e-6, 0.0],
-                    [np.inf, 1.0, np.inf, np.inf]),
+            bounds=([0.0, 0.0, 1e-6],
+                    [np.inf, 1.0, np.inf]),
             maxfev=10000,
         )
         uncertainty = np.sqrt(np.diag(pcov))

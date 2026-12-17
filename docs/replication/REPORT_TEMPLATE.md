@@ -19,7 +19,7 @@ python verify.py
 python tools/gds_audit.py
 ```
 
-## 7 physics checks
+## Physics checks (14 automated checks, grouped in 7 rows)
 
 | Check | Expected | Observed | PASS/FAIL |
 |---|---:|---:|---|

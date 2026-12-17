@@ -1,5 +1,5 @@
 target,literature,quantity,reference_value,unit,source_url
 tfln_cross_phase_modulation,Cited TFLN phase-modulation literature,gamma0,NA,m/W,EVIDENCE_ANCHORS.md
 tfln_cross_phase_modulation,Cited TFLN phase-modulation literature,alpha0,NA,1/m,EVIDENCE_ANCHORS.md
-slow_light_fwm,Cited slow-light FWM papers,normalized enhancement,NA,dimensionless,docs/archive/
+slow_light_fwm,Cited slow-light FWM papers,normalized enhancement,NA,dimensionless,https://opg.optica.org/abstract.cfm?uri=oe-18-22-22915
 crow_sax_dispersion,Cited microring/CROW transmission,group_index,NA,dimensionless,EVIDENCE_ANCHORS.md
