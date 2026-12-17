@@ -32,7 +32,11 @@ pending a real Si3N4 + TFLN PDK.
 The buses use 0.15 um tips at x=0 and x=500, 50 um inverse tapers, and straight
 0.8 um sections. The loss spiral is compacted to a bounded, non-self-crossing
 lower-left placeholder. The post-pivot `TYPE1_FUSION_COUPON` is an all-optical
-4-port balanced-coupler layout; no phase-shifter electrode is included.
+4-port balanced-coupler layout with a 0.50 um edge-to-edge coupler gap and
+20 um parallel coupling length; no phase-shifter electrode is included.
+The coupon gap is 0.50 um and the coupling length is 20 um, placeholder pending FDTD/SAX calibration.
+The 20 um length is a placeholder; the real coupling length for a 50:50 split
+must come from a supermode FDTD or SAX calculation once the foundry stack is known.
 
 Generate with:
 
@@ -47,7 +51,8 @@ duplicates, layer whitelist (including zero 0/0 polygons), die bounds,
 continuous-TFLN containment, electrode/TFLN/optical separation,
 per-layer consistency, four 0.15 um bus tips, labels, fusion clearance,
 and bounded loss-spiral geometry. Its measured electrode-to-ring minimum is
-recorded in `results/gds_audit.json`.
+recorded in `results/gds_audit.json`. It also checks the fusion coupler gap,
+coupling overlap length, and gap clearance.
 
 ## Remaining PDK items
 

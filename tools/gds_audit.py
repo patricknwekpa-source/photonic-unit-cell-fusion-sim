@@ -10,7 +10,7 @@ from pathlib import Path
 
 import gdstk
 import yaml
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Polygon, box as shapely_box
 from shapely.ops import unary_union
 
 
@@ -32,6 +32,14 @@ def load_layout_config() -> dict:
         baseline = yaml.safe_load(handle)["initial_layout_baseline"]
     crow = baseline["sin_crow_bus_geometry"]
     gds_layout = baseline.get("gds_layout", {})
+    fusion = baseline.get("fusion_coupler")
+    if fusion is None:
+        legacy = baseline.setdefault("fusion_coupon", {})
+        fusion = {
+            "gap_um": float(legacy.get("fusion_coupler_gap_um", 0.5)),
+            "length_um": float(legacy.get("fusion_coupler_length_um", 20.0)),
+            "waveguide_width_um": float(legacy.get("fusion_waveguide_width_um", 0.8)),
+        }
     crow["ring_count"] = int(crow["ring_count"])
     crow["ring_radius_um"] = float(crow["ring_radius_um"])
     crow["ring_center_pitch_um"] = float(crow["ring_center_pitch_um"])
@@ -44,7 +52,14 @@ def load_layout_config() -> dict:
     gds_layout["electrode_gap_um"] = float(gds_layout["electrode_gap_um"])
     gds_layout["taper_tip_width_um"] = float(gds_layout["taper_tip_width_um"])
     gds_layout["taper_length_um"] = float(gds_layout["taper_length_um"])
+    fusion.setdefault("gap_um", 0.5)
+    fusion.setdefault("length_um", 20.0)
+    fusion.setdefault("waveguide_width_um", 0.8)
+    fusion["gap_um"] = float(fusion["gap_um"])
+    fusion["length_um"] = float(fusion["length_um"])
+    fusion["waveguide_width_um"] = float(fusion["waveguide_width_um"])
     baseline["gds_layout"] = gds_layout
+    baseline["fusion_coupler"] = fusion
     return baseline
 
 
@@ -84,6 +99,7 @@ def main() -> int:
     height = float(footprint["height_um"])
     crow = cfg["sin_crow_bus_geometry"]
     gds_cfg = cfg["gds_layout"]
+    fusion_cfg = cfg["fusion_coupler"]
 
     ring_count = int(crow["ring_count"])
     ring_radius = float(crow["ring_radius_um"])
@@ -93,6 +109,9 @@ def main() -> int:
     ring_expected_gap = pitch - 2.0 * outer_radius
     bus_expected_gap = float(crow["bus_to_ring_edge_gap_um"])
     electrode_gap = float(gds_cfg["electrode_gap_um"])
+    fusion_coupler_gap_config = float(fusion_cfg["gap_um"])
+    fusion_coupler_length = float(fusion_cfg["length_um"])
+    fusion_waveguide_width = float(fusion_cfg["waveguide_width_um"])
     cx = width / 2.0
     cy = height / 2.0
     expected_ring_x = [
@@ -327,6 +346,42 @@ def main() -> int:
             and fusion_union.distance(optical_only_union) >= 5.0
         )
 
+        coupling_straights = []
+        if fusion_cell is not None:
+            for polygon in fusion_cell.polygons:
+                if (polygon.layer, polygon.datatype) != (2, 0):
+                    continue
+                bounds = polygon.bounding_box()
+                if bounds is None:
+                    continue
+                width = bounds[1][1] - bounds[0][1]
+                length = bounds[1][0] - bounds[0][0]
+                if 0.75 <= width <= 0.85 and 15.0 <= length <= 25.0:
+                    coupling_straights.append(shapely_polygon(polygon))
+
+        fusion_coupler_gap = float("nan")
+        fusion_coupler_overlap = 0.0
+        fusion_coupler_gap_clear = False
+        if len(coupling_straights) == 2:
+            coupling_straights.sort(key=lambda shape: shape.bounds[1])
+            lower, upper = coupling_straights
+            overlap_x0 = max(lower.bounds[0], upper.bounds[0])
+            overlap_x1 = min(lower.bounds[2], upper.bounds[2])
+            fusion_coupler_overlap = max(0.0, overlap_x1 - overlap_x0)
+            fusion_coupler_gap = max(0.0, upper.bounds[1] - lower.bounds[3])
+            if fusion_coupler_gap > 0.0:
+                gap_lower = lower.bounds[3]
+                gap_upper = upper.bounds[1]
+                gap_region = shapely_box(overlap_x0 + 1e-4, gap_lower + 1e-4,
+                                         overlap_x1 - 1e-4, gap_upper - 1e-4)
+                if gap_region.area > 0.0 and fusion_cell is not None:
+                    crosses_gap = any(
+                        shapely_polygon(polygon).intersection(gap_region).area > 1e-6
+                        for polygon in fusion_cell.polygons
+                        if (polygon.layer, polygon.datatype) == (2, 0)
+                    )
+                    fusion_coupler_gap_clear = not crosses_gap
+
     checks = {
         "unit_1e-6": all(lib.unit == 1e-6 for lib in libs.values()),
         "precision_1e-9": all(lib.precision == 1e-9 for lib in libs.values()),
@@ -351,6 +406,15 @@ def main() -> int:
         "spiral_non_self_intersecting": spiral_non_self_intersecting,
         "spiral_clearances": spiral_clearance_ok,
         "spiral_turn_spacing": spiral_turn_spacing_ok,
+        "fusion_coupler_gap_0_50": (
+            len(coupling_straights) == 2
+            and abs(fusion_coupler_gap - fusion_coupler_gap_config) <= 0.05
+        ),
+        "fusion_coupler_length_20": (
+            len(coupling_straights) == 2
+            and 19.9 <= fusion_coupler_overlap <= 20.1
+        ),
+        "fusion_coupler_gap_clear": fusion_coupler_gap_clear,
     }
 
     report = {
@@ -365,6 +429,8 @@ def main() -> int:
             "electrode_optical_intersections": electrode_optical_intersections,
             "electrode_tfln_intersections": electrode_tfln_intersections,
             "tip_width_values_um": tip_width_values,
+            "fusion_coupler_gap_um": fusion_coupler_gap,
+            "fusion_coupler_overlap_length_um": fusion_coupler_overlap,
         },
         "per_file": {
             name: {

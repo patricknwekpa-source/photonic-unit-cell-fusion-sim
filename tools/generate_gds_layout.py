@@ -23,6 +23,14 @@ def load_config() -> dict:
     gds_cfg.setdefault("electrode_gap_um", 1.5)
     gds_cfg.setdefault("taper_tip_width_um", 0.15)
     gds_cfg.setdefault("taper_length_um", 50.0)
+    fusion = cfg.get("fusion_coupler")
+    if fusion is None:
+        legacy = cfg.setdefault("fusion_coupon", {})
+        fusion = {
+            "gap_um": float(legacy.get("fusion_coupler_gap_um", 0.5)),
+            "length_um": float(legacy.get("fusion_coupler_length_um", 20.0)),
+            "waveguide_width_um": float(legacy.get("fusion_waveguide_width_um", 0.8)),
+        }
     return cfg
 
 
@@ -73,6 +81,14 @@ def build(output_dir: Path) -> dict:
     footprint = cfg["buffer_footprint"]
     crow = cfg["sin_crow_bus_geometry"]
     gds_cfg = cfg["gds_layout"]
+    fusion_cfg = cfg.get("fusion_coupler")
+    if fusion_cfg is None:
+        legacy = cfg["fusion_coupon"]
+        fusion_cfg = {
+            "gap_um": legacy["fusion_coupler_gap_um"],
+            "length_um": legacy["fusion_coupler_length_um"],
+            "waveguide_width_um": legacy["fusion_waveguide_width_um"],
+        }
 
     width = float(footprint["width_um"])
     height = float(footprint["height_um"])
@@ -88,6 +104,9 @@ def build(output_dir: Path) -> dict:
     electrode_gap = float(gds_cfg["electrode_gap_um"])
     tip_width = float(gds_cfg["taper_tip_width_um"])
     taper_length = float(gds_cfg["taper_length_um"])
+    fusion_gap = float(fusion_cfg["gap_um"])
+    fusion_length = float(fusion_cfg["length_um"])
+    fusion_width = float(fusion_cfg["waveguide_width_um"])
 
     if abs(pitch - (2.0 * outer_radius + ring_gap)) > 1e-6:
         raise ValueError("Ring pitch, outer radius, and ring gap are inconsistent.")
@@ -168,19 +187,33 @@ def build(output_dir: Path) -> dict:
                           (ring_x - 4.0, y - 3.0,
                            ring_x + 4.0, y + 3.0), 4)
 
-    # 4-port, all-optical type-I fusion coupon: inputs converge to 0.5 um
-    # balanced directional coupler gap, then separate to labelled outputs.
-    fx = 355.0
-    fusion.add(gdstk.Polygon([(300.0, 30.0), (355.0, 36.75),
-                              (355.0, 37.55), (300.0, 30.8)], layer=2, datatype=0))
-    fusion.add(gdstk.Polygon([(300.0, 42.0), (355.0, 39.45),
-                              (355.0, 40.25), (300.0, 42.8)], layer=2, datatype=0))
-    fusion.add(gdstk.rectangle((355.0, 36.75), (375.0, 37.55), layer=2, datatype=0))
-    fusion.add(gdstk.rectangle((355.0, 39.45), (375.0, 40.25), layer=2, datatype=0))
-    fusion.add(gdstk.Polygon([(375.0, 36.75), (455.0, 28.0),
-                              (455.0, 28.8), (375.0, 37.55)], layer=2, datatype=0))
-    fusion.add(gdstk.Polygon([(375.0, 39.45), (455.0, 47.0),
-                              (455.0, 47.8), (375.0, 40.25)], layer=2, datatype=0))
+    # 4-port, all-optical type-I fusion coupon.
+    # The 20 um coupling length is a placeholder; the real coupling length
+    # for a 50:50 split must come from a supermode FDTD or SAX calculation
+    # once the foundry stack is known.
+    coupler_x0 = 355.0
+    coupler_x1 = coupler_x0 + fusion_length
+    output_x = 455.0
+    y_lo = 36.75
+    y_hi = y_lo + fusion_width + fusion_gap
+
+    fusion.add(gdstk.Polygon([(300.0, 30.0), (coupler_x0, y_lo),
+                              (coupler_x0, y_lo + fusion_width),
+                              (300.0, 30.8)], layer=2, datatype=0))
+    fusion.add(gdstk.Polygon([(300.0, 42.0), (coupler_x0, y_hi),
+                              (coupler_x0, y_hi + fusion_width),
+                              (300.0, 42.8)], layer=2, datatype=0))
+    fusion.add(gdstk.rectangle((coupler_x0, y_lo),
+                               (coupler_x1, y_lo + fusion_width), layer=2, datatype=0))
+    fusion.add(gdstk.rectangle((coupler_x0, y_hi),
+                               (coupler_x1, y_hi + fusion_width), layer=2, datatype=0))
+    fusion.add(gdstk.Polygon([(coupler_x1, y_lo), (output_x, 28.0),
+                              (output_x, 28.8), (coupler_x1, y_lo + fusion_width)],
+                             layer=2, datatype=0))
+    fusion.add(gdstk.Polygon([(coupler_x1, y_hi), (output_x, 47.0),
+                              (output_x, 47.8),
+                              (coupler_x1, y_hi + fusion_width)],
+                             layer=2, datatype=0))
     fusion.add(gdstk.Label("TYPE1_FUSION_COUPON", (300.0, 52.0), layer=10, texttype=0))
     fusion.add(gdstk.Label("SNSPD_OUT_1", (455.0, 28.0), layer=10, texttype=0))
     fusion.add(gdstk.Label("SNSPD_OUT_2", (455.0, 47.0), layer=10, texttype=0))

@@ -24,7 +24,10 @@
     "spiral_inside_die": true,
     "spiral_non_self_intersecting": true,
     "spiral_clearances": true,
-    "spiral_turn_spacing": true
+    "spiral_turn_spacing": true,
+    "fusion_coupler_gap_0_50": true,
+    "fusion_coupler_length_20": true,
+    "fusion_coupler_gap_clear": true
   },
   "measured": {
     "ring_centres_um": [
@@ -63,7 +66,9 @@
       0.15000000000000568,
       0.15000000000000568,
       0.15000000000000568
-    ]
+    ],
+    "fusion_coupler_gap_um": 0.5,
+    "fusion_coupler_overlap_length_um": 20.0
   },
   "per_file": {
     "monolithic": {
