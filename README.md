@@ -3,6 +3,8 @@
 Verification and layout repository for a monolithic 1550 nm Si3N4 + bonded
 TFLN photonic unit cell. The planar mask baseline is
 [`gds/monolithic_1550nm_unit_cell.gds`](gds/monolithic_1550nm_unit_cell.gds).
+The GDS package is a clean **pre-PDK exploratory layout**, not foundry
+DRC/LVS signed and not fabrication-ready; see [`gds/README.md`](gds/README.md).
 
 ## Key physics and architecture findings
 

@@ -86,10 +86,10 @@ crow_circuit:
   note: "Nearest-neighbor coupled-mode/SAX model; SiN-only propagation loss is assumed."
 
 initial_layout_baseline:
-  name: "Illustrative 4-ring CROW unit-cell buffer footprint"
+  name: "Illustrative 6-ring CROW unit-cell buffer footprint"
   status: "INITIAL LAYOUT BASELINE - ILLUSTRATIVE, NOT FABRICATION READY"
   reference_wavelength_nm: 1550.0
-  ring_count: 4
+  ring_count: 6
   units: "um"
   origin_um: [0.0, 0.0]
   buffer_footprint:
@@ -102,7 +102,7 @@ initial_layout_baseline:
     gds_layer: 2
     gds_datatype: 0
     ring_radius_um: 10.0
-    ring_count: 4
+    ring_count: 6
     ring_center_pitch_um: 21.3
     waveguide_width_um: 0.8
     ring_to_ring_edge_gap_um: 0.5

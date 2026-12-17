@@ -5,6 +5,9 @@ This repository contains exploratory simulations and planar GDS layout for a
 mask is `500 x 250 um`, with separate SiO2 buffer, Si3N4 CROW/bus, TFLN active,
 and RF electrode layers.
 
+The GDS package is a clean pre-PDK exploratory layout, not foundry DRC/LVS
+signed or fabrication-ready. See [`gds/README.md`](gds/README.md).
+
 ## Key results
 
 - The repository's modeled bulk-LiNbO3 chi(3) CROW cross-Kerr case estimates a
