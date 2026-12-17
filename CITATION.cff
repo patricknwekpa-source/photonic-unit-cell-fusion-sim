@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it."
+title: "Photonic unit-cell fusion simulation"
+authors:
+  - family-names: Nwekpa
+    given-names: Patrick
+version: 0.2.0
+date-released: 2026-12-17
+license: MIT
+repository-code: "https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim"
+keywords:
+  - photonic quantum computing
+  - silicon nitride
+  - thin-film lithium niobate
+  - linear-optical fusion
+  - GDS

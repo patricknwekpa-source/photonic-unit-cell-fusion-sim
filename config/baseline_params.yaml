@@ -138,10 +138,6 @@ initial_layout_baseline:
     gap_um: 0.5
     length_um: 20.0
     waveguide_width_um: 0.8
-  fusion_coupon:
-    fusion_coupler_gap_um: 0.5
-    fusion_coupler_length_um: 20.0
-    fusion_waveguide_width_um: 0.8
   gds_database_unit_um: 0.001
   gds_output: "gds/layer1_sio2_buffer.gds"
   layer2_gds_output: "gds/layer2_sin_crow_bus.gds"

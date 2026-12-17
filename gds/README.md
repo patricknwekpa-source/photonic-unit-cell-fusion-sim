@@ -45,6 +45,12 @@ python tools/generate_gds_layout.py
 python tools/gds_audit.py
 ```
 
+Install the GDS audit dependencies with:
+
+```sh
+python -m pip install -r requirements-gds.txt
+```
+
 The geometry audit reports PASS for unit/precision, polygon validity and
 duplicates, layer whitelist (including zero 0/0 polygons), die bounds,
 6-ring 2/0 annuli and centres, ring-ring 0.50 um, bus-ring 0.50 um,

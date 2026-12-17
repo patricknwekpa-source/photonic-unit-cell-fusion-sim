@@ -1,0 +1,6 @@
+# Documentation Archive
+
+The PDF in `archive/` is the original pre-pivot Thiel Fellowship dossier
+proposing a slow-light CROW entangler and deterministic CZ; it is kept for the
+record only and is superseded by the falsification and fusion pivot documented
+in the root README, SUMMARY.md, and PREDICTION_SHEET.md.

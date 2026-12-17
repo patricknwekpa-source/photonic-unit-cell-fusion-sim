@@ -1,5 +1,25 @@
 # 1550 nm Slow-Light TFLN / Si3N4 Quantum Photonic Unit Cell
 
+[![Verify](https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim/actions/workflows/verify.yml/badge.svg)](https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
+
+**What this is:** an exploratory 1550 nm Si3N4 + bonded TFLN photonic unit-cell simulation and GDS layout repository.
+
+**What is physically proven:** published components and effects used as inputs are summarized in [Evidence Anchors section A](EVIDENCE_ANCHORS.md#a-physically-proven-anchors-used-as-model-inputs).
+
+**What is simulated or assumed:** the unit-cell integration and device-level performance are summarized in [Evidence Anchors section B](EVIDENCE_ANCHORS.md#b-simulated-or-assumed-not-yet-physically-demonstrated-here).
+
+**What this does not claim:** a pre-PDK exploratory layout, not fabrication ready or foundry DRC/LVS signed.
+
+**Verify in 60 seconds:**
+
+```bash
+pip install -r requirements.txt && python verify.py
+pip install -r requirements-gds.txt && python tools/gds_audit.py
+python tools/generate_gds_layout.py
+```
+
 Verification and layout repository for a monolithic 1550 nm Si3N4 + bonded
 TFLN photonic unit cell. The planar mask baseline is
 [`gds/monolithic_1550nm_unit_cell.gds`](gds/monolithic_1550nm_unit_cell.gds).
