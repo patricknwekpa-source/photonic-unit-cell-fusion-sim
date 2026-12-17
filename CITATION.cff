@@ -5,6 +5,7 @@ authors:
   - family-names: Nwekpa
     given-names: Patrick
 version: 0.4.0
+doi: "10.5281/zenodo.25345209"
 date-released: 2026-12-17
 license: MIT
 repository-code: "https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim"
