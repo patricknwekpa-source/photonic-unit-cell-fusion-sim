@@ -22,6 +22,8 @@ python tools/generate_gds_layout.py
 
 Short technical note (PDF): [docs/Technical_Note_2026-12-17.pdf](docs/Technical_Note_2026-12-17.pdf)
 
+Next steps: tabletop fusion measurement protocol and replication report templates are in experiments/ and docs/replication/.
+
 ## Key physics and architecture findings
 
 - **Native TFLN chi(3) CROW gate ruled out at Q = 1e6 (model):** the CROW and QuTiP calculations
@@ -92,6 +94,11 @@ These are model predictions, not hardware measurements.
   tables.
 - [`assets/`](assets/): simulation-generated plots and project images;
   [`assets/concept/`](assets/concept/) contains concept illustrations only.
+- [`experiments/bench_fusion/`](experiments/bench_fusion/): tabletop fusion
+  measurement protocol and synthetic demo analysis.
+- [`docs/replication/`](docs/replication/): independent replication report,
+  outreach, workflow, and archive metadata.
+- [`docs/calibration/`](docs/calibration/): literature-calibration plan.
 
 Key generated fusion reports:
 

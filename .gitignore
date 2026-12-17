@@ -12,3 +12,4 @@ cad_reference/
 *.log
 Thumbs.db
 Desktop.ini
+experiments/bench_fusion/analysis_output.json

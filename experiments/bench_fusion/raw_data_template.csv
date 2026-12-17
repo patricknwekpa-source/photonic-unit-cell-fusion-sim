@@ -1,0 +1,4 @@
+run_id,kind,delay_ps,counts_a,counts_b,counts_coinc,integration_s,eta_chip,eta_det,notes
+demo-hom-000,hom_scan,-30,1000,1000,1450,1,,,"SYNTHETIC DEMO DATA: replace with measured counts"
+demo-throughput-000,throughput,,1000,1000,710,1,0.71,0.85,"SYNTHETIC DEMO DATA: throughput example"
+demo-fusion-000,fusion_trial,,1000,1000,170,1,,,"SYNTHETIC DEMO DATA: fusion-trial example"

@@ -1,0 +1,18 @@
+{
+  "title": "Photonic unit-cell fusion simulation",
+  "description": "Simulation, GDS layout, verification, and replication materials for a pre-PDK 1550 nm photonic unit-cell study.",
+  "creators": [
+    {
+      "name": "Nwekpa, Patrick"
+    }
+  ],
+  "license": "MIT",
+  "version": "0.3.0",
+  "keywords": [
+    "photonic quantum computing",
+    "silicon nitride",
+    "thin-film lithium niobate",
+    "linear-optical fusion",
+    "GDS"
+  ]
+}

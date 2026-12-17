@@ -1,4 +1,4 @@
-.PHONY: verify audit checks gds pdf
+.PHONY: verify audit checks gds pdf experiments
 
 verify:
 	python verify.py
@@ -14,3 +14,6 @@ gds:
 
 pdf:
 	python tools/build_technical_note_pdf.py
+
+experiments:
+	python experiments/bench_fusion/analyze_fusion_data.py experiments/bench_fusion/synthetic_demo.csv

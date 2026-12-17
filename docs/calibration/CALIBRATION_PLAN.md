@@ -1,0 +1,31 @@
+# Literature calibration plan
+
+## 1. TFLN cross-phase modulation gamma0 and alpha0
+
+- **Input data:** measured TFLN phase shift or nonlinear coefficient versus
+  wavelength/power/length, with uncertainty and geometry/material metadata.
+- **Script to write:** `experiments/calibration/fit_tfln_xpm.py`.
+- **Expected output:** fitted gamma0 and alpha0 with confidence intervals,
+  residual table, and no claim beyond the dataset.
+- **Pass criterion:** parameter uncertainties and residuals satisfy a
+  pre-registered tolerance; independently measured holdout points are
+  reproduced within uncertainty.
+
+## 2. Slow-light four-wave-mixing enhancement trend
+
+- **Input data:** cited slow-light FWM measurements or validated digitized
+  figures, delay/group-index or detuning data, and extraction method.
+- **Script to write:** `experiments/calibration/reproduce_slow_light_fwm.py`.
+- **Expected output:** trend comparison and uncertainty band.
+- **Pass criterion:** normalized enhancement trend falls within digitization
+  uncertainty and declared model tolerance; no unvalidated absolute claim.
+
+## 3. CROW SAX dispersion versus measured microring transmission
+
+- **Input data:** measured microring/CROW transmission, wavelength calibration,
+  loss, coupling, geometry, and material stack.
+- **Script to write:** `experiments/calibration/compare_crow_sax.py`.
+- **Expected output:** modeled and measured transmission plots plus fitted
+  effective/group-index and loss residuals.
+- **Pass criterion:** peak positions and linewidth trend reproduce within
+  stated calibration tolerance; discrepancies are reported.
