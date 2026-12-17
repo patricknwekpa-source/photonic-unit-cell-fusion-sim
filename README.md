@@ -10,7 +10,7 @@
 
 **What is simulated or assumed:** the unit-cell integration and device-level performance are summarized in [Evidence Anchors section B](EVIDENCE_ANCHORS.md#b-simulated-or-assumed-not-yet-physically-demonstrated-here).
 
-**What this does not claim:** a pre-PDK exploratory layout, not fabrication ready or foundry DRC/LVS signed.
+**Status:** a pre-PDK exploratory layout. It is not fabrication ready or foundry DRC/LVS signed.
 
 **Verify in 60 seconds:**
 
@@ -24,7 +24,7 @@ Short technical note (PDF): [docs/Technical_Note_2026-12-17.pdf](docs/Technical_
 
 ## Key physics and architecture findings
 
-- **Native TFLN chi(3) cross-Kerr falsified:** the CROW and QuTiP calculations
+- **Native TFLN chi(3) CROW gate ruled out at Q = 1e6 (model):** the CROW and QuTiP calculations
   in [`04_quantum_gate/step2_phase.py`](04_quantum_gate/step2_phase.py) and
   [`04_quantum_gate/step3_cz_qutip.py`](04_quantum_gate/step3_cz_qutip.py)
   estimate a single-photon conditional phase shift of `5.3e-8 rad` at

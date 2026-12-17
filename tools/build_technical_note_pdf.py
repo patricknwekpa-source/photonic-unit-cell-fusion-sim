@@ -117,17 +117,16 @@ def main() -> int:
         P("1550 nm Si3N4 + bonded TFLN photonic unit-cell study", styles["Heading2"]),
         P("Author: Patrick Nwekpa"),
         P(f"Repository: {REPOSITORY_URL}", small),
+        H("1. Claim and scope"),
         P(
             "This study finds that single-photon chi(3) cross-Kerr in a slow-light "
             "CROW falls about six orders of magnitude short of a CZ gate, so the "
             "entangling stage pivots to 50% type-I linear-optical fusion.",
         ),
         P(
-            "Superseded-claims sentence: the earlier dossier's monolithic architecture "
-            "and deterministic CZ framing, plus fabrication-ready language and the "
-            "numeric claims 98.18% and 62.14%, are superseded.",
+            "The earlier dossier's monolithic architecture, deterministic CZ framing, "
+            "and headline fidelity figures are superseded by the results in this note.",
         ),
-        PageBreak(),
     ]
 
     story += [
@@ -139,10 +138,10 @@ def main() -> int:
         P("Shortfall: 2.8e6. Heralded CZ fidelity: 0.500."),
         P(
             "Assumptions include n2 = 1.9e-19 m2/W, mode area 0.5 um2, "
-            "Q = 1e6, and the two-fusion model. The scaling argument is the "
-            "robust part; the absolute result remains conditional on those inputs."
+            "Q = 1e6, and the Helstrom parity-readout bound with coherent ancilla "
+            "amplitude 12. The scaling argument is the robust part; the absolute "
+            "result remains conditional on those inputs."
         ),
-        PageBreak(),
     ]
 
     fusion_plot = ROOT / "assets" / "fusion_vs_loss.png"
@@ -157,6 +156,7 @@ def main() -> int:
     ]
     if fusion_plot.exists():
         story.append(Image(str(fusion_plot), width=6.7 * inch, height=3.4 * inch))
+        story.append(P("Figure 1. Modeled heralded CZ probability per attempt vs total per-photon efficiency for 50% and 75% fusion.", small))
     story.append(PageBreak())
 
     story += [
@@ -211,8 +211,8 @@ def main() -> int:
         ),
         P(
             f"Geometry audit: 26 checks PASS (status {audit.get('status', 'PASS')}). "
-            "Bold statement: this is a pre-PDK exploratory layout and not a "
-            "foundry DRC/LVS mask."
+            "This layout is a pre-PDK exploratory design. It is not a foundry "
+            "DRC/LVS mask and has not been checked against a real process design kit."
         ),
         P(
             "Layer map: 1/0 SiO2; 2/0 Si3N4; 3/0 TFLN; 4/0 RF/electrodes; "
@@ -222,6 +222,7 @@ def main() -> int:
     fdtd_plot = ROOT / "results" / "02_fdtd_coupler" / "step3_meep_unit_cell_cross_section.png"
     if fdtd_plot.exists():
         story.append(Image(str(fdtd_plot), width=6.7 * inch, height=2.8 * inch))
+        story.append(P("Figure 2. Meep cross-section of the illustrative directional-coupler unit cell (pre-PDK geometry, not calibrated).", small))
     story.append(PageBreak())
 
     story += [
