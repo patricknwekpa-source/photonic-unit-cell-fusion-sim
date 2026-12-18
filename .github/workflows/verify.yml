@@ -33,6 +33,8 @@ jobs:
         run: python experiments/bench_fusion/analyze_fusion_data.py experiments/bench_fusion/synthetic_demo.csv
       - name: Calibration self-test
         run: python experiments/calibration/run_calibration_checks.py
+      - name: TFLN literature benchmark and model-input audit
+        run: python experiments/calibration/audit_tfln_model_inputs.py
       - name: Regenerate layout is deterministic
         run: |
           python tools/generate_gds_layout.py

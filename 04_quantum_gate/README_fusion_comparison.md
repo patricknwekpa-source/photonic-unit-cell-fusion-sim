@@ -54,3 +54,31 @@ micromamba install -y -c conda-forge pymeep      # for 3D FDTD of the CROW unit 
 - required for 1% readout error: 0.15 rad  (2.8e6x larger)
 - Q needed at this gamma: 1.9e11
 - parity fidelity at 5.3e-8 rad: 0.500 (no information)
+
+
+## Additive model-input audit (configuration unchanged)
+
+The current `config/cz_test_params.yaml` values (n_2=1.90\times10^{-19}\,\mathrm{m^2/W}),
+(A_{\mathrm{eff}}=0.50\times10^{-12}\,\mathrm{m^2}), and
+(\lambda=1550.47\,\mathrm{nm}) imply
+(\gamma_0=1.53993\,\mathrm{W^{-1}m^{-1}}) under
+(\gamma_0=2\pi n_2/(\lambda A_{\mathrm{eff}})). This agrees with the
+configured 1.54 to rounding accuracy.
+
+The Shams-Ansari et al. (2022) paper uses an averaged TE (n_2) of
+(1.67\times10^{-19}\,\mathrm{m^2/W}) for its X-cut samples. With this
+value substituted only for a sensitivity calculation, while holding this
+project's wavelength and mode area fixed, the scalar formula gives
+(\gamma_0=1.35351\,\mathrm{W^{-1}m^{-1}}). This is not an automatic
+parameter replacement: polarization, crystal cut, material stack, and modal
+area must be shown to be comparable first. See
+[the full benchmark audit](../docs/calibration/TFLN_N2_MODEL_INPUT_AUDIT.md).
+
+Two pre-existing inconsistencies are recorded but not silently edited:
+`chi_required_rad` is 0.01 rad in the configuration while this README quotes
+0.15 rad for 1% readout error; and the calibration target catalogue labels the
+fitted `gamma0` as `m/W`, whereas the fitter's
+(\phi=\gamma_0 P L_{\mathrm{eff}}) convention implies
+(\mathrm{W^{-1}m^{-1}}). Resolve these definitions before quoting a
+calibrated phase shortfall. No baseline parameter, target value, or existing
+calculation was changed by this audit addition.

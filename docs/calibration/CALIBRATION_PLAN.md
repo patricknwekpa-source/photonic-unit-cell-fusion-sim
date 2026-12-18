@@ -47,3 +47,16 @@ Status: implemented; no real input data yet.
   effective/group-index and loss residuals.
 - **Pass criterion:** peak positions and linewidth trend reproduce within
   stated calibration tolerance; discrepancies are reported.
+
+
+## 4. Published TFLN nonlinear-index benchmark audit
+
+**Status:** scalar literature benchmark transcribed and compared with current model assumptions; no raw literature traces or project-device measurements are included.
+
+- **Source:** Shams-Ansari et al., “Reduced material loss in thin-film lithium niobate waveguides,” *APL Photonics* 7, 081301 (2022), DOI: https://doi.org/10.1063/5.0095146.
+- **Selected value:** the paper uses an averaged TE value of (n_2=1.67\times10^{-19}\,\mathrm{m^2/W}) for the X-cut samples in its main text. Appendix A reports (1.61\times10^{-19}\,\mathrm{m^2/W}) for TE and (1.74\times10^{-19}\,\mathrm{m^2/W}) for TM on an auxiliary Z-cut sample with similar geometry.
+- **Caveat:** the authors estimate cascaded sum-frequency contribution below 10% for the waveguide geometry studied. The paper states that supporting data are available from the corresponding author upon reasonable request. No raw traces or uncertainty interval are included in this repository.
+- **Audit script:** `experiments/calibration/audit_tfln_model_inputs.py`.
+- **Benchmark transcription:** `experiments/calibration/data/tfln_n2_literature_benchmark.csv`.
+- **Detailed report:** [TFLN nonlinear-index benchmark audit](TFLN_N2_MODEL_INPUT_AUDIT.md).
+- **Interpretation:** comparison of a literature scalar with a model input only. It is not a direct measurement of the proposed SiN/TFLN unit cell and is not sufficient to replace the configured value without checking crystal orientation, polarization, mode area, material stack, and model convention.

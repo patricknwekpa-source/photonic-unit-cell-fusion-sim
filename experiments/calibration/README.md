@@ -42,3 +42,24 @@ comparison checks a qualitative non-decreasing trend and explicitly makes no
 unvalidated absolute claim. The TFLN fit is an empirical model fit whose
 coefficient definition must be checked before comparing it with a literature
 parameter.
+
+
+## Published TFLN material benchmark audit
+
+A literature scalar benchmark and a reproducible input-consistency audit have
+been added. They do not replace measured phase-versus-power data and do not
+validate the proposed hybrid device.
+
+From the repository root:
+
+    python experiments/calibration/audit_tfln_model_inputs.py
+
+The audit compares the current CROW/TFLN (n_2) and (gamma_0) assumptions
+with the published Shams-Ansari et al. scalar value. It also flags the existing
+`gamma0` unit-label and readout-threshold discrepancies for review. It does not
+modify configuration values or fill any `NA` calibration target.
+
+The benchmark CSV is a transcription of scalar values from the cited paper,
+not its raw experimental data. The authors state that supporting data are
+available from the corresponding author upon reasonable request. See
+[the detailed audit](../../docs/calibration/TFLN_N2_MODEL_INPUT_AUDIT.md).
