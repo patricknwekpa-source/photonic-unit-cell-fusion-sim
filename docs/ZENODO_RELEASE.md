@@ -1,5 +1,7 @@
 # Zenodo release checklist
+
 **Status:** release v0.4.0 (commit 9d00f1d) was archived on Zenodo with DOI 10.5281/zenodo.25345209; the DOI is recorded in README.md and CITATION.cff.
+
 Before release, confirm that `.zenodo.json` is valid JSON and matches
 `CITATION.cff`: title, author, license MIT, and version 0.4.0.
 

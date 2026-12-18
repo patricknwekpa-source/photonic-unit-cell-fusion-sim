@@ -1,4 +1,5 @@
 # 1550 nm Slow-Light TFLN / Si3N4 Quantum Photonic Unit Cell
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25345209.svg)](https://doi.org/10.5281/zenodo.25345209)
 [![Verify](https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim/actions/workflows/verify.yml/badge.svg)](https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -96,6 +97,8 @@ These are model predictions, not hardware measurements.
   [`assets/concept/`](assets/concept/) contains concept illustrations only.
 - [`experiments/bench_fusion/`](experiments/bench_fusion/): tabletop fusion
   measurement protocol and synthetic demo analysis.
+- [`experiments/calibration/README.md`](experiments/calibration/README.md):
+  calibration scripts, templates, and self-test.
 - [`docs/replication/`](docs/replication/): independent replication report,
   outreach, workflow, and archive metadata.
 - [`docs/calibration/`](docs/calibration/): literature-calibration plan.
@@ -105,6 +108,14 @@ Key generated fusion reports:
 - [`results/04_quantum_gate/comparison_table.md`](results/04_quantum_gate/comparison_table.md)
 - [`results/04_quantum_gate/comparison_table.csv`](results/04_quantum_gate/comparison_table.csv)
 - [`assets/fusion_vs_loss.png`](assets/fusion_vs_loss.png)
+
+## Project planning and review
+
+
+- [Project brief](docs/PROJECT_BRIEF.md): purpose, evidence boundary, and current state.
+- [Research roadmap](docs/RESEARCH_ROADMAP.md): staged validation gates and future deliverables.
+- [Independent technical review checklist](docs/INDEPENDENT_TECHNICAL_REVIEW_CHECKLIST.md).
+- [Funding-readiness evidence checklist](docs/FUNDING_READINESS_CHECKLIST.md): programme rules and evidence inventory, not application text.
 
 ## Numerical and layout scope
 

@@ -1,0 +1,7 @@
+# PUBLISHED LITERATURE SCALAR VALUES - NOT PROJECT MEASUREMENTS OR RAW EXPERIMENTAL TRACES.
+# Source: Shams-Ansari et al., APL Photonics 7, 081301 (2022), DOI 10.1063/5.0095146.
+# Values transcribed from the paper; no uncertainty interval is supplied for these scalar n2 values.
+benchmark_id,doi,publication,year,wavelength_nm,crystal_cut,polarization,axis_alignment,n2_m2_per_W,scope,notes
+xcut_te_average_main_text,10.1063/5.0095146,"Reduced material loss in thin-film lithium niobate waveguides",2022,1550,x-cut,TE,"TE aligned to ordinary axis; averaged TE value used for X-cut samples",1.67e-19,"Averaged TE value used for X-cut samples characterized in the main text","Appendix A reports 1.61e-19 for TE and 1.74e-19 for TM on an auxiliary Z-cut sample with similar waveguide geometry; the main text uses the averaged TE value for its X-cut samples. The authors estimate cascaded sum-frequency contribution below 10% for the waveguide geometry studied. Supporting data are available from the corresponding author upon reasonable request."
+zcut_te_auxiliary,10.1063/5.0095146,"Reduced material loss in thin-film lithium niobate waveguides",2022,1550,z-cut,TE,"TE aligned to ordinary axis",1.61e-19,"Auxiliary Z-cut sample calibration value","Not the selected main-text X-cut TE value."
+zcut_tm_auxiliary,10.1063/5.0095146,"Reduced material loss in thin-film lithium niobate waveguides",2022,1550,z-cut,TM,"TM aligned to extraordinary axis",1.74e-19,"Auxiliary Z-cut sample calibration value","Not the selected main-text X-cut TE value."
