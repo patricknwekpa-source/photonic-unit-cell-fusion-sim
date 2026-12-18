@@ -44,6 +44,7 @@ coefficient definition must be checked before comparing it with a literature
 parameter.
 
 
+
 ## Published TFLN material benchmark audit
 
 A literature scalar benchmark and a reproducible input-consistency audit have
@@ -54,10 +55,10 @@ From the repository root:
 
     python experiments/calibration/audit_tfln_model_inputs.py
 
-The audit compares the current CROW/TFLN (n_2) and (gamma_0) assumptions
-with the published Shams-Ansari et al. scalar value. It also flags the existing
-`gamma0` unit-label and readout-threshold discrepancies for review. It does not
-modify configuration values or fill any `NA` calibration target.
+The audit compares the current CROW/TFLN n₂ and γ₀ assumptions with the
+published Shams-Ansari et al. scalar value. It also flags the existing gamma0
+unit-label and readout-threshold discrepancies for review. It does not modify
+configuration values or fill any NA calibration target.
 
 The benchmark CSV is a transcription of scalar values from the cited paper,
 not its raw experimental data. The authors state that supporting data are
