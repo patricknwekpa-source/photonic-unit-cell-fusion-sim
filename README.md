@@ -109,6 +109,14 @@ Key generated fusion reports:
 - [`results/04_quantum_gate/comparison_table.csv`](results/04_quantum_gate/comparison_table.csv)
 - [`assets/fusion_vs_loss.png`](assets/fusion_vs_loss.png)
 
+## Project planning and review
+
+
+- [Project brief](docs/PROJECT_BRIEF.md): purpose, evidence boundary, and current state.
+- [Research roadmap](docs/RESEARCH_ROADMAP.md): staged validation gates and future deliverables.
+- [Independent technical review checklist](docs/INDEPENDENT_TECHNICAL_REVIEW_CHECKLIST.md).
+- [Funding-readiness evidence checklist](docs/FUNDING_READINESS_CHECKLIST.md): programme rules and evidence inventory, not application text.
+
 ## Numerical and layout scope
 
 The Meep, SAX/JAX, and QuTiP stages execute real numerical calculations rather
