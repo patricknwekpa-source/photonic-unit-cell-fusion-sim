@@ -31,7 +31,7 @@ BT /F2 30 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 712.0 Tm (Photonic Unit Cell) Tj 
 BT /F2 30 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 675.0 Tm (Fusion Simulation) Tj ET
 0.180 0.340 0.520 RG 2 w 42 655 m 332 655 l S
 BT /F1 12 Tf 0.350 0.430 0.520 rg 1 0 0 1 42.0 625.0 Tm (Integrated quantum-photonic architecture exploration) Tj ET
-BT /F2 8.5 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 603.0 Tm (1550 nm | Silicon nitride (SiN) | Thin-film lithium niobate (TFLN)) Tj ET
+BT /F2 8.5 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 603.0 Tm (1550 nm | Silicon nitride \(SiN\) | Thin-film lithium niobate \(TFLN\)) Tj ET
 0.930 0.960 0.980 rg 355 526 190 115 re f
 0.820 0.870 0.910 RG 1 w 355 526 190 115 re S
 0.790 0.850 0.900 rg 375 548 150 66 re f
@@ -83,7 +83,7 @@ BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 689.0 Tm (Python-based analysis 
 BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 677.5 Tm (and QuTiP across different exploratory model components.) Tj ET
 0.180 0.340 0.520 rg 42 615 4 30 re f
 BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 652.0 Tm (Optical architecture) Tj ET
-BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 637.0 Tm (Coupled-ring optical-resonator (CROW) models, dispersion/transmission analysis,) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 637.0 Tm (Coupled-ring optical-resonator \(CROW\) models, dispersion/transmission analysis,) Tj ET
 BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 625.5 Tm (and exploratory device-level parameter studies.) Tj ET
 0.180 0.340 0.520 rg 42 563 4 30 re f
 BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 600.0 Tm (Layout tooling) Tj ET
@@ -91,8 +91,8 @@ BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 585.0 Tm (Exploratory GDSII layo
 BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 573.5 Tm (pre-PDK and has not received foundry DRC/LVS approval.) Tj ET
 0.180 0.340 0.520 rg 42 511 4 30 re f
 BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 548.0 Tm (Calibration infrastructure) Tj ET
-BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 533.0 Tm (Implemented analysis entry points for TFLN cross-phase modulation (XPM),) Tj ET
-BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 521.5 Tm (slow-light four-wave mixing (FWM), and CROW/SAX comparison.) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 533.0 Tm (Implemented analysis entry points for TFLN cross-phase modulation \(XPM\),) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 521.5 Tm (slow-light four-wave mixing \(FWM\), and CROW/SAX comparison.) Tj ET
 0.180 0.340 0.520 rg 42 459 4 30 re f
 BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 496.0 Tm (Reproducibility) Tj ET
 BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 481.0 Tm (Python 3.12 automated workflows and labelled synthetic fixtures that exercise) Tj ET
@@ -111,7 +111,7 @@ BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 299.8 Tm (unit-label discrepancy
 BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 289.6 Tm (must be reconciled before affected predictions are presented as validated conclusions.) Tj ET
 BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 239.0 Tm (LITERATURE BENCHMARK) Tj ET
 BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 220.0 Tm (A scalar TFLN nonlinear-index value is transcribed from Shams-Ansari et al., APL Photonics 7,) Tj ET
-BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 208.5 Tm (081301 (2022), DOI: 10.1063/5.0095146. The repository audit treats it as a literature) Tj ET
+BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 208.5 Tm (081301 \(2022\), DOI: 10.1063/5.0095146. The repository audit treats it as a literature) Tj ET
 BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 197.0 Tm (comparison only. It is not raw experimental data and is not a measurement of this proposed) Tj ET
 BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 185.5 Tm (SiN/TFLN device.) Tj ET
 BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 144.0 Tm (CALIBRATION DATA STATUS) Tj ET
@@ -131,7 +131,7 @@ stream
 BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 800.0 Tm (PROJECT OVERVIEW) Tj ET
 BT /F2 22 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 773.0 Tm (Users, public value and research roadmap) Tj ET
 0.180 0.340 0.520 RG 1.2 w 42 760 m 553 760 l S
-BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 729.0 Tm (INTENDED USERS (A HYPOTHESIS TO TEST)) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 729.0 Tm (INTENDED USERS \(A HYPOTHESIS TO TEST\)) Tj ET
 BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 710.0 Tm (Potential users include university photonics laboratories, quantum-optics and) Tj ET
 BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 697.5 Tm (integrated-photonics research groups, and semiconductor or photonic-device R&D teams. The) Tj ET
 BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 685.0 Tm (initial outreach focus is US-based research institutions, while the repository is publicly) Tj ET
