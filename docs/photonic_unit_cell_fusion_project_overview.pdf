@@ -1,0 +1,207 @@
+%PDF-1.4
+%ASCII-ONLY
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 6 0 R /F2 7 0 R >> >> /Contents 8 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 6 0 R /F2 7 0 R >> >> /Contents 9 0 R >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 6 0 R /F2 7 0 R >> >> /Contents 10 0 R >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+8 0 obj
+<< /Length 3787 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.070 0.130 0.230 rg 0 830 595 12 re f
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 764.0 Tm (INDEPENDENT RESEARCH PROJECT) Tj ET
+BT /F2 30 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 712.0 Tm (Photonic Unit Cell) Tj ET
+BT /F2 30 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 675.0 Tm (Fusion Simulation) Tj ET
+0.180 0.340 0.520 RG 2 w 42 655 m 332 655 l S
+BT /F1 12 Tf 0.350 0.430 0.520 rg 1 0 0 1 42.0 625.0 Tm (Integrated quantum-photonic architecture exploration) Tj ET
+BT /F2 8.5 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 603.0 Tm (1550 nm | Silicon nitride (SiN) | Thin-film lithium niobate (TFLN)) Tj ET
+0.930 0.960 0.980 rg 355 526 190 115 re f
+0.820 0.870 0.910 RG 1 w 355 526 190 115 re S
+0.790 0.850 0.900 rg 375 548 150 66 re f
+0.180 0.340 0.520 RG 1 w 375 548 150 66 re S
+0.18 0.34 0.52 RG 3 w 386 563 m 405 563 416 590 444 590 c 470 590 485 563 514 563 c S
+0.18 0.34 0.52 RG 1.2 w 386 576 m 405 576 416 601 444 601 c 470 601 485 576 514 576 c S
+0.900 0.930 0.960 rg 438 570 18 18 re f
+0.180 0.340 0.520 RG 0.8 w 438 570 18 18 re S
+BT /F2 7 Tf 0.070 0.130 0.230 rg 1 0 0 1 392.0 621.0 Tm (SiN) Tj ET
+BT /F2 7 Tf 0.070 0.130 0.230 rg 1 0 0 1 478.0 621.0 Tm (TFLN) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 552.0 Tm (PROJECT STATUS) Tj ET
+0.930 0.960 0.980 rg 42 498 503 39 re f
+BT /F2 11 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 522.0 Tm (Simulation-first exploratory research) Tj ET
+BT /F1 8.5 Tf 0.350 0.430 0.520 rg 1 0 0 1 55.0 507.0 Tm (Pre-PDK layout; not fabrication-ready; no project-device measurements.) Tj ET
+BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 463.0 Tm (WHAT THE PROJECT EXPLORES) Tj ET
+BT /F1 9.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 439.0 Tm (The project studies a proposed hybrid SiN/TFLN photonic unit cell for time-bin) Tj ET
+BT /F1 9.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 425.5 Tm (quantum-photonic processing. It explores how low-loss routing and resonant delay/filtering) Tj ET
+BT /F1 9.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 412.0 Tm (concepts in SiN might be combined with electro-optic and nonlinear functionality associated) Tj ET
+BT /F1 9.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 398.5 Tm (with TFLN.) Tj ET
+BT /F1 9.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 376.0 Tm (The repository is an open, simulation-first research effort. Its purpose is to make) Tj ET
+BT /F1 9.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 362.5 Tm (architecture choices, equations, assumptions, numerical workflows, and next validation steps) Tj ET
+BT /F1 9.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 349.0 Tm (inspectable by other researchers - not to claim that a completed quantum processor or) Tj ET
+BT /F1 9.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 335.5 Tm (working chip already exists.) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 274.0 Tm (CURRENT RESEARCH QUESTION) Tj ET
+0.960 0.970 0.980 rg 42 214 503 46 re f
+0.820 0.870 0.910 RG 0.6 w 42 214 503 46 re S
+BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 242.0 Tm (Can a clearly specified SiN/TFLN architecture be modelled and de-risked in a) Tj ET
+BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 228.0 Tm (reproducible way before committing to fabrication and laboratory measurements?) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 177.0 Tm (REPOSITORY) Tj ET
+BT /F2 8.2 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 157.0 Tm (github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim) Tj ET
+BT /F1 8.2 Tf 0.350 0.430 0.520 rg 1 0 0 1 42.0 128.0 Tm (Applicant context: independently developed research project; no incorporated company.) Tj ET
+0.820 0.870 0.910 RG 0.7 w 42 37 m 553 37 l S
+BT /F1 7 Tf 0.350 0.430 0.520 rg 1 0 0 1 42.0 22.0 Tm (Photonic Unit Cell Fusion Simulation | Independent research project) Tj ET
+BT /F2 7 Tf 0.350 0.430 0.520 rg 1 0 0 1 532.0 22.0 Tm (1) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Length 5155 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.070 0.130 0.230 rg 0 834 595 8 re f
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 800.0 Tm (PROJECT OVERVIEW) Tj ET
+BT /F2 22 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 773.0 Tm (Technical work and current evidence) Tj ET
+0.180 0.340 0.520 RG 1.2 w 42 760 m 553 760 l S
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 729.0 Tm (SOFTWARE AND MODELLING IN THE REPOSITORY) Tj ET
+0.180 0.340 0.520 rg 42 667 4 30 re f
+BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 704.0 Tm (Numerical modelling) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 689.0 Tm (Python-based analysis and simulation workflows using NumPy/SciPy, SAX/JAX, Meep,) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 677.5 Tm (and QuTiP across different exploratory model components.) Tj ET
+0.180 0.340 0.520 rg 42 615 4 30 re f
+BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 652.0 Tm (Optical architecture) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 637.0 Tm (Coupled-ring optical-resonator (CROW) models, dispersion/transmission analysis,) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 625.5 Tm (and exploratory device-level parameter studies.) Tj ET
+0.180 0.340 0.520 rg 42 563 4 30 re f
+BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 600.0 Tm (Layout tooling) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 585.0 Tm (Exploratory GDSII layout generation with geometry-audit scripts. The layout is) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 573.5 Tm (pre-PDK and has not received foundry DRC/LVS approval.) Tj ET
+0.180 0.340 0.520 rg 42 511 4 30 re f
+BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 548.0 Tm (Calibration infrastructure) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 533.0 Tm (Implemented analysis entry points for TFLN cross-phase modulation (XPM),) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 521.5 Tm (slow-light four-wave mixing (FWM), and CROW/SAX comparison.) Tj ET
+0.180 0.340 0.520 rg 42 459 4 30 re f
+BT /F2 10 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 496.0 Tm (Reproducibility) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 481.0 Tm (Python 3.12 automated workflows and labelled synthetic fixtures that exercise) Tj ET
+BT /F1 8.2 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 469.5 Tm (software paths without presenting test data as measurements.) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 444.0 Tm (MODEL-ONLY FINDINGS AND DESIGN PIVOT) Tj ET
+BT /F1 8.5 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 420.0 Tm (Under the current stated assumptions, the repository estimates that a native single-photon) Tj ET
+BT /F1 8.5 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 408.0 Tm (Kerr phase from the CROW route is far below the cited parity-readout threshold. A model) Tj ET
+BT /F1 8.5 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 396.0 Tm (comparison therefore motivates investigating linear-optical fusion as an alternative) Tj ET
+BT /F1 8.5 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 384.0 Tm (entangling-stage approach. These are computational outputs and screening comparisons, not) Tj ET
+BT /F1 8.5 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 372.0 Tm (measured device performance.) Tj ET
+0.930 0.960 0.980 rg 42 262 503 84 re f
+0.820 0.870 0.910 RG 0.6 w 42 262 503 84 re S
+BT /F2 9 Tf 0.070 0.130 0.230 rg 1 0 0 1 55.0 327.0 Tm (IMPORTANT INTERPRETATION LIMIT) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 310.0 Tm (The repository also records unresolved parameter-definition issues, including a gamma0) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 299.8 Tm (unit-label discrepancy and different phase-threshold values in separate files. These) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 55.0 289.6 Tm (must be reconciled before affected predictions are presented as validated conclusions.) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 239.0 Tm (LITERATURE BENCHMARK) Tj ET
+BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 220.0 Tm (A scalar TFLN nonlinear-index value is transcribed from Shams-Ansari et al., APL Photonics 7,) Tj ET
+BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 208.5 Tm (081301 (2022), DOI: 10.1063/5.0095146. The repository audit treats it as a literature) Tj ET
+BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 197.0 Tm (comparison only. It is not raw experimental data and is not a measurement of this proposed) Tj ET
+BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 185.5 Tm (SiN/TFLN device.) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 144.0 Tm (CALIBRATION DATA STATUS) Tj ET
+BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 125.0 Tm (The XPM, FWM, and CROW calibration CSVs are templates. No real project calibration dataset is) Tj ET
+BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 113.5 Tm (currently included. Automated self-tests use clearly labelled SYNTHETIC fixtures and verify) Tj ET
+BT /F1 8.1 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 102.0 Tm (software operation only.) Tj ET
+0.820 0.870 0.910 RG 0.7 w 42 37 m 553 37 l S
+BT /F1 7 Tf 0.350 0.430 0.520 rg 1 0 0 1 42.0 22.0 Tm (Photonic Unit Cell Fusion Simulation | Independent research project) Tj ET
+BT /F2 7 Tf 0.350 0.430 0.520 rg 1 0 0 1 532.0 22.0 Tm (2) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Length 5695 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.070 0.130 0.230 rg 0 834 595 8 re f
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 800.0 Tm (PROJECT OVERVIEW) Tj ET
+BT /F2 22 Tf 0.070 0.130 0.230 rg 1 0 0 1 42.0 773.0 Tm (Users, public value and research roadmap) Tj ET
+0.180 0.340 0.520 RG 1.2 w 42 760 m 553 760 l S
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 729.0 Tm (INTENDED USERS (A HYPOTHESIS TO TEST)) Tj ET
+BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 710.0 Tm (Potential users include university photonics laboratories, quantum-optics and) Tj ET
+BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 697.5 Tm (integrated-photonics research groups, and semiconductor or photonic-device R&D teams. The) Tj ET
+BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 685.0 Tm (initial outreach focus is US-based research institutions, while the repository is publicly) Tj ET
+BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 672.5 Tm (accessible worldwide.) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 638.0 Tm (POTENTIAL PUBLIC VALUE) Tj ET
+BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 619.0 Tm (An open and reproducible workflow may help students and research teams inspect simulation) Tj ET
+BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 606.5 Tm (assumptions, compare models with literature, and learn how photonic-device predictions are) Tj ET
+BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 594.0 Tm (evaluated before fabrication. This benefit remains a hypothesis: external adoption, cost) Tj ET
+BT /F1 8.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 581.5 Tm (reduction, and institutional use have not yet been demonstrated.) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 542.0 Tm (NEXT RESEARCH MILESTONES) Tj ET
+0.180 0.340 0.520 rg 42 491 22 22 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 1 0 0 1 49.0 498.0 Tm (1) Tj ET
+BT /F2 9 Tf 0.070 0.130 0.230 rg 1 0 0 1 74.0 509.0 Tm (Resolve definitions) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 495.0 Tm (Reconcile units, attenuation conventions, mode-area assumptions, and phase) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 484.5 Tm (thresholds before interpreting affected outputs.) Tj ET
+0.180 0.340 0.520 rg 42 439.0 22 22 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 1 0 0 1 49.0 446.0 Tm (2) Tj ET
+BT /F2 9 Tf 0.070 0.130 0.230 rg 1 0 0 1 74.0 457.0 Tm (Obtain compatible data) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 443.0 Tm (Secure traceable measurements or supporting data with wavelength,) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 432.5 Tm (orientation, polarization, geometry, calibration, and uncertainty metadata.) Tj ET
+0.180 0.340 0.520 rg 42 387.0 22 22 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 1 0 0 1 49.0 394.0 Tm (3) Tj ET
+BT /F2 9 Tf 0.070 0.130 0.230 rg 1 0 0 1 74.0 405.0 Tm (Calibrate and hold out) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 391.0 Tm (Fit one bounded model quantity, report residuals and uncertainty, and test) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 380.5 Tm (pre-declared observations not used for fitting.) Tj ET
+0.180 0.340 0.520 rg 42 335.0 22 22 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 1 0 0 1 49.0 342.0 Tm (4) Tj ET
+BT /F2 9 Tf 0.070 0.130 0.230 rg 1 0 0 1 74.0 353.0 Tm (Independent review) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 339.0 Tm (Ask a qualified photonics researcher to examine equations, source) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 328.5 Tm (compatibility, fitting methods, and interpretation; record corrections and) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 318.0 Tm (scope.) Tj ET
+0.180 0.340 0.520 rg 42 272.5 22 22 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 1 0 0 1 49.0 279.5 Tm (5) Tj ET
+BT /F2 9 Tf 0.070 0.130 0.230 rg 1 0 0 1 74.0 290.5 Tm (External reproduction) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 276.5 Tm (Have another researcher run a documented analysis at a specified repository) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 266.0 Tm (commit and record any deviations.) Tj ET
+0.180 0.340 0.520 rg 42 220.5 22 22 re f
+BT /F2 9 Tf 1.000 1.000 1.000 rg 1 0 0 1 49.0 227.5 Tm (6) Tj ET
+BT /F2 9 Tf 0.070 0.130 0.230 rg 1 0 0 1 74.0 238.5 Tm (Evaluate fabrication later) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 224.5 Tm (Only after PDK-specific dimensions, mode solving, DRC/LVS, process) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 74.0 214.0 Tm (compatibility, and laboratory requirements are reviewed.) Tj ET
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 42.0 185.0 Tm (SUPPORT THAT WOULD BE USEFUL) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 166.0 Tm (The most valuable next support would be access to a qualified independent technical reviewer,) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 155.5 Tm (compatible experimental data, and structured feedback from a photonics laboratory. No funding) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 145.0 Tm (amount or equipment budget is stated because no current supplier or laboratory quotations are) Tj ET
+BT /F1 7.8 Tf 0.130 0.180 0.250 rg 1 0 0 1 42.0 134.5 Tm (recorded.) Tj ET
+0.930 0.960 0.980 rg 42 65 503 40 re f
+0.820 0.870 0.910 RG 0.6 w 42 65 503 40 re S
+BT /F2 8 Tf 0.180 0.340 0.520 rg 1 0 0 1 54.0 89.0 Tm (EVIDENCE BOUNDARY) Tj ET
+BT /F1 7.5 Tf 0.070 0.130 0.230 rg 1 0 0 1 54.0 75.0 Tm (No paying customers, lab partnerships, fabricated device, or independent endorsement are claimed.) Tj ET
+0.820 0.870 0.910 RG 0.7 w 42 37 m 553 37 l S
+BT /F1 7 Tf 0.350 0.430 0.520 rg 1 0 0 1 42.0 22.0 Tm (Photonic Unit Cell Fusion Simulation | Independent research project) Tj ET
+BT /F2 7 Tf 0.350 0.430 0.520 rg 1 0 0 1 532.0 22.0 Tm (3) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000021 00000 n 
+0000000070 00000 n 
+0000000139 00000 n 
+0000000275 00000 n 
+0000000411 00000 n 
+0000000548 00000 n 
+0000000618 00000 n 
+0000000693 00000 n 
+0000004531 00000 n 
+0000009737 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+15484
+%%EOF
