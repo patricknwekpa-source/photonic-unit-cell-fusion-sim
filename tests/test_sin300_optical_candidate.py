@@ -58,6 +58,11 @@ class SiN300OpticalCandidateTests(unittest.TestCase):
         self.assertEqual(metadata["ports"]["vertical_1"]["fibre_type"], "SMF-28")
         self.assertEqual(metadata["ports"]["vertical_1"]["center_um"], [-200.342, 0.0])
         self.assertEqual(metadata["ports"]["vertical_1"]["width_um"], 10.0)
+        self.assertEqual(metadata["ports"]["vertical_1"]["orientation_deg"], 180.0)
+        self.assertEqual(metadata["ports"]["vertical_1"]["coupling_angle_cladding_deg"], 13.7)
+        self.assertEqual(metadata["ports"]["o1"]["center_um"], [0.0, 0.0])
+        self.assertEqual(metadata["ports"]["o1"]["orientation_deg"], 0.0)
+        self.assertAlmostEqual(self.manifest["fibre_port_edge_guard_um"], 201.342, places=6)
         self.assertEqual(metadata["ports"]["o1"]["cross_section"], "strip_1550nm")
         self.assertEqual(metadata["ports"]["o1"]["mode"], "TE00")
 
