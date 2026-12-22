@@ -1,0 +1,52 @@
+# Candidate manufacturing target for the 1550 nm SiN/TFLN unit cell.
+# Public platform data only. This is NOT a replacement for the licensed foundry PDK.
+target:
+  foundry: "LIGENTEC"
+  offering: "MPW-LN"
+  silicon_nitride_platform: "AN800"
+  silicon_nitride_core_thickness_nm: 800
+  tfln_integration: "TFLN slab overlay on SiN waveguides; use foundry-qualified transition components"
+  target_wavelength_nm: 1550.0
+  wafer_diameter_mm_public_platform: 200
+  supported_bands_public_specification: ["O-band", "C-band", "L-band"]
+  public_minimum_feature_size_nm_reference: 200
+  public_minimum_feature_size_note: >-
+    High-level platform overview only. This value is not a complete design-rule
+    deck and must not be used as a substitute for layer-specific width, gap,
+    tip, enclosure, density, or process-window rules.
+  selection_status: "CANDIDATE_SELECTED_PENDING_LIGENTEC_PROJECT_CONFIRMATION"
+  rationale: >-
+    The project is centered at 1550 nm (C-band) and requires low-loss SiN
+    passive routing with TFLN electro-optic integration. LIGENTEC's current
+    MPW listing identifies MPW-LN as its TFLN-modulator route and lists an
+    800 nm SiN thickness; its public platform documentation describes AN800
+    as C-band optimized. Confirm the exact tape-out stack and MPW-LN option
+    with LIGENTEC before adopting any foundry-specific geometry.
+
+pdk_access:
+  status: "NOT_ACQUIRED"
+  license_requirement: "Design Kit License Agreement (DKLA) with an authorized organization representative"
+  pdk_version: null
+  source_package: null
+  layer_map_file: null
+  drc_deck_file: null
+  lvs_deck_or_foundry_connectivity_guidance: null
+  validated_cross_sections: null
+  tfln_overlay_and_transition_components: null
+  electrode_and_rf_stack_specification: null
+  die_edge_scribe_seal_and_pad_rules: null
+  density_fill_rules: null
+
+qualification:
+  geometry_audit: "INTERNAL_GEOMETRY_ONLY"
+  foundry_drc: "NOT_RUN"
+  lvs_or_connectivity: "NOT_RUN"
+  foundry_review: "NOT_REQUESTED"
+  fabrication_ready: false
+  release_blockers:
+    - "Obtain written confirmation that the intended MPW-LN run uses the selected AN800/800 nm SiN stack for this design."
+    - "Obtain the licensed PDK and versioned layer map."
+    - "Run the foundry DRC deck on the final top-level GDS."
+    - "Obtain the foundry's LVS/connectivity method or written confirmation that LVS is not supported for this flow."
+    - "Replace placeholder TFLN and RF electrode geometry with PDK-approved components and stack definitions."
+    - "Obtain foundry approval of die outline, edge couplers, pad openings, density fill, and seal rules."
