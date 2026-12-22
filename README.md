@@ -40,7 +40,7 @@ The GitHub Actions workflow runs these checks, invokes the pinned public CORNERS
 - `tools/audit_sin300_ring_heater_candidate.py`: grid, layer, polygon count, spacing, contact overlap and projected-clearance checks.
 - `tools/analyze_sin300_heater_electrothermal.py`: DC resistance/power scenario estimates.
 - `tools/solve_sin300_scalar_modes.py`: scalar TE-like strip and straight-pair mode screen.
-- `tools/solve_sin300_full_vector_modes.py`: FEMWELL full-vector 2-D strip/bend/straight-pair mode screen (GPL-3.0-or-later).
+- `tools/solve_sin300_full_vector_modes.py`: FEMWELL full-vector 2-D strip/bend/straight-pair mode screen with local mesh/domain sensitivity checks (GPL-3.0-or-later).
 - `tools/femwell/run_sin300_thermal_cross_section.py`: FEMWELL 2-D heater/oxide/BOX/silicon thermal cross-section and full-vector thermo-optic perturbation (GPL-3.0-or-later).
 - `tools/analyze_sin300_thermal_line_source.py`: reduced 2-D layered thermal/crosstalk screen.
 - `tools/analyze_sin300_crow_supermodes.py`: extraction from actual supermode-frequency data and eight-ring coupled-mode matrix analysis.
