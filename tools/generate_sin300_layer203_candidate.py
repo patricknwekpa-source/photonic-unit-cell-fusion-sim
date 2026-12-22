@@ -298,14 +298,24 @@ def build() -> dict:
     output_bus_start_x = ring_centers[-1][0] - bus_coupling_extension
     output_gc_port_x = ring_centers[-1][0] + gc_port_offset
 
-    if input_gc_port_x - 201.0 < 0 or output_gc_port_x + 201.0 > user_width:
-        raise ValueError("A standard grating coupler extends beyond the user-cell boundary.")
-
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     downloaded_component = OUT_DIR / "upstream_cache" / "SiN300_1550nm_TE_strip_GC.gds"
     downloaded_metadata = OUT_DIR / "upstream_cache" / "SiN300_1550nm_TE_strip_GC.yaml"
     gc_source_info = fetch_official_grating_coupler(downloaded_component)
     gc_metadata_info = fetch_official_grating_coupler_metadata(downloaded_metadata)
+
+    # Derive the die-edge guard from the pinned official fibre-port metadata,
+    # rather than relying on a stale hard-coded grating length.
+    fibre_port_x_um = float(gc_metadata_info["ports"]["vertical_1"]["center_um"][0])
+    fibre_port_guard_um = abs(fibre_port_x_um) + 1.0
+    if (
+        input_gc_port_x + fibre_port_x_um - 1.0 < 0.0
+        or output_gc_port_x - fibre_port_x_um + 1.0 > user_width
+    ):
+        raise ValueError(
+            "Official grating-coupler fibre port extends beyond the user-cell boundary "
+            f"(port x={fibre_port_x_um:.3f} um, guard={fibre_port_guard_um:.3f} um)."
+        )
 
     source_library = gdstk.read_gds(downloaded_component)
     source_cells = [cell for cell in source_library.cells if cell.name == GC_CELL_NAME]
@@ -394,6 +404,7 @@ def build() -> dict:
         "pdk_commit": UPSTREAM_COMMIT,
         "source_standard_component": gc_source_info,
         "source_component_metadata": gc_metadata_info,
+        "fibre_port_edge_guard_um": fibre_port_guard_um,
         "source_gc_cell_name": GC_CELL_NAME,
         "source_gc_polygon_counts_by_layer": source_layer_counts,
         "master_cell": MASTER_NAME,
