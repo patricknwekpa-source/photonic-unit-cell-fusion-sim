@@ -18,6 +18,7 @@ Not completed and not claimable from the public data:
 - Metal-inclusive absorption, thermal-optical feedback and fabrication disorder.
 - FEM mesh/domain/substrate convergence of the current oxide-truncated full-vector cross-section screen.
 - Full 3-D thermal FEM or measured eight-ring heater-to-ring thermal impedance; the 2-D FEMwell cross-section omits curved arc, leads/pads, interface resistance and package boundaries.
+- Reconcile the different π-equivalent power estimates from the 2-D FEM cross-section (~225 mW) and the reduced array line-source screen (~385 mW) using converged full-geometry modelling and measurement.
 - CORNERSTONE-specific TiN sheet/contact resistance, current-density, temperature and reliability limits.
 - Foundry interpretation/acceptance of the 0.9 µm reference vs 2.0 µm recommended width.
 - Fabricated heater characterization, full foundry DRC, design review or tape-out approval.

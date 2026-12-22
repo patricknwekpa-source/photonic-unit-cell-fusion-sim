@@ -24,6 +24,17 @@ This replaces the scalar Helmholtz approximation for the computed straight cross
 - No sidewall roughness, lithographic bias, thickness variation, or disorder is included.
 - FEMWELL's single-bend approximation is a local cross-sectional curvature calculation, not the full eight-ring resonator spectrum.
 
+## Numerical optical FEM results (CI run, 22 December 2026)
+
+- Full-vector strip neff at 1550 nm: 1.6436885; TE fraction: 0.99704.
+- Group index from the 1545/1550/1555 nm wavelength sweep: 2.036486.
+- 80 µm single-bend effective-curvature neff: 1.6438765 (Δneff vs straight: +1.88×10⁻⁴).
+- Straight parallel pair at 0.5 µm edge gap: TE-like supermode neff values 1.6481546 and 1.6395484; Δneff=0.0086062.
+- Corresponding straight-guide diagnostic κ=1.7443×10⁴ m⁻¹ and 3-dB transfer length≈45.03 µm.
+- Ring FSR from the calculated group index: 292.87 GHz (about 2.347 nm).
+
+These are finite-element cross-section results using the pinned PDK refractive-index data. The straight-pair κ/transfer length is **not** the ring-ring temporal coupling coefficient and must not be inserted into the CROW model. Curved opposing ring couplers, bus-ring loading and intrinsic loss remain uncomputed.
+
 ## Reproducibility
 
 Run `python -m pip install -r requirements-femwell.txt`, then `python tools/solve_sin300_full_vector_modes.py`. Run the integration assertions with `python -m unittest discover -s tests -p 'test_sin300_full_vector_fem.py' -v`.

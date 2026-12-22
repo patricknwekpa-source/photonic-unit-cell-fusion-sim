@@ -259,6 +259,60 @@ def build_report() -> dict[str, Any]:
         top_oxide_temperature_k=nominal["top_oxide_average_temperature_rise_k"],
         box_temperature_k=nominal["box_oxide_average_temperature_rise_k"],
     )
+
+    # Scenario-only half-FSR (pi-equivalent) tuning estimate. The local 2-D
+    # thermal solve is used to estimate core dT per heater W/m. We show both
+    # arc-only power and uniform full-filament path power; neither includes
+    # contacts, nor predicts the thermal effect of the leads.
+    optical = materials["optical"]
+    wavelength_m = float(optical["wavelength_nm"]) * 1.0e-9
+    fsr_hz = float(optical_report["single_guide"]["ring_fsr_ghz"]) * 1.0e9
+    fsr_nm = wavelength_m**2 * fsr_hz / 299_792_458.0 * 1.0e9
+    resonance_sensitivity_pm_k = (
+        thermo_optic["resonance_wavelength_shift_pm_scenario"]
+        / thermo_optic["core_temperature_k"]
+    )
+    pi_target_shift_pm = fsr_nm * 500.0
+    required_core_temperature_k = pi_target_shift_pm / resonance_sensitivity_pm_k
+    required_power_per_length_w_m = (
+        required_core_temperature_k / nominal["thermal_impedance_core_k_m_per_w"]
+    )
+    heater_geometry = heater["geometry"]
+    arc_length_m = nominal["modeled_heater_arc_length_m"]
+    full_path_length_m = (
+        float(heater_geometry["heater_centerline_radius_um"]) * 1.0e-6
+        * np.deg2rad(float(heater_geometry["heater_arc_sweep_deg"]))
+        + 2.0 * float(heater_geometry["radial_lead_length_um"]) * 1.0e-6
+    )
+    current_scale_for_pi = float(np.sqrt(required_power_per_length_w_m))
+    pi_current_a_scenario = nominal["current_a_scenario"] * current_scale_for_pi
+    pi_current_density_a_m2_scenario = (
+        nominal["current_density_a_m2_scenario"] * current_scale_for_pi
+    )
+    pi_equivalent_tuning_screen = {
+        "status": "LINEARIZED_LOCAL_CROSS_SECTION_SCENARIO_NOT_VALIDATED_RING_TUNING",
+        "ring_fsr_nm_from_full_vector_group_index": float(fsr_nm),
+        "half_fsr_resonance_shift_pm_pi_equivalent": float(pi_target_shift_pm),
+        "thermo_optic_resonance_sensitivity_pm_per_k": float(resonance_sensitivity_pm_k),
+        "required_core_temperature_rise_k_scenario": float(required_core_temperature_k),
+        "required_power_per_length_w_m_scenario": float(required_power_per_length_w_m),
+        "arc_only_heater_power_mw_scenario": float(required_power_per_length_w_m * arc_length_m * 1.0e3),
+        "full_filament_path_length_um_including_leads": float(full_path_length_m * 1.0e6),
+        "uniform_full_filament_electrical_power_mw_scenario": float(
+            required_power_per_length_w_m * full_path_length_m * 1.0e3
+        ),
+        "uniform_full_filament_current_ma_scenario": float(pi_current_a_scenario * 1.0e3),
+        "uniform_full_filament_current_density_a_m2_scenario": float(
+            pi_current_density_a_m2_scenario
+        ),
+        "scope": (
+            "Derived from a local infinite-length thermal slice and a piecewise-average "
+            "thermo-optic perturbation. Full path power assumes the same linear Joule "
+            "power per length through leads; it omits their distinct thermal coupling, "
+            "contact heating, other rings, and nonlinear/temperature-dependent effects."
+        ),
+        "not_an_operating_recommendation": True,
+    }
     return {
         "status": "FEMWELL_2D_THERMAL_HEATER_CROSS_SECTION_NOT_3D_ARRAY_QUALIFICATION",
         "fabrication_ready": False,
@@ -290,6 +344,7 @@ def build_report() -> dict[str, Any]:
         "nominal": nominal,
         "conductivity_corner_sensitivity": corners,
         "full_vector_thermo_optic_perturbation": thermo_optic,
+        "pi_equivalent_tuning_screen": pi_equivalent_tuning_screen,
         "qualification_blockers": [
             "2-D infinite-length cross-section is not a 3-D eight-ring thermal/crosstalk model.",
             "TiN thermal/electrical properties and thermo-optic coefficients are literature scenarios, not CORNERSTONE specifications.",

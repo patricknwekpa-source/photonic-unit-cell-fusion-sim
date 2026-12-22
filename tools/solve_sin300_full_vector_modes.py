@@ -192,6 +192,9 @@ def run(optical: dict[str, Any]) -> dict[str, Any]:
     transfer_3db_um = np.pi / (4.0 * spatial_coupling_per_m) * 1e6
     transfer_full_um = np.pi / (2.0 * spatial_coupling_per_m) * 1e6
 
+    n_core_1550 = _index_at(optical["sin_refractive_index"], 1550.0)
+    n_oxide_1550 = _index_at(optical["sio2_refractive_index"], 1550.0)
+
     try:
         femwell_version = version("femwell")
     except PackageNotFoundError:
@@ -236,8 +239,8 @@ def run(optical: dict[str, Any]) -> dict[str, Any]:
             "group_index_1550": float(group_index),
             "te_fraction_1550": float(sampled_te_fraction[1]),
             "material_index_1550": {
-                "sin": float(n_core),
-                "sio2": float(n_oxide),
+                "sin": float(n_core_1550),
+                "sio2": float(n_oxide_1550),
             },
             "ring_fsr_ghz": float(
                 299_792_458.0

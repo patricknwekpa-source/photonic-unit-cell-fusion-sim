@@ -16,6 +16,24 @@ Electrical conductivity is calculated from the middle literature TiN resistivity
 
 The thermal solution is averaged over the core, top oxide and BOX. Those region-average temperatures are applied to the pinned SiN/SiO₂ material indices using literature thermo-optic coefficients, and the full-vector straight-waveguide mode is solved again. The resulting effective-index/resonance shift is a local piecewise-average scenario only. It does not include the full spatial temperature field sampled at every optical quadrature point, curved-ring geometry, optical heating feedback, metal absorption or coupling to adjacent rings.
 
+## Numerical thermal and tuning screen (CI run, 22 December 2026)
+
+Nominal 2-D FEM cross-section result with the TiN line normalized to 1 W/m:
+- Core average temperature rise: 0.1562 K per 1 W/m line-power.
+- Heater average temperature rise: 0.6038 K; top oxide: 0.2505 K; BOX: 0.0887 K.
+- Core thermal impedance: 0.1562 K·m/W; material-corner range 0.1412–0.1655 K·m/W.
+- Full-vector thermo-optic perturbation: Δneff=3.31×10⁻⁶ and resonance shift≈2.52 pm for the normalized case, corresponding to ≈16.13 pm/K.
+
+Using the full-vector FSR (2.347 nm), a half-FSR shift is 1.1735 nm. Linear extrapolation of the local FEM sensitivity gives a **π-equivalent screen**, not a validated operating point:
+- Required core temperature rise: ≈72.7 K.
+- Required local heater line-power: ≈465.6 W/m.
+- 300° active arc-only power: ≈187.7 mW.
+- Uniform full filament path (arc plus two 40 µm leads) power scenario: ≈224.9 mW and ≈9.65 mA, excluding contacts.
+- Implied uniform TiN current-density scenario: ≈2.19×10¹⁰ A/m².
+
+These are linearized literature-property scenarios. They omit the distinct thermal contribution of leads and contacts, nonlinear resistance/thermal properties, thermal interface resistance, metal-induced optical loss and all seven neighbouring heaters. **The current-density and power values are not safe operating recommendations.**
+
+The π-equivalent estimate differs materially from the separate 2-D line-source array screen (~385 mW/π). That disagreement is a design-risk signal: the thermal models have different geometry and boundary approximations and must be reconciled with converged 3-D FEM and measured heater data before accepting independent thermal tuning.
 ## Exclusions
 
 - Full 3-D curved heater arc and the other seven heaters operating simultaneously.
