@@ -1,0 +1,7 @@
+# Pinned full-vector FEM solver for the SiN300 optical-mode validation job.
+# FEMWELL is GPL-3.0-or-later and is installed as a build-time simulation dependency.
+numpy>=2.0,<3
+scipy>=1.11,<2
+Shapely>=2.0,<3
+meshio>=5.3
+git+https://github.com/HelgeGehring/femwell.git@be2c54763f6215757fd2dac543c9385a82ca5b26

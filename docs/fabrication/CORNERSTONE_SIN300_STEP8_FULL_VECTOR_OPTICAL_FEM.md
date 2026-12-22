@@ -1,0 +1,33 @@
+# CORNERSTONE SiN300 — Step 8: full-vector 2-D optical FEM screen
+
+**Status:** pinned FEMWELL full-vector eigenmode job added as a separate CI job. Its output is a cross-sectional optical-mode screen, not full CROW coupling validation or foundry sign-off.
+
+## Solver and geometry
+
+The workflow uses FEMWELL at upstream commit `be2c54763f6215757fd2dac543c9385a82ca5b26` (GPL-3.0-or-later) as an optional build-time simulation dependency. It solves the vector Maxwell transverse eigenproblem at second-order finite-element order for:
+
+- one 1.2 µm × 300 nm SiN strip at 1550 nm, with effective/group index across 1545/1550/1555 nm;
+- a single curved waveguide at the nominal 80 µm radius using FEMWELL's effective-curvature formulation;
+- two straight parallel SiN guides at the nominal 0.5 µm edge gap, extracting the two TE-dominant supermodes, effective-index split and straight-guide transfer-length diagnostic.
+
+Material refractive indices are interpolated from the pinned CORNERSTONE SiN300 SiN.csv and SiO2.csv files. The core mesh target is 30 nm; outer mesh target is 0.5 µm. The finite oxide computational window is 14 µm wide by 12 µm tall.
+
+## What this improves
+
+This replaces the scalar Helmholtz approximation for the computed straight cross-section modes with a vector Maxwell FEM formulation. It can assess modal confinement, TE polarization fraction, dispersion-derived group index, the effect of single-guide bend curvature, and straight two-guide mode splitting.
+
+## What it does not prove
+
+- The outer domain is oxide-only and truncates before modeling the full silicon substrate below the 3 µm BOX; domain size and substrate-boundary convergence are not yet demonstrated.
+- The pair is straight, not the finite curved ring-ring coupler. The two adjacent rings have opposing bend centers and finite interaction geometry not represented by this pair model.
+- The bus-ring coupling, temporal CROW coupling rates, external loading, intrinsic loss, and heater-inclusive optical absorption remain unknown.
+- No sidewall roughness, lithographic bias, thickness variation, or disorder is included.
+- FEMWELL's single-bend approximation is a local cross-sectional curvature calculation, not the full eight-ring resonator spectrum.
+
+## Reproducibility
+
+Run `python -m pip install -r requirements-femwell.txt`, then `python tools/solve_sin300_full_vector_modes.py`. Run the integration assertions with `python -m unittest discover -s tests -p 'test_sin300_full_vector_fem.py' -v`.
+
+The CI job uploads `results/sin300_full_vector_fem_screen.json` in artifact `sin300-full-vector-optical-fem`.
+
+**Release remains NOT FABRICATION READY.** Use the FEM results to inform a full-vector finite curved coupler/FDTD study and a mesh/substrate convergence sweep. Do not substitute the straight-pair splitting directly into the CROW SAX model.

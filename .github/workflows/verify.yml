@@ -141,3 +141,31 @@ jobs:
             results/sin300_cornerstone_pre_drc.lyrdb
             results/sin300_cornerstone_pre_drc_summary.json
           if-no-files-found: error
+
+  full_vector_optical_fem:
+    name: Full-vector SiN300 optical FEM
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-femwell.txt
+      - name: Install system libraries for Gmsh
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libglu1-mesa
+      - name: Install pinned FEMWELL full-vector solver
+        run: python -m pip install -r requirements-femwell.txt
+      - name: Run full-vector SiN300 strip, bend and coupler FEM screen
+        run: python tools/solve_sin300_full_vector_modes.py
+      - name: Test full-vector FEM report
+        run: python -m unittest discover -s tests -p "test_sin300_full_vector_fem.py" -v
+      - name: Upload full-vector FEM report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-full-vector-optical-fem
+          path: results/sin300_full_vector_fem_screen.json
+          if-no-files-found: error
