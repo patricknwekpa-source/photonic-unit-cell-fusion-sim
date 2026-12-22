@@ -179,7 +179,7 @@ jobs:
       - name: Upload full-vector optical and thermal FEM reports
         uses: actions/upload-artifact@v4
         with:
-          name: sin300-femwell-optical-and-thermal-cross-section
+          name: sin300-femwell-optical-coupler-and-thermal
           path: |
             results/sin300_full_vector_fem_screen.json
             results/sin300_curved_coupler_screen.json
