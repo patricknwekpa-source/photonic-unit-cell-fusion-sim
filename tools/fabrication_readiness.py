@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     report = evaluate_readiness(config, audit)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Fabrication readiness: {report['status']}")
     print(f"Internal geometry audit: {report['internal_geometry_audit']} (not foundry DRC)")
     for blocker in report["blockers"]:
