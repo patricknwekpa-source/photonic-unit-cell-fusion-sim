@@ -93,11 +93,13 @@ jobs:
       - name: Run CORNERSTONE public-PDK pre-DRC on optical + heater candidate
         run: |
           mkdir -p results
+          REPORT_PATH="$GITHUB_WORKSPACE/results/sin300_cornerstone_pre_drc.lyrdb"
+          INPUT_GDS="$GITHUB_WORKSPACE/gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_RING_HEATER_CANDIDATE.gds"
           klayout -b \
-            -rd input=gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_RING_HEATER_CANDIDATE.gds \
-            -rd report=results/sin300_cornerstone_pre_drc.lyrdb \
+            -rd input="$INPUT_GDS" \
+            -rd report="$REPORT_PATH" \
             -r /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
-          test -s results/sin300_cornerstone_pre_drc.lyrdb
+          test -s "$REPORT_PATH"
       - name: Upload SiN300 optical candidate GDS
         uses: actions/upload-artifact@v4
         with:
