@@ -2,7 +2,7 @@
 
 **Decision:** use LIGENTEC as the preferred foundry candidate and target its **MPW-LN TFLN-modulator offering on the 800 nm SiN (AN800) platform**, subject to written confirmation from LIGENTEC for the intended run.
 
-**Status:** platform selected for planning; PDK not acquired; current GDS remains exploratory and is not fabrication-ready.
+**Status:** superseded historical candidate. No LIGENTEC PDK is being used by the current open-PDK workstream. The current GDS remains exploratory and is not fabrication-ready.
 
 ## Why AN800 / MPW-LN is the best fit
 

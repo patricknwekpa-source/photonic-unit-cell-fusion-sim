@@ -33,6 +33,10 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Fabrication readiness gate (advisory until PDK is supplied)
         run: python tools/fabrication_readiness.py
+      - name: Open-PDK compatibility tests
+        run: python -m unittest discover -s tests -p "test_open_pdk_compatibility.py" -v
+      - name: Open-PDK compatibility screen (advisory before redesign)
+        run: python tools/open_pdk_compatibility_audit.py
       - name: Experiment analysis demo
         run: python experiments/bench_fusion/analyze_fusion_data.py experiments/bench_fusion/synthetic_demo.csv
       - name: Regenerate layout is deterministic
@@ -40,3 +44,4 @@ jobs:
           python tools/generate_gds_layout.py
           python tools/gds_audit.py
           python tools/fabrication_readiness.py
+          python tools/open_pdk_compatibility_audit.py

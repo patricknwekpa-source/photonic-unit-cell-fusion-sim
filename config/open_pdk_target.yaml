@@ -1,0 +1,188 @@
+# Open photonics PDK candidate: CORNERSTONE SiN300.
+# This profile is pinned to a public upstream PDK commit for reproducibility.
+# It is a process reference, NOT foundry approval of this project's current GDS.
+process:
+  foundry: "CORNERSTONE"
+  platform: "SiN300"
+  process_revision: "1.1.0"
+  pdk_repository: "https://github.com/cornerstone-uos/cornerstone-pdk"
+  pdk_branch: "main"
+  pdk_commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+  source_files:
+    process_overview:
+      path: "SiN300/process_overview.yaml"
+      blob_sha: "e5a95b1866f8b5afda6c9e56c626ca4c002514da"
+    drc_rules:
+      path: "SiN300/drc_rules.lydrc"
+      blob_sha: "76b2fece16f4ade23b0bf9a6acd532e4bd514b38"
+    layer_properties:
+      path: "SiN300/layers.lyp"
+      blob_sha: "367345f660a0e30b125f79303a3ae4065d4a151c"
+    cross_sections:
+      path: "SiN300/cross-sections/cross_sections.yaml"
+      blob_sha: "35318d6154ae8825d63475e20e5006c2a0e3c440"
+  access:
+    pdk_open_access: true
+    no_nda_for_community_pdk: true
+    pdk_license_fee: 0
+    fabrication_cost: "Quoted separately; open/free PDK does not mean free fabrication."
+    redistribution_note: >-
+      The official PDK repository has no GitHub license metadata entry at the
+      pinned snapshot. CORNERSTONE community terms reference TAPR Open Hardware
+      License. This project references upstream files and does not mirror them;
+      confirm the applicable terms before redistributing foundry PDK assets.
+  schedule:
+    schedule_checked: "2026-12-22"
+    mpw_call: "SiN 300nm MPW #14"
+    signup_deadline: "2027-01-20"
+    design_submission_deadline: "2027-02-17"
+    source: "https://cornerstone.sotonfab.co.uk/mpw/live-calls/"
+    note: "Confirm run capacity, updated dates, cost and submission format with CORNERSTONE."
+
+stack:
+  material_platform: "silicon nitride"
+  nominal_reference_wavelength_nm: 1550
+  substrate_box:
+    material: "SiO2"
+    thickness_um: 3.0
+    patterned_mask: false
+  core:
+    material: "SiN"
+    thickness_um: 0.3
+    thickness_tolerance_um: 0.015
+  top_cladding:
+    material: "SiO2"
+    thickness_um: 2.0
+    thickness_tolerance_um: 0.2
+    opening_layer: [22, 0]
+  heater:
+    material: "TiN"
+    thickness_um: 0.22
+    thickness_tolerance_um: 0.01
+    layer: [39, 0]
+  heater_contact:
+    material: "Al"
+    thickness_um: 0.22
+    thickness_tolerance_um: 0.01
+    layer: [41, 0]
+  tfln:
+    supported_by_this_standard_process: false
+  rf_electrodes:
+    supported_by_this_standard_process: false
+  heater_supported: true
+
+optical_reference:
+  cross_section_name: "strip_1550nm"
+  nominal_waveguide_width_um: 1.2
+  minimum_bend_radius_um: 30
+  supported_modes: ["TE00", "TM00"]
+  reference_component_library:
+    - "SiN300_1550nm_TE_strip_waveguide"
+    - "SiN300_1550nm_TE_strip_90deg_bend"
+    - "SiN300_1550nm_TE_strip_1x2_MMI"
+    - "SiN300_1550nm_TE_strip_2x2_MMI"
+    - "SiN300_1550nm_TE_strip_GC"
+
+layers:
+  - name: "SiN_Etch1_LF_300nm"
+    layer: [203, 0]
+    alias: "wg_lf"
+    role: "Light-field protected SiN waveguide/core mask"
+    selected_for_reference_library: true
+    drc:
+      minimum_feature_um: 0.25
+      minimum_gap_um: 0.25
+      extended_feature_minimum_width_um: 0.35
+      extended_feature_length_threshold_um: 20.0
+    notes: "Standard SiN300 1550nm PDK cross-section uses layer 203/0."
+  - name: "SiN_Etch1_DF_300nm"
+    layer: [204, 0]
+    alias: "wg_df"
+    role: "Dark-field alternative etch definition"
+    selected_for_reference_library: false
+    drc:
+      minimum_feature_um: 0.25
+      minimum_gap_um: 0.25
+      extended_gap_um: 0.35
+      extended_feature_length_threshold_um: 20.0
+    notes: "Alternative mask polarity. Do not combine with 203/0 without explicit foundry instructions."
+  - name: "Clad_Open_DF"
+    layer: [22, 0]
+    role: "Top-oxide cladding opening"
+    drc:
+      minimum_feature_um: 20.0
+      minimum_gap_um: 20.0
+  - name: "Heat_Fil_LF"
+    layer: [39, 0]
+    role: "TiN heater filament"
+    drc:
+      minimum_feature_um: 0.6
+      minimum_gap_um: 5.0
+  - name: "Heat_CP_LF"
+    layer: [41, 0]
+    role: "Al heater contact pads and electrical routing"
+    drc:
+      minimum_feature_um: 2.0
+      minimum_gap_um: 5.0
+  - name: "Floorplan"
+    layer: [99, 0]
+    role: "Information-only cell outline"
+    information_only: true
+    design_area_mm: [11.47, 15.45]
+    final_chip_size_mm: [12.5, 16.5]
+  - name: "Label_Etch_DF"
+    layer: [100, 0]
+    role: "Text / labels"
+    drc:
+      minimum_feature_um: 0.25
+      minimum_gap_um: 0.25
+  - name: "PD_BBox"
+    layer: [140, 1]
+    role: "Photodetector bounding-box marker"
+    information_only: true
+  - name: "PD_Active"
+    layer: [147, 1]
+    role: "Photodetector active-area marker"
+    information_only: true
+  - name: "PD_Exclusion"
+    layer: [150, 1]
+    role: "Photodetector exclusion marker"
+    information_only: true
+
+legacy_layout_mapping:
+  - legacy_name: "SiO2 buffer / BOX placeholder"
+    legacy_layer: [1, 0]
+    open_pdk_layer: null
+    disposition: "REMOVE_AS_MASK; 3 um BOX is an unpatterned substrate stack layer."
+  - legacy_name: "SiN optical layout"
+    legacy_layer: [2, 0]
+    open_pdk_layer: [203, 0]
+    disposition: "REGENERATE using the PDK's light-field SiN definition and validated cells."
+  - legacy_name: "TFLN active logic"
+    legacy_layer: [3, 0]
+    open_pdk_layer: null
+    disposition: "UNSUPPORTED; this standard SiN300 process has no TFLN layer."
+  - legacy_name: "RF electrodes"
+    legacy_layer: [4, 0]
+    open_pdk_layer: null
+    disposition: "UNSUPPORTED as RF; thermal heaters and contacts require a functional redesign on 39/0 and 41/0."
+  - legacy_name: "Text labels"
+    legacy_layer: [10, 0]
+    open_pdk_layer: [100, 0]
+    disposition: "REGENERATE on the PDK label layer."
+
+qualification:
+  current_gds_compatible: false
+  tfln_hybrid_compatible: false
+  rf_modulator_compatible: false
+  internal_pdk_precheck: "AVAILABLE"
+  full_foundry_drc: "PERFORMED_BY_CORNERSTONE_AFTER_SUBMISSION"
+  foundry_connectivity_lvs: "NOT_DOCUMENTED_FOR_THIS_PHOTONIC_FLOW"
+  release_ready: false
+  warnings:
+    - "CORNERSTONE's public DRC script explicitly describes itself as a pre-DRC; final foundry DRC is performed by CORNERSTONE."
+    - "Current design's 0.15 um taper tip is below the public 0.25 um minimum feature in the SiN300 profile."
+    - "Current 10 um ring radius is below the 30 um minimum bend radius in the PDK's 1550 nm strip cross-section."
+    - "Current 0.8 um waveguide width differs from the PDK's 1.2 um nominal 1550 nm strip cross-section."
+    - "The current six-ring GDS and eight-ring simulation baseline remain inconsistent."
+    - "Standard SiN300 has TiN thermal heaters, not TFLN electro-optic modulators or RF electrode layers."
