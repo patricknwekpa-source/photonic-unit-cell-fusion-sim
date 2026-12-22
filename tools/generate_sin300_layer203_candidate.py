@@ -271,12 +271,7 @@ def build() -> dict:
     )
     library.write_gds(MASTER_FILE)
 
-    flattened_by_spec = top.get_polygons(by_spec=True)
-    all_polygons = [
-        polygon
-        for polygons in flattened_by_spec.values()
-        for polygon in polygons
-    ]
+    all_polygons = top.get_polygons()
     l203_count = export_layer(
         all_polygons, 203, 0, "L203_SIN_WAVEGUIDES_CANDIDATE", L203_FILE
     )

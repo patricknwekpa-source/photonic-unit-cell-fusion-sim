@@ -28,7 +28,10 @@ def sha256(path: Path) -> str:
 
 
 def layer_polygons(cell: gdstk.Cell) -> dict[tuple[int, int], list[gdstk.Polygon]]:
-    return cell.get_polygons(by_spec=True)
+    result: dict[tuple[int, int], list[gdstk.Polygon]] = {}
+    for polygon in cell.get_polygons():
+        result.setdefault((polygon.layer, polygon.datatype), []).append(polygon)
+    return result
 
 
 def require_grid(polygons: list[gdstk.Polygon], grid_um: float) -> None:
