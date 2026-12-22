@@ -72,7 +72,6 @@ fdtd_coupler:
     plot: "step3_meep_unit_cell_cross_section.png"
     summary: "step3_meep_unit_cell_summary.json"
     plot_dpi: 300
-  calibration_status: "Illustrative straight-waveguide cell; not calibrated to a ring or measured coupler."
 
 crow_circuit:
   physical:
