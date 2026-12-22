@@ -23,7 +23,7 @@ This is not the original bonded-TFLN/RF architecture. The SiN300 process has no 
 
 ## Reproducible engineering checks
 
-Install the base dependencies with `python -m pip install -r requirements.txt` and `python -m pip install -r requirements-gds.txt`, then run `python verify.py`. The optional FEMwell CI job uses the pinned GPL-3.0-or-later dependency in `requirements-femwell.txt` to run full-vector optical eigenmodes and a separate 2-D thermal heater cross-section. The solver adapters are separately identified as GPL-3.0-or-later; the root project remains MIT-licensed.
+Install the base dependencies with `python -m pip install -r requirements.txt` and `python -m pip install -r requirements-gds.txt`, then run `python verify.py`. The optional FEMwell CI job uses the pinned GPL-3.0-or-later dependency in `requirements-femwell.txt` to run full-vector optical eigenmodes with a 30-to-20 nm mesh and expanded-domain sensitivity screen, plus a separate 2-D thermal heater cross-section. The solver adapters are separately identified as GPL-3.0-or-later; the root project remains MIT-licensed.
 
 Generate and audit the candidate in this order: `python tools/generate_sin300_layer203_candidate.py`, `python tools/audit_sin300_layer203_candidate.py`, `python tools/generate_sin300_heater_test_coupon.py`, `python tools/audit_sin300_heater_test_coupon.py`, `python tools/generate_sin300_ring_heater_candidate.py`, and `python tools/audit_sin300_ring_heater_candidate.py`. Then run `python tools/analyze_sin300_heater_electrothermal.py`, `python tools/solve_sin300_scalar_modes.py`, `python tools/analyze_sin300_thermal_line_source.py`, and `python tools/analyze_sin300_crow_supermodes.py`. Finish with `python -m unittest discover -s tests -v`.
 
