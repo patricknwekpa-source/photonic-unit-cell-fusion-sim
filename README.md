@@ -26,7 +26,7 @@ Install dependencies with `python -m pip install -r requirements.txt` and `pytho
 
 Generate and audit the candidate in this order: `python tools/generate_sin300_layer203_candidate.py`, `python tools/audit_sin300_layer203_candidate.py`, `python tools/generate_sin300_heater_test_coupon.py`, `python tools/audit_sin300_heater_test_coupon.py`, `python tools/generate_sin300_ring_heater_candidate.py`, `python tools/audit_sin300_ring_heater_candidate.py`, `python tools/analyze_sin300_heater_electrothermal.py`, and `python tools/analyze_sin300_crow_supermodes.py`. Finish with `python -m unittest discover -s tests -v`.
 
-The GitHub Actions workflow runs these checks and uploads the generated GDS candidates and model reports as build artifacts.
+The GitHub Actions workflow runs these checks, invokes the pinned public CORNERSTONE KLayout pre-DRC macro, audits its marker database, and uploads the generated GDS candidates and model reports as build artifacts.
 
 ## Key files
 

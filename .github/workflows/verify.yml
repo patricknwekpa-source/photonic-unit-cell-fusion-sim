@@ -100,6 +100,10 @@ jobs:
             -rd report="$REPORT_PATH" \
             -r /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
           test -s "$REPORT_PATH"
+      - name: Audit CORNERSTONE public-PDK pre-DRC marker database
+        run: python tools/audit_sin300_cornerstone_pre_drc.py
+      - name: Test CORNERSTONE pre-DRC marker parser
+        run: python -m unittest discover -s tests -p "test_sin300_cornerstone_pre_drc.py" -v
       - name: Upload SiN300 optical candidate GDS
         uses: actions/upload-artifact@v4
         with:
@@ -124,4 +128,5 @@ jobs:
             results/sin300_heater_electrothermal_screen.json
             results/sin300_crow_optical_calibration.json
             results/sin300_cornerstone_pre_drc.lyrdb
+            results/sin300_cornerstone_pre_drc_summary.json
           if-no-files-found: error

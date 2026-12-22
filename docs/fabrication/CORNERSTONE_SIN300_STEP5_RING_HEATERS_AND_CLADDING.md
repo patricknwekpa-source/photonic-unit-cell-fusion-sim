@@ -85,7 +85,7 @@ Still required:
 
 ## Local CORNERSTONE pre-DRC
 
-The pinned public PDK includes a KLayout DRC macro (`SiN300/drc_rules.lydrc`, Git blob SHA `76b2fece16f4ade23b0bf9a6acd532e4bd514b38` at PDK commit `8ee990c9cfe779afababc51a16a87ba64b7daee1`). CI downloads this exact macro at build time and runs it in KLayout batch mode against the combined optical + ring-heater master. The `.lyrdb` marker report is uploaded as a workflow artifact. The macro identifies itself as a **pre-DRC**; CORNERSTONE explicitly performs the full DRC after submission. A successful macro execution is not, by itself, proof that the report is clean, nor foundry approval.
+The pinned public PDK includes a KLayout DRC macro (`SiN300/drc_rules.lydrc`, Git blob SHA `76b2fece16f4ade23b0bf9a6acd532e4bd514b38` at PDK commit `8ee990c9cfe779afababc51a16a87ba64b7daee1`). CI downloads this exact macro at build time and runs it in KLayout batch mode against the combined optical + ring-heater master. The `.lyrdb` marker report is uploaded as a workflow artifact and `tools/audit_sin300_cornerstone_pre_drc.py` parses the report, checks for the expected rule categories, and fails CI if any non-warning rule markers are present. The summary JSON records marker, violation and warning counts. The macro identifies itself as a **pre-DRC**; CORNERSTONE explicitly performs the full DRC after submission. A zero-marker result is not foundry approval.
 
 The current CI command is equivalent to:
 
@@ -100,6 +100,7 @@ The current CI command is equivalent to:
 - Manifest: `gds/open_pdk_sin300/sin300_ring_heater_candidate_manifest.json`
 - Structural pre-audit: `gds/open_pdk_sin300/sin300_ring_heater_candidate_audit.json`
 - CORNERSTONE public-PDK pre-DRC marker database: `results/sin300_cornerstone_pre_drc.lyrdb` (CI artifact)
+- Parsed pre-DRC result summary: `results/sin300_cornerstone_pre_drc_summary.json` (CI artifact)
 - Electrical/thermal screening model: `results/sin300_heater_electrothermal_screen.json`
 - Optical calibration report: `results/sin300_crow_optical_calibration.json`
 
