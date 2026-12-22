@@ -42,6 +42,24 @@ class FullVectorFEMReportTests(unittest.TestCase):
         self.assertGreater(pair["spatial_coupling_coefficient_per_m"], 0.0)
         self.assertGreater(pair["half_transfer_length_3db_um_approx"], 0.0)
 
+    def test_mesh_and_domain_sensitivity_is_reported(self) -> None:
+        import math
+
+        convergence = self.report["mesh_domain_convergence"]
+        self.assertIn(
+            convergence["status"],
+            {"PASS_1_PERCENT_NUMERICAL_SCREEN", "REVIEW_NUMERICAL_SENSITIVITY"},
+        )
+        self.assertEqual(convergence["relative_change_tolerance"], 0.01)
+        self.assertGreater(convergence["fine_mesh"]["single_guide_node_count"], 0)
+        self.assertGreater(convergence["fine_mesh"]["pair_node_count"], 0)
+        self.assertGreater(convergence["expanded_domain"]["single_guide_node_count"], 0)
+        self.assertEqual(convergence["fine_mesh"]["core_mesh_target_um"], 0.02)
+        self.assertEqual(convergence["expanded_domain"]["domain_um"], [-9.0, -8.0, 9.0, 8.0])
+        for change in convergence["relative_changes"].values():
+            self.assertTrue(math.isfinite(change))
+            self.assertGreaterEqual(change, 0.0)
+
     def test_solver_and_geometry_are_pinned(self) -> None:
         solver = self.report["solver"]
         self.assertEqual(solver["source_commit"], "be2c54763f6215757fd2dac543c9385a82ca5b26")
