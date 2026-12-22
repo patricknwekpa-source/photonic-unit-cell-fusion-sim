@@ -28,6 +28,6 @@ This replaces the scalar Helmholtz approximation for the computed straight cross
 
 Run `python -m pip install -r requirements-femwell.txt`, then `python tools/solve_sin300_full_vector_modes.py`. Run the integration assertions with `python -m unittest discover -s tests -p 'test_sin300_full_vector_fem.py' -v`.
 
-The CI job uploads `results/sin300_full_vector_fem_screen.json` in artifact `sin300-full-vector-optical-fem`.
+The same optional FEMwell CI job now also runs the 2-D heater thermal cross-section in Step 9. It uploads `results/sin300_full_vector_fem_screen.json` and `results/sin300_femwell_thermal_cross_section.json` together in artifact `sin300-femwell-optical-and-thermal-cross-section`.
 
 **Release remains NOT FABRICATION READY.** Use the FEM results to inform a full-vector finite curved coupler/FDTD study and a mesh/substrate convergence sweep. Do not substitute the straight-pair splitting directly into the CROW SAX model.

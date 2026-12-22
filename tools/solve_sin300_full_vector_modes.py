@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
 """Full-vector 2-D FEM screening for the CORNERSTONE SiN300 optical cross-section.
 
 Uses FEMWELL's vector Maxwell eigenmode solver for:
@@ -78,7 +79,7 @@ def _mesh_and_basis(centres_um: list[float], optical: dict[str, Any]):
     )
     mesh = from_meshio(meshio_mesh)
     basis = Basis(mesh, ElementTriP0(), intorder=4)
-    return basis, len(mesh.p)
+    return basis, int(mesh.p.shape[1])
 
 
 def _epsilon(

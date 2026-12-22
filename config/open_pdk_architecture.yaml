@@ -94,6 +94,18 @@ architecture:
     substrate_boundary_convergence: false
     curved_ring_ring_and_bus_ring_coupling_solved: false
     metal_absorption_solved: false
+  femwell_thermal_cross_section:
+    solver: "tools/femwell/run_sin300_thermal_cross_section.py"
+    upstream_repository: "https://github.com/HelgeGehring/femwell"
+    upstream_commit: "be2c54763f6215757fd2dac543c9385a82ca5b26"
+    upstream_license: "GPL-3.0-only"
+    status: "2D_INFINITE_LENGTH_HEATER_CROSS_SECTION_NOT_3D_ARRAY"
+    source_normalization: "1 W/m heater length; not an operating point"
+    report: "results/sin300_femwell_thermal_cross_section.json"
+    eight_ring_thermal_crosstalk_solved: false
+    process_specific_interface_resistances_available: false
+    package_boundary_calibrated: false
+
   thermal_screen:
     solver: "tools/analyze_sin300_thermal_line_source.py"
     status: "REDUCED_2D_LAYERED_LINE_SOURCE_SCREEN_NOT_3D_FEM_OR_MEASUREMENT"
@@ -149,7 +161,7 @@ architecture:
     blockers:
       - "Use the full-vector single-strip/bent-strip/straight-pair FEM results as a screening baseline, then perform mesh/substrate convergence and a full-vector finite curved ring-ring and bus-ring eigenmode/FDTD calculation to extract actual temporal coupling, external bus loading and intrinsic loss."
       - "Run metal-inclusive full-vector optical loss analysis with the TiN heater arcs, leads and Al pads in the actual oxide stack; the current FEM screen excludes metal and the finite silicon substrate boundary."
-      - "Validate the 2-D thermal line-source screening matrix with 3-D FEM and/or measured heater step-response on the actual wafer/package, including leads, pads, interfaces and boundary conditions."
+      - "Validate the reduced 2-D line-source model and FEMwell 2-D heater cross-section with full 3-D FEM or measured heater step-response on the actual wafer/package, including all eight rings, leads, pads, interfaces and boundaries."
       - "Investigate the screening warning of 40.9% mean neighboring-ring thermal contribution and about 385 mW per ring for a pi-equivalent shift; evaluate heater layout, isolation or control redesign using 3-D FEM/measurement. This is not an operating or foundry pass/fail value."
       - "Obtain CORNERSTONE TiN sheet resistivity, contact resistance, current-density limit, temperature limit and lifetime/electromigration guidance; literature resistivity scenarios are not process specifications."
       - "Obtain foundry clarification on the official 0.9 um straight heater reference versus the 2.0 um MPW #14 recommended filament width; 0.9 um exceeds the 0.6 um hard minimum."
