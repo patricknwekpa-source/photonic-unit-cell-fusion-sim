@@ -1,0 +1,31 @@
+# Local-supermode finite-curvature interaction screen.
+# This is a reduced adiabatic model, not a full 3-D curved-coupler FDTD result.
+screen:
+  wavelength_nm: 1550.0
+  radius_um: 80.0
+  waveguide_width_um: 1.2
+  edge_gap_um: 0.5
+  local_supermode_gap_samples_um: [0.5, 0.75, 1.1, 1.7, 2.8, 4.5]
+  integration_points: 2001
+  maximum_gap_for_integral_um: 4.5
+  monotonic_relative_tolerance: 0.05
+  acceptable_tail_upper_bound_fraction: 0.05
+  geometries:
+    ring_ring:
+      gap_equation: "g(y)=g0+2*(R-sqrt(R^2-y^2))"
+      rationale: "Two adjacent equal-radius rings curve away from their common tangent."
+    bus_ring:
+      gap_equation: "g(y)=g0+(R-sqrt(R^2-y^2))"
+      rationale: "A straight bus is tangent to one circular ring."
+  coupling_equation: "kappa(y)=pi*delta_neff(g(y))/lambda"
+  transfer_equation: "P_cross=sin^2(integral(kappa(y)dy))"
+  tail_bound: "2*(R-y_cut)*kappa(g_cut), conditional on non-increasing coupling beyond the largest solved gap"
+  assumptions:
+    - "Identical TE strip guides and zero local phase mismatch."
+    - "Adiabatic local-supermode approximation; each local gap uses a straight parallel-guide eigenmode split."
+    - "Lossless two-guide coupled-mode propagation with no back-reflection."
+  excluded_physics:
+    - "Exact 3-D finite curved-ring/bus Maxwell solution."
+    - "Curvature-induced mode deformation and bend radiation."
+    - "Reflections, disorder, sidewall roughness, fabrication bias and metal absorption."
+    - "Semi-infinite silicon substrate boundary and process-specific material uncertainty."

@@ -25,6 +25,10 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Install GDS dependencies
         run: python -m pip install -r requirements-gds.txt
+      - name: Fetch and audit pinned CORNERSTONE SiN300 PDK layer contract
+        run: bash tools/fetch_and_audit_sin300_pdk.sh
+      - name: Test PDK landscape and layer contract
+        run: python -m unittest discover -s tests -p "test_sin300_pdk_layer_contract.py" -v
       - name: Physics and gate checks
         run: python verify.py
       - name: GDS geometry audit
@@ -140,6 +144,7 @@ jobs:
             results/sin300_crow_optical_calibration.json
             results/sin300_cornerstone_pre_drc.lyrdb
             results/sin300_cornerstone_pre_drc_summary.json
+            results/sin300_pdk_layer_contract_audit.json
           if-no-files-found: error
 
   full_vector_optical_fem:
@@ -163,6 +168,10 @@ jobs:
         run: python tools/solve_sin300_full_vector_modes.py
       - name: Test full-vector FEM report
         run: python -m unittest discover -s tests -p "test_sin300_full_vector_fem.py" -v
+      - name: Run local-supermode curved ring and bus coupler screen
+        run: python tools/analyze_sin300_curved_couplers.py
+      - name: Test local-supermode curved coupler report
+        run: python -m unittest discover -s tests -p "test_sin300_curved_couplers.py" -v
       - name: Run FEMwell 2-D heater thermal cross-section
         run: python tools/femwell/run_sin300_thermal_cross_section.py
       - name: Test FEMwell heater thermal cross-section report
@@ -170,8 +179,9 @@ jobs:
       - name: Upload full-vector optical and thermal FEM reports
         uses: actions/upload-artifact@v4
         with:
-          name: sin300-femwell-optical-and-thermal-cross-section
+          name: sin300-femwell-optical-coupler-and-thermal
           path: |
             results/sin300_full_vector_fem_screen.json
+            results/sin300_curved_coupler_screen.json
             results/sin300_femwell_thermal_cross_section.json
           if-no-files-found: error

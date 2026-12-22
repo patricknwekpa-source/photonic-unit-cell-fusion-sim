@@ -24,13 +24,17 @@ ARCH_PATH = ROOT / "config" / "open_pdk_architecture.yaml"
 OUT_DIR = ROOT / "gds" / "open_pdk_sin300"
 
 GC_PATH = "SiN300/components/SiN300_1550nm_TE_strip_GC.gds"
+GC_METADATA_PATH = "SiN300/components/SiN300_1550nm_TE_strip_GC.yaml"
 GC_CELL_NAME = "SiN300_1550nm_TE_strip_GC"
 GC_GIT_BLOB_SHA = "0be67914a4907d61f5765d9fce91ec383782cd35"
+GC_METADATA_GIT_BLOB_SHA = "1670da633f32c875691099163861a6dc0067bc3a"
 UPSTREAM_COMMIT = "8ee990c9cfe779afababc51a16a87ba64b7daee1"
-UPSTREAM_RAW_URL = (
+UPSTREAM_ROOT_URL = (
     "https://raw.githubusercontent.com/cornerstone-uos/cornerstone-pdk/"
-    f"{UPSTREAM_COMMIT}/{GC_PATH}"
+    f"{UPSTREAM_COMMIT}/"
 )
+UPSTREAM_RAW_URL = UPSTREAM_ROOT_URL + GC_PATH
+UPSTREAM_METADATA_URL = UPSTREAM_ROOT_URL + GC_METADATA_PATH
 
 MASTER_NAME = "Cell0_INSTITUTION_PENDING_CANDIDATE"
 MASTER_FILE = OUT_DIR / f"{MASTER_NAME}.gds"
@@ -78,6 +82,100 @@ def fetch_official_grating_coupler(destination: Path) -> dict:
             if isinstance(exc, RuntimeError):
                 raise
     raise RuntimeError("Could not fetch pinned CORNERSTONE GDS component.") from last_error
+
+
+def fetch_official_grating_coupler_metadata(destination: Path) -> dict:
+    """Fetch and verify the authoritative YAML port definition for the pinned GDS cell."""
+    request = urllib.request.Request(
+        UPSTREAM_METADATA_URL,
+        headers={"User-Agent": "photonic-unit-cell-fusion-sim/PDK-audit"},
+    )
+    last_error: Exception | None = None
+    for _attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                data = response.read()
+            actual_blob_sha = git_blob_sha(data)
+            if actual_blob_sha != GC_METADATA_GIT_BLOB_SHA:
+                raise RuntimeError(
+                    "Official CORNERSTONE grating-coupler YAML blob SHA mismatch: "
+                    f"expected {GC_METADATA_GIT_BLOB_SHA}, got {actual_blob_sha}."
+                )
+            metadata = yaml.safe_load(data.decode("utf-8"))
+            if not isinstance(metadata, dict):
+                raise RuntimeError("Official grating-coupler metadata is not a YAML mapping.")
+            if metadata.get("name") != GC_CELL_NAME or metadata.get("component_type") != "GratingCoupler1D":
+                raise RuntimeError("Official grating-coupler metadata identity/type does not match the pinned GDS cell.")
+            ports = {str(port.get("name")): port for port in metadata.get("ports", [])}
+            if set(ports) != {"vertical_1", "o1"}:
+                raise RuntimeError(f"Unexpected official grating-coupler ports: {sorted(ports)}.")
+            fibre = ports["vertical_1"]
+            optical = ports["o1"]
+            if (
+                fibre.get("port_type") != "vertical_te"
+                or list(map(float, fibre.get("center", []))) != [-200.342, 0.0]
+                or float(fibre.get("orientation", float("nan"))) != 180.0
+                or float(fibre.get("width", float("nan"))) != 10.0
+                or float(fibre.get("coupling_angle_cladding", float("nan"))) != 13.7
+            ):
+                raise RuntimeError("Pinned vertical fibre port metadata does not match the expected 1550 nm TE reference.")
+            fibre_modes = fibre.get("fibre_modes", [])
+            if not any(
+                mode.get("fibre_type") == "SMF-28"
+                and int(mode.get("wavelength", -1)) == 1550
+                for mode in fibre_modes
+            ):
+                raise RuntimeError("Pinned grating metadata does not identify its 1550 nm SMF-28 fibre mode.")
+            modes = optical.get("modes", [])
+            if (
+                optical.get("port_type") != "optical"
+                or list(map(float, optical.get("center", []))) != [0.0, 0.0]
+                or float(optical.get("orientation", float("nan"))) != 0.0
+                or optical.get("cross_section") != "strip_1550nm"
+                or not any(
+                    mode.get("mode_numbers") == [0, 0]
+                    and mode.get("polarisation") == "TE"
+                    and int(mode.get("wavelength", -1)) == 1550
+                    for mode in modes
+                )
+            ):
+                raise RuntimeError("Pinned on-chip optical port does not match the TE00 strip_1550nm reference.")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(data)
+            return {
+                "path": GC_METADATA_PATH,
+                "url": UPSTREAM_METADATA_URL,
+                "upstream_commit": UPSTREAM_COMMIT,
+                "expected_git_blob_sha": GC_METADATA_GIT_BLOB_SHA,
+                "actual_git_blob_sha": actual_blob_sha,
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "name": metadata["name"],
+                "component_type": metadata["component_type"],
+                "ports": {
+                    "vertical_1": {
+                        "port_type": fibre["port_type"],
+                        "center_um": [float(v) for v in fibre["center"]],
+                        "orientation_deg": float(fibre["orientation"]),
+                        "width_um": float(fibre["width"]),
+                        "coupling_angle_cladding_deg": float(fibre["coupling_angle_cladding"]),
+                        "fibre_type": "SMF-28",
+                        "wavelength_nm": 1550,
+                    },
+                    "o1": {
+                        "port_type": optical["port_type"],
+                        "center_um": [float(v) for v in optical["center"]],
+                        "orientation_deg": float(optical["orientation"]),
+                        "cross_section": optical["cross_section"],
+                        "mode": "TE00",
+                        "wavelength_nm": 1550,
+                    },
+                },
+            }
+        except Exception as exc:
+            last_error = exc
+            if isinstance(exc, RuntimeError):
+                raise
+    raise RuntimeError("Could not fetch pinned CORNERSTONE grating-coupler metadata.") from last_error
 
 
 def add_rectangle(
@@ -200,12 +298,24 @@ def build() -> dict:
     output_bus_start_x = ring_centers[-1][0] - bus_coupling_extension
     output_gc_port_x = ring_centers[-1][0] + gc_port_offset
 
-    if input_gc_port_x - 201.0 < 0 or output_gc_port_x + 201.0 > user_width:
-        raise ValueError("A standard grating coupler extends beyond the user-cell boundary.")
-
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     downloaded_component = OUT_DIR / "upstream_cache" / "SiN300_1550nm_TE_strip_GC.gds"
+    downloaded_metadata = OUT_DIR / "upstream_cache" / "SiN300_1550nm_TE_strip_GC.yaml"
     gc_source_info = fetch_official_grating_coupler(downloaded_component)
+    gc_metadata_info = fetch_official_grating_coupler_metadata(downloaded_metadata)
+
+    # Derive the die-edge guard from the pinned official fibre-port metadata,
+    # rather than relying on a stale hard-coded grating length.
+    fibre_port_x_um = float(gc_metadata_info["ports"]["vertical_1"]["center_um"][0])
+    fibre_port_guard_um = abs(fibre_port_x_um) + 1.0
+    if (
+        input_gc_port_x + fibre_port_x_um - 1.0 < 0.0
+        or output_gc_port_x - fibre_port_x_um + 1.0 > user_width
+    ):
+        raise ValueError(
+            "Official grating-coupler fibre port extends beyond the user-cell boundary "
+            f"(port x={fibre_port_x_um:.3f} um, guard={fibre_port_guard_um:.3f} um)."
+        )
 
     source_library = gdstk.read_gds(downloaded_component)
     source_cells = [cell for cell in source_library.cells if cell.name == GC_CELL_NAME]
@@ -293,6 +403,8 @@ def build() -> dict:
         "mpw_call": process["mpw14"]["call_name"],
         "pdk_commit": UPSTREAM_COMMIT,
         "source_standard_component": gc_source_info,
+        "source_component_metadata": gc_metadata_info,
+        "fibre_port_edge_guard_um": fibre_port_guard_um,
         "source_gc_cell_name": GC_CELL_NAME,
         "source_gc_polygon_counts_by_layer": source_layer_counts,
         "master_cell": MASTER_NAME,
@@ -340,7 +452,7 @@ def build() -> dict:
             "Layer 22/0 cladding openings (component-specific opening plan pending)",
         ],
         "open_release_blockers": [
-            "Ring-ring and ring-bus coupling coefficients are not FDTD/eigenmode calibrated.",
+            "Ring-ring and ring-bus finite curved-coupler transfer remains a local-supermode screen until full-wave 3-D validation is complete.",
             "The 0.5 um intentional close-coupling regions require foundry review.",
             "Heater resistance, electrical routing, tuning range, dissipated power and thermal crosstalk are not validated.",
             "The institution-specific MPW top-cell name has not been supplied.",

@@ -40,7 +40,9 @@ The theoretical same-layer gap between adjacent circular heater arcs is:
 [
 161.7 - 2(77.0+1.0) = 5.7\,\mu\text{m}.
 ]
-The polygon audit independently measures the actual layer-39 gap and requires at least 5 µm; it also checks that the maximum radial extent of each heater/contact remains inside the waveguide's inner edge. Layer-41 pad spacing is also measured and must be at least 5 µm. Contact overlap is structurally checked, but electrical contact resistance is not inferred from polygon overlap.
+The polygon audit independently measures the actual layer-39 gap and requires at least 5 µm; it also checks that the maximum radial extent of each heater/contact remains inside the waveguide's inner edge. Layer-41 pad spacing is also measured and must be at least 5 µm.
+
+The layer-39/41 association audit additionally requires eight disconnected TiN heater traces, 16 Al pads, exactly two pads assigned to each individual heater, and each pad to overlap exactly one heater. It checks the area-normalized overlap against the 2 µm recommended contact-overlap guidance and verifies the 20 × 20 µm pad dimensions. This catches a geometrically misplaced or unpaired terminal that a global count of 16 overlaps could miss. It is still a polygon-level association check, **not electrical LVS**: the public process reference does not give this custom structure's verified interlayer contact stack, contact resistance, sheet resistance, via/contact resistance, or electrical reliability limits. No electrical continuity or ohmic resistance is claimed from the GDS overlap alone.
 
 This layout is a **candidate**, not a claim that an independent ring heater has already been validated. A 3D thermal model must determine whether the inner-arc placement provides enough and sufficiently uniform resonance tuning, and a mode solver must assess metal-induced optical loss.
 

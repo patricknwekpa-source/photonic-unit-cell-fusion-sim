@@ -1,0 +1,87 @@
+# PDK selection record for the photonic CROW project.
+decision:
+  active_photonic_mask_set: CORNERSTONE_SiN300
+  active_photonic_mask_set_is_frozen: false
+  separate_cmos_controller_die_selected: false
+  mixed_pdk_masks_in_one_gds_forbidden: true
+  selection_rule: >-
+    Only a photonic PDK with a documented optical core, layer stack,
+    optical components/cross-sections and foundry fabrication route may
+    define the photonic mask set. A CMOS PDK may be evaluated separately
+    for companion electronics, never substituted for the SiN optical masks.
+pdks:
+  CORNERSTONE_SiN300:
+    technology_class: silicon_nitride_photonics
+    role: active_photonic_process
+    photonic_core_qualified_in_public_pdk: true
+    suitable_for_current_1550nm_sin_crow: true
+    stack: "300 nm SiN / 3 um SiO2 BOX / 2 um SiO2 top cladding"
+    heater_stack: "220 nm TiN filament / 220 nm Al contact layer"
+    public_source: "https://github.com/cornerstone-uos/cornerstone-pdk"
+    pinned_commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+    caveats:
+      - "The active GDS still requires geometry and optical/thermal qualification."
+      - "Public PDK access does not make wafer fabrication automatically free."
+      - "A customer-local public-PDK pre-DRC is not the foundry full DRC."
+  SiEPIC_EBeam:
+    technology_class: silicon_photonics_soi
+    role: alternative_photonic_platform_not_current_mask_set
+    photonic_core_qualified_in_public_pdk: true
+    suitable_for_current_1550nm_sin_crow: false
+    reason: >-
+      This is a silicon-photonics EBeam process/library with its own
+      waveguides, PCells, verification and fabrication assumptions. It is
+      a viable alternative research path only after a deliberate SOI
+      architecture migration; its layers cannot be mixed with SiN300.
+    public_source: "https://github.com/SiEPIC/SiEPIC_EBeam_PDK"
+  SKY130:
+    technology_class: bulk_cmos
+    role: companion_electronics_only
+    photonic_core_qualified_in_public_pdk: false
+    suitable_for_current_1550nm_sin_crow: false
+    separate_driver_or_control_asic_possible: true
+    public_source: "https://github.com/google/skywater-pdk"
+    release_status_note: "Upstream documentation labels the open PDK an experimental preview / alpha release."
+    use_boundary: >-
+      Do not map SKY130 diffusion, poly, local-interconnect or metal layers
+      to SiN waveguides, optical couplers, gratings, ring resonators or TiN
+      heater masks.
+  GF180MCU:
+    technology_class: bulk_cmos
+    role: companion_electronics_only
+    photonic_core_qualified_in_public_pdk: false
+    suitable_for_current_1550nm_sin_crow: false
+    separate_driver_or_control_asic_possible: true
+    public_source: "https://github.com/google/gf180mcu-pdk"
+    release_status_note: "Upstream documentation labels the open PDK an experimental preview / alpha release."
+    use_boundary: >-
+      Do not map GF180 active, implant, poly or metal layers to SiN
+      waveguides, optical couplers, gratings, ring resonators or TiN
+      heater masks.
+manufacturing_routes:
+  TinyTapeout:
+    category: electrical_asic_shuttle_service_not_a_photonic_pdk
+    documented_pdk_families: ["sky130A", "ihp-sg13g2", "gfmcu180D"]
+    pricing_note: "Shuttle pricing depends on design size, process and analog/digital service."
+    current_reference: "https://tinytapeout.com/chips/"
+    specification_reference: "https://tinytapeout.com/specs/analog/"
+    project_use: "Potential future companion electronics ASIC only."
+  Efabless:
+    category: historical_asic_shuttle_provider
+    status_note: "Tiny Tapeout announced on 2025-03-01 that Efabless had shut down until further notice."
+    reference: "https://www.tinytapeout.com/news/efabless-shutsdown/"
+    project_use: "Do not list as an active manufacturing route without fresh confirmation."
+release_policy:
+  photonic_mask_set_must_have_one_authoritative_pdk: true
+  cmos_mask_layers_may_be_added_to_photonic_gds: false
+  separate_cmos_asic_requires_its_own:
+    - "PDK revision and licence review"
+    - "RTL/schematic and electrical simulation"
+    - "CMOS DRC and LVS"
+    - "I/O, ESD, power, thermal and package review"
+    - "Foundry/shuttle acceptance and price confirmation"
+  foundry_confirmation_required_for:
+    - "Any undocumented layer interpretation"
+    - "Layer-100 label DRC treatment"
+    - "Use of optional cladding openings on layer 22/0"
+    - "Custom CROW coupling and non-standard heater integration"

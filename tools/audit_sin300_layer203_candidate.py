@@ -146,6 +146,32 @@ def audit() -> dict[str, Any]:
         raise AssertionError(
             f"Manifest checksums do not match GDS bytes: {checksums} != {manifest['sha256']}"
         )
+    component_metadata = manifest.get("source_component_metadata", {})
+    if component_metadata.get("expected_git_blob_sha") != "1670da633f32c875691099163861a6dc0067bc3a":
+        raise AssertionError("Pinned official grating-coupler YAML SHA is missing or incorrect.")
+    if component_metadata.get("actual_git_blob_sha") != component_metadata.get("expected_git_blob_sha"):
+        raise AssertionError("Official grating-coupler YAML metadata hash is not verified.")
+    if component_metadata.get("name") != "SiN300_1550nm_TE_strip_GC":
+        raise AssertionError("Official grating-coupler metadata cell name is unexpected.")
+    if component_metadata.get("component_type") != "GratingCoupler1D":
+        raise AssertionError("Official grating-coupler metadata component type is unexpected.")
+    ports = component_metadata.get("ports", {})
+    vertical = ports.get("vertical_1", {})
+    optical_port = ports.get("o1", {})
+    if (
+        vertical.get("fibre_type") != "SMF-28"
+        or vertical.get("wavelength_nm") != 1550
+        or vertical.get("width_um") != 10.0
+        or vertical.get("coupling_angle_cladding_deg") != 13.7
+    ):
+        raise AssertionError("Official grating-coupler fibre port metadata does not match the pinned reference.")
+    if (
+        optical_port.get("cross_section") != "strip_1550nm"
+        or optical_port.get("mode") != "TE00"
+        or optical_port.get("wavelength_nm") != 1550
+    ):
+        raise AssertionError("Official grating-coupler optical port metadata does not match the pinned reference.")
+
     if manifest.get("fabrication_ready") is not False:
         raise AssertionError("Candidate manifest must explicitly state fabrication_ready=false.")
     if manifest.get("status") != "CANDIDATE_ONLY_NOT_DRC_OR_FABRICATION_APPROVED":

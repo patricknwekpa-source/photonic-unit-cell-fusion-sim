@@ -86,6 +86,16 @@ architecture:
     curved_ring_and_bus_ring_coupling_solved: false
     metal_absorption_solved: false
     report: "results/sin300_scalar_mode_screen.json"
+  curved_coupler_local_screen:
+    solver: "tools/analyze_sin300_curved_couplers.py"
+    model: "FEMWELL local straight-pair supermode sweep plus adiabatic curved-gap coupled-mode integration"
+    status: "SCREENING_APPROXIMATION_NOT_FULL_3D_CURVED_COUPLER_VALIDATION"
+    report: "results/sin300_curved_coupler_screen.json"
+    nominal_ring_ring_gap_um: 0.5
+    nominal_bus_ring_gap_um: 0.5
+    exact_ring_radius_um: 80.0
+    full_3d_curved_coupler_validated: false
+    may_populate_crow_sax_coupling: false
   full_vector_fem_screen:
     solver: "tools/solve_sin300_full_vector_modes.py"
     dependency_pin: "HelgeGehring/femwell@be2c54763f6215757fd2dac543c9385a82ca5b26"
@@ -190,6 +200,9 @@ mask_candidate_generation:
     commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
     path: "SiN300/components/SiN300_1550nm_TE_strip_GC.gds"
     git_blob_sha: "0be67914a4907d61f5765d9fce91ec383782cd35"
+    metadata_path: "SiN300/components/SiN300_1550nm_TE_strip_GC.yaml"
+    metadata_git_blob_sha: "1670da633f32c875691099163861a6dc0067bc3a"
+    metadata_port_contract: "vertical_1=SMF-28 1550 nm; o1=TE00 strip_1550nm"
   generated_candidate_outputs:
     master: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_CANDIDATE.gds"
     layer_203: "gds/open_pdk_sin300/layer_203_sin_waveguides_candidate.gds"

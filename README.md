@@ -23,7 +23,7 @@ This is not the original bonded-TFLN/RF architecture. The SiN300 process has no 
 
 ## Reproducible engineering checks
 
-Install the base dependencies with `python -m pip install -r requirements.txt` and `python -m pip install -r requirements-gds.txt`, then run `python verify.py`. The optional FEMwell CI job uses the pinned GPL-3.0-or-later dependency in `requirements-femwell.txt` to run full-vector optical eigenmodes and a separate 2-D thermal heater cross-section. The solver adapters are separately identified as GPL-3.0-or-later; the root project remains MIT-licensed.
+Install the base dependencies with `python -m pip install -r requirements.txt` and `python -m pip install -r requirements-gds.txt`, then run `python verify.py`. The optional FEMwell CI job uses the pinned GPL-3.0-or-later dependency in `requirements-femwell.txt` to run full-vector optical eigenmodes with a 30-to-20 nm mesh and expanded-domain sensitivity screen, plus a separate 2-D thermal heater cross-section. The solver adapters are separately identified as GPL-3.0-or-later; the root project remains MIT-licensed.
 
 Generate and audit the candidate in this order: `python tools/generate_sin300_layer203_candidate.py`, `python tools/audit_sin300_layer203_candidate.py`, `python tools/generate_sin300_heater_test_coupon.py`, `python tools/audit_sin300_heater_test_coupon.py`, `python tools/generate_sin300_ring_heater_candidate.py`, and `python tools/audit_sin300_ring_heater_candidate.py`. Then run `python tools/analyze_sin300_heater_electrothermal.py`, `python tools/solve_sin300_scalar_modes.py`, `python tools/analyze_sin300_thermal_line_source.py`, and `python tools/analyze_sin300_crow_supermodes.py`. Finish with `python -m unittest discover -s tests -v`.
 
@@ -40,7 +40,7 @@ The GitHub Actions workflow runs these checks, invokes the pinned public CORNERS
 - `tools/audit_sin300_ring_heater_candidate.py`: grid, layer, polygon count, spacing, contact overlap and projected-clearance checks.
 - `tools/analyze_sin300_heater_electrothermal.py`: DC resistance/power scenario estimates.
 - `tools/solve_sin300_scalar_modes.py`: scalar TE-like strip and straight-pair mode screen.
-- `tools/solve_sin300_full_vector_modes.py`: FEMWELL full-vector 2-D strip/bend/straight-pair mode screen (GPL-3.0-or-later).
+- `tools/solve_sin300_full_vector_modes.py`: FEMWELL full-vector 2-D strip/bend/straight-pair mode screen with local mesh/domain sensitivity checks (GPL-3.0-or-later).
 - `tools/femwell/run_sin300_thermal_cross_section.py`: FEMWELL 2-D heater/oxide/BOX/silicon thermal cross-section and full-vector thermo-optic perturbation (GPL-3.0-or-later).
 - `tools/analyze_sin300_thermal_line_source.py`: reduced 2-D layered thermal/crosstalk screen.
 - `tools/analyze_sin300_crow_supermodes.py`: extraction from actual supermode-frequency data and eight-ring coupled-mode matrix analysis.
@@ -53,3 +53,14 @@ The GitHub Actions workflow runs these checks, invokes the pinned public CORNERS
 The public PDK does not supply the custom ring heater's contact resistance, current-density limit, thermal-impedance matrix, exact thermo-optic coefficient, or metal-induced optical loss. The optical couplings at the intentional 0.5 µm gaps require eigenmode/supermode or FDTD extraction using the actual SiN300 cross-section. CORNERSTONE must review the custom layout, cladding-window decision, and final top-cell/GDS template, then perform its own design-rule checks.
 
 The MPW #14 live call currently lists a sign-up deadline of 20 January 2027 and a design-submission deadline of 17 February 2027 (both 23:59 UK time); confirm the schedule and costs directly with CORNERSTONE.
+
+## PDK selection and layer-by-layer audit
+
+The active photonic mask target is the pinned CORNERSTONE 300 nm SiN PDK. SKY130 and GF180MCU are open-source **CMOS electronics** PDKs, not drop-in SiN photonics processes; they may only be considered for a separate controller ASIC. SiEPIC EBeam is a separate silicon-photonics platform and would require an intentional process migration. See `docs/fabrication/PDK_SELECTION_AND_LAYER_QUALIFICATION.md` and `config/pdk_landscape.yaml`.
+
+Run the pinned source-to-layer contract audit with `bash tools/fetch_and_audit_sin300_pdk.sh`. It verifies source Git blob hashes, all process layer IDs/names, the KLayout layer map, DRC macro layer references, the physical stack and the 1550 nm optical cross-section. A source-contract pass is not a GDS DRC or fabrication approval. The audit deliberately reports the layer-100 label-rule conflict for foundry clarification.
+
+
+## Step 2 optical-coupler screening
+
+The pinned 1550 nm CORNERSTONE grating-coupler GDS **and YAML port metadata** are hash-verified before use. A separate FEMWELL local-supermode screen integrates the position-dependent gap along nominal 80 µm ring-ring and bus-ring arcs. Its report is a reduced adiabatic 2-D screen only; it is not a full 3-D curved-coupler S-matrix and must not populate the CROW SAX coupling rates. See `docs/fabrication/PDK_SELECTION_AND_LAYER_QUALIFICATION.md`.
