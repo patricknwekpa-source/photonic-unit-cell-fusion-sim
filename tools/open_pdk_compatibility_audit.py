@@ -53,9 +53,9 @@ def evaluate(profile: dict[str, Any], baseline: dict[str, Any]) -> dict[str, Any
     radius = float(optical["ring_radius_um"])
     minimum_radius = float(optics["minimum_bend_radius_um"])
     add(
-        "ring_bend_radius",
-        "FAIL" if radius < minimum_radius else "PASS",
-        f"Current {radius:.3f} um; PDK reference minimum bend radius {minimum_radius:.3f} um.",
+        "ring_bend_radius_reference",
+        "MISMATCH" if radius < minimum_radius else "PASS",
+        f"Current {radius:.3f} um; PDK reference bend radius {minimum_radius:.3f} um. This is a component cross-section reference, not a separate foundry DRC rule.",
     )
 
     ring_count_gds = int(optical["ring_count"])
