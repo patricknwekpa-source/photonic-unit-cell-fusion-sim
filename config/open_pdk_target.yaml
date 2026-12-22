@@ -75,6 +75,7 @@ optical_reference:
   cross_section_name: "strip_1550nm"
   nominal_waveguide_width_um: 1.2
   minimum_bend_radius_um: 30
+  recommended_bend_radius_um: 80
   supported_modes: ["TE00", "TM00"]
   reference_component_library:
     - "SiN300_1550nm_TE_strip_waveguide"
@@ -186,3 +187,67 @@ qualification:
     - "Current 0.8 um waveguide width differs from the PDK's 1.2 um nominal 1550 nm strip cross-section."
     - "The current six-ring GDS and eight-ring simulation baseline remain inconsistent."
     - "Standard SiN300 has TiN thermal heaters, not TFLN electro-optic modulators or RF electrode layers."
+
+# Run-specific rules from the published December 2026 MPW #14 guidelines.
+mpw14:
+  call_name: "SiN 300nm MPW #14"
+  design_guidelines:
+    document: "https://cornerstone.sotonfab.co.uk/wp-content/uploads/2026/12/CORNERSTONE-Silicon-Nitride-MPW-14-Design-Guidelines.pdf"
+    issued: "2026-12"
+    sign_up_deadline: "2027-01-20T23:59:00+00:00"
+    design_submission_deadline: "2027-02-17T23:59:00+00:00"
+    design_grid_nm: 1
+    user_cell_area_mm: [11.47, 15.45]
+    physical_die_size_mm_approx: [12.5, 16.5]
+    required_top_cell_pattern: "Cell0_[Name of Institution]"
+    foundry_adds_alignment_marks: true
+    required_submission_format: ["gdsii", "oasis"]
+    foundry_full_drc_after_submission: true
+    customer_local_drc_is_pre_drc_only: true
+  optical_performance_reference:
+    strip_waveguide_te_loss_target_db_per_cm: 0.6
+    heater_phase_shift_efficiency_target_mw_per_pi: 175
+    note: "MPW #14 quality-assessment test-structure targets, not a guaranteed performance result for this custom CROW."
+  pricing_gbp:
+    design_area_mm: [11.47, 15.45]
+    with_metallisation: 19980
+    without_metallisation: 9470
+    standard_delivery_weeks: 12
+    vat_and_import_charges_included: false
+    note: "Published MPW #14 rates; obtain an official quotation. UK-only support/discount eligibility is conditional."
+  coupling_guidance:
+    recommended_minimum_spacing_between_unrelated_waveguides_um: 10.0
+    note: >-
+      The 10 um recommendation is intended to avoid unintended power coupling.
+      The CROW deliberately uses smaller ring-ring and bus-ring gaps as designed
+      directional couplers; these are intentional-coupling exceptions requiring
+      optical simulation and foundry review, not automatic DRC waivers.
+  heater_guidance:
+    recommended_filament_width_um: 2.0
+    minimum_filament_width_um: 0.6
+    minimum_filament_spacing_um: 5.0
+    minimum_contact_width_um: 2.0
+    minimum_contact_spacing_um: 5.0
+    recommended_filament_contact_overlap_um: 2.0
+  layer_203_light_field:
+    minimum_feature_um: 0.25
+    minimum_gap_um: 0.25
+    max_feature_length_at_minimum_width_um: 20.0
+    minimum_width_without_length_restriction_um: 0.35
+  layer_204_dark_field:
+    minimum_feature_um: 0.25
+    minimum_gap_um: 0.25
+    max_feature_length_at_minimum_width_um: 20.0
+    minimum_gap_without_length_restriction_um: 0.35
+  layer_22_cladding_opening:
+    minimum_feature_um: 20.0
+    minimum_gap_um: 20.0
+    minimum_opening_size_um: [20.0, 20.0]
+  layer_100_labels:
+    merged_by_foundry_into_layer_203: true
+    drc_performed: false
+  submission_notes:
+    purchase_order_required_with_submission: true
+    institution_must_pre_authorise_foundry_terms: true
+    foundry_offers_pre_submission_drc_feedback: true
+    design_review_drop_in_sessions_available: true

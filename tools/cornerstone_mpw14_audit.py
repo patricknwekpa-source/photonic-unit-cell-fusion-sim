@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Validate the candidate SiN300 architecture against MPW #14 published rules.
+
+This precheck validates configuration and architecture decisions. It is not a
+polygon-based KLayout DRC, not CORNERSTONE's own pre-DRC, and not foundry signoff.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+PROCESS = ROOT / "config" / "open_pdk_target.yaml"
+ARCH = ROOT / "config" / "open_pdk_architecture.yaml"
+OUTPUT = ROOT / "results" / "cornerstone_mpw14_architecture_audit.json"
+
+
+def evaluate(process: dict[str, Any], arch: dict[str, Any]) -> dict[str, Any]:
+    mpw = process["mpw14"]
+    pdk_optical = process["optical_reference"]
+    p = arch["architecture"]
+    optical = p["optical_geometry"]
+    heater = p["heater_design"]
+    io = p["io"]
+    release = p["release"]
+
+    findings: list[dict[str, str]] = []
+
+    def record(check: str, status: str, detail: str) -> None:
+        findings.append({"check": check, "status": status, "detail": detail})
+
+    ring_count = int(optical["ring_count"])
+    radius = float(optical["ring_centerline_radius_um"])
+    wg_width = float(optical["waveguide_width_um"])
+    ring_gap = float(optical["ring_to_ring_edge_gap_um"])
+    bus_gap = float(optical["bus_to_end_ring_edge_gap_um"])
+    min_feature = float(mpw["layer_203_light_field"]["minimum_feature_um"])
+    min_gap = float(mpw["layer_203_light_field"]["minimum_gap_um"])
+    pdk_min_radius = float(pdk_optical["minimum_bend_radius_um"])
+    recommended_radius = float(pdk_optical["recommended_bend_radius_um"])
+
+    record(
+        "ring_count_matches_simulation",
+        "PASS" if ring_count == 8 else "MISMATCH",
+        f"Architecture has {ring_count}; current SAX baseline has 8.",
+    )
+    record(
+        "waveguide_width_matches_pdk",
+        "PASS" if abs(wg_width - float(pdk_optical["nominal_waveguide_width_um"])) < 1e-9 else "MISMATCH",
+        f"Candidate {wg_width:.3f} um; PDK strip_1550nm width {pdk_optical['nominal_waveguide_width_um']:.3f} um.",
+    )
+    record(
+        "bend_radius_reference",
+        "PASS" if radius >= recommended_radius else ("MISMATCH" if radius < pdk_min_radius else "REVIEW"),
+        f"Candidate R={radius:.1f} um; cross-section minimum reference {pdk_min_radius:.1f} um; standard 90-degree bend suggested radius {recommended_radius:.1f} um. Ring-specific loss still needs simulation.",
+    )
+
+    for check, gap in (("ring_ring_gap", ring_gap), ("bus_ring_gap", bus_gap)):
+        if gap < min_gap:
+            status = "FAIL"
+        elif gap < float(mpw["coupling_guidance"]["recommended_minimum_spacing_between_unrelated_waveguides_um"]):
+            status = "INTENTIONAL_COUPLING_REVIEW"
+        else:
+            status = "PASS"
+        record(
+            check,
+            status,
+            f"Candidate {gap:.3f} um; hard layer gap floor {min_gap:.3f} um; unrelated-waveguide spacing recommendation {mpw['coupling_guidance']['recommended_minimum_spacing_between_unrelated_waveguides_um']:.1f} um. CROW coupling is intentional and must be optically validated.",
+        )
+
+    record(
+        "tfln_removed_from_mask_scope",
+        "PASS" if p["photonic_function"]["monolithic_tfln"] is False else "UNSUPPORTED",
+        "SiN300 does not include TFLN; new mask scope explicitly removes the legacy TFLN placeholder.",
+    )
+    record(
+        "on_chip_rf_modulator_removed",
+        "PASS" if p["photonic_function"]["on_chip_rf_modulator"] is False else "UNSUPPORTED",
+        "SiN300 has TiN heaters and Al heater contacts, not an RF electro-optic modulator stack.",
+    )
+    record(
+        "thermal_heater_geometry",
+        "PASS" if heater["geometry_status"] == "VALIDATED" else "NOT_LAID_OUT",
+        f"Heater path status is {heater['geometry_status']}; MPW guidance recommends {heater['recommended_filament_width_um']:.1f} um TiN filament width, {heater['minimum_filament_spacing_um']:.1f} um spacing, and {heater['recommended_contact_overlap_um']:.1f} um pad overlap.",
+    )
+    record(
+        "official_grating_component",
+        "PASS" if io["use_official_component_geometry"] is True else "NOT_CONFIRMED",
+        "Standard MPW #14 grating-coupler cell is required; do not redraw from summary dimensions.",
+    )
+    record(
+        "coupling_validation",
+        "PASS" if optical["coupling_status"] == "VALIDATED" else "NOT_VALIDATED",
+        f"Coupling status: {optical['coupling_status']}. Exact gap-to-kappa relationship is not supplied by scalar DRC rules.",
+    )
+    record(
+        "top_cell_naming",
+        "PASS" if arch["architecture"]["gds"]["top_cell_institution_name"] else "INSTITUTION_NAME_REQUIRED",
+        f"MPW requires Cell0_[Name of Institution]; current value is {arch['architecture']['gds']['top_cell_institution_name']!r}.",
+    )
+    record(
+        "gds_generation",
+        "PASS" if release["gds_generated"] else "NOT_GENERATED",
+        "No process-mask GDS has been generated from this architecture baseline yet.",
+    )
+
+    blockers = [f for f in findings if f["status"] not in {"PASS"}]
+    return {
+        "status": "BLOCKED" if blockers else "CANDIDATE_READY_FOR_POLYGON_AUDIT",
+        "foundry": process["process"]["foundry"],
+        "platform": process["process"]["platform"],
+        "mpw_call": mpw["call_name"],
+        "architecture": p["id"],
+        "ring_count": ring_count,
+        "candidate_ring_radius_um": radius,
+        "candidate_ring_pitch_um": float(optical["ring_pitch_um"]),
+        "candidate_crow_span_um": float(optical["crow_array_span_um"]),
+        "grid_nm": int(mpw["design_guidelines"]["design_grid_nm"]),
+        "design_area_mm": mpw["design_guidelines"]["user_cell_area_mm"],
+        "findings": findings,
+        "blockers": blockers,
+        "interpretation": (
+            "Configuration-only architecture screening. An architecture PASS "
+            "would still require generated geometry, KLayout pre-DRC, foundry "
+            "pre-submission review, and foundry full DRC."
+        ),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-unblocked", action="store_true")
+    args = parser.parse_args(argv)
+
+    process = yaml.safe_load(PROCESS.read_text(encoding="utf-8"))
+    arch = yaml.safe_load(ARCH.read_text(encoding="utf-8"))
+    report = evaluate(process, arch)
+
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"CORNERSTONE MPW #14 architecture audit: {report['status']}")
+    for item in report["findings"]:
+        print(f"{item['status']}: {item['check']} - {item['detail']}")
+    if args.require_unblocked and report["status"] == "BLOCKED":
+        print("MASK RELEASE DENIED: architecture still has open engineering blockers.")
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
