@@ -82,10 +82,36 @@ architecture:
     solver: "tools/solve_sin300_scalar_modes.py"
     status: "SCALAR_TE_LIKE_STRAIGHT_CROSS_SECTION_SCREEN_ONLY"
     material_data_source: "Pinned CORNERSTONE SiN300 SiN.csv and SiO2.csv at commit 8ee990c9cfe779afababc51a16a87ba64b7daee1"
-    full_vector_mode_solver: false
+    full_vector_mode_solver: "tools/solve_sin300_full_vector_modes.py (FEMWELL, pinned CI job)"
     curved_ring_and_bus_ring_coupling_solved: false
     metal_absorption_solved: false
     report: "results/sin300_scalar_mode_screen.json"
+  full_vector_fem_screen:
+    solver: "tools/solve_sin300_full_vector_modes.py"
+    dependency_pin: "HelgeGehring/femwell@be2c54763f6215757fd2dac543c9385a82ca5b26"
+    status: "FULL_VECTOR_2D_STRAIGHT_STRIP_SINGLE_BEND_AND_STRAIGHT_PAIR_SCREEN"
+    report: "results/sin300_full_vector_fem_screen.json"
+    substrate_boundary_convergence: false
+    curved_ring_ring_and_bus_ring_coupling_solved: false
+    metal_absorption_solved: false
+  femwell_thermal_cross_section:
+    solver: "tools/femwell/run_sin300_thermal_cross_section.py"
+    upstream_repository: "https://github.com/HelgeGehring/femwell"
+    upstream_commit: "be2c54763f6215757fd2dac543c9385a82ca5b26"
+    upstream_license: "GPL-3.0-only"
+    status: "2D_INFINITE_LENGTH_HEATER_CROSS_SECTION_NOT_3D_ARRAY"
+    source_normalization: "1 W/m heater length; not an operating point"
+    report: "results/sin300_femwell_thermal_cross_section.json"
+    nominal_core_thermal_impedance_k_m_per_w: 0.15623
+    material_corner_core_thermal_impedance_k_m_per_w: [0.14118, 0.16548]
+    local_thermo_optic_sensitivity_pm_per_k: 16.13
+    pi_equivalent_full_path_power_mw_scenario: 224.94
+    pi_equivalent_current_ma_scenario: 9.65
+    pi_equivalent_current_density_a_m2_scenario: 2.19e10
+    eight_ring_thermal_crosstalk_solved: false
+    process_specific_interface_resistances_available: false
+    package_boundary_calibrated: false
+    qualification_note: "2D local cross-section and linearized literature-property scenarios only; do not use as a drive specification."
   thermal_screen:
     solver: "tools/analyze_sin300_thermal_line_source.py"
     status: "REDUCED_2D_LAYERED_LINE_SOURCE_SCREEN_NOT_3D_FEM_OR_MEASUREMENT"
@@ -139,10 +165,11 @@ architecture:
     foundry_review: "NOT_REQUESTED"
     fabrication_ready: false
     blockers:
-      - "Obtain a full-vector eigenmode/FDTD solution for the 300 nm SiN, 1.2 um strip and 0.5 um bent ring-ring and bus-ring geometries; extract temporal coupling, external bus loading and intrinsic loss."
-      - "Run full-vector optical loss analysis with the TiN heater arcs, leads and Al pads in the actual oxide stack; the current scalar mode screen does not include metal absorption."
-      - "Validate the 2-D thermal line-source screening matrix with 3-D FEM and/or measured heater step-response on the actual wafer/package, including leads, pads, interfaces and boundary conditions."
+      - "Use the full-vector single-strip/bent-strip/straight-pair FEM results as a screening baseline, then perform mesh/substrate convergence and a full-vector finite curved ring-ring and bus-ring eigenmode/FDTD calculation to extract actual temporal coupling, external bus loading and intrinsic loss."
+      - "Run metal-inclusive full-vector optical loss analysis with the TiN heater arcs, leads and Al pads in the actual oxide stack; the current FEM screen excludes metal and the finite silicon substrate boundary."
+      - "Validate the reduced 2-D line-source model and FEMwell 2-D heater cross-section with full 3-D FEM or measured heater step-response on the actual wafer/package, including all eight rings, leads, pads, interfaces and boundaries."
       - "Investigate the screening warning of 40.9% mean neighboring-ring thermal contribution and about 385 mW per ring for a pi-equivalent shift; evaluate heater layout, isolation or control redesign using 3-D FEM/measurement. This is not an operating or foundry pass/fail value."
+      - "Reconcile the 2-D FEMwell cross-section pi-equivalent estimate (~225 mW full filament path) with the reduced 2-D line-source estimate (~385 mW) using mesh/domain convergence, full 3-D heater/lead/pad geometry and measured heater-response data."
       - "Obtain CORNERSTONE TiN sheet resistivity, contact resistance, current-density limit, temperature limit and lifetime/electromigration guidance; literature resistivity scenarios are not process specifications."
       - "Obtain foundry clarification on the official 0.9 um straight heater reference versus the 2.0 um MPW #14 recommended filament width; 0.9 um exceeds the 0.6 um hard minimum."
       - "Validate heater tuning range and resonance shift with process-specific dn_eff/dT, expansion, group index and optical mode confinement; current thermo-optic coefficients are literature scenarios."
