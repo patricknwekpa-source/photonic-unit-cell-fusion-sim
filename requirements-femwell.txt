@@ -4,4 +4,5 @@ numpy>=2.0,<3
 scipy>=1.11,<2
 Shapely>=2.0,<3
 meshio>=5.3
+PyYAML>=6.0,<7
 git+https://github.com/HelgeGehring/femwell.git@be2c54763f6215757fd2dac543c9385a82ca5b26

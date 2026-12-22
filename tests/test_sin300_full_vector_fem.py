@@ -10,13 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "results" / "sin300_full_vector_fem_screen.json"
 
 
+@unittest.skipUnless(REPORT.is_file(), "Full-vector report is generated in the dedicated FEM job.")
 class FullVectorFEMReportTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        if not REPORT.is_file():
-            raise FileNotFoundError(
-                "Run tools/solve_sin300_full_vector_modes.py before these integration tests."
-            )
         cls.report = json.loads(REPORT.read_text(encoding="utf-8"))
 
     def test_report_is_explicitly_non_fabrication_ready(self) -> None:
