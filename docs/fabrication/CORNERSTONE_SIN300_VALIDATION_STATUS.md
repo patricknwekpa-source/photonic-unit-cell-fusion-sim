@@ -1,6 +1,6 @@
-# SiN300 validation status after Step 7
+# SiN300 validation status after Step 2 optical coupler screening
 
-Step 5's eight-ring layout/heater candidate and public CORNERSTONE pre-DRC are merged and CI-verified. Step 7 adds reproducible electrical sensitivity, scalar optical-mode and reduced thermal screening; Step 8 adds pinned full-vector 2-D FEM optical modes and a FEMwell 2-D heater thermal cross-section screen.
+Step 5's eight-ring layout/heater candidate and public CORNERSTONE pre-DRC are in the current review branch and CI-verified. Step 7 adds reproducible electrical sensitivity, scalar optical-mode and reduced thermal screening; Step 8 adds pinned full-vector 2-D FEM optical modes, local mesh/domain sensitivity and a FEMwell 2-D heater thermal cross-section screen. The next optical stage adds a reduced local-supermode curved-gap screen and an independently hash-verified official grating-coupler port contract.
 
 Completed in software/CI:
 - Heater layer geometry, grid, spacing, contacts and inward lead clearance audits.
@@ -13,8 +13,12 @@ Completed in software/CI:
 - Reduced 2-D layered thermal line-source 8×8 matrix: nominal self resistance about 153.7 K/W, mean modeled neighboring-ring contribution 40.9%, and sensitivity corners.
 - Regression tests for these numerical and geometry assumptions.
 
+Implemented in the current PR; latest dedicated FEM CI result still pending:
+- The official SiN300 1550 nm grating-coupler GDS and its YAML port metadata are independently pinned by Git blob SHA. The generated candidate checks the 203/0 + 204/0 polygon counts, component identity, vertical SMF-28 fibre port and on-chip TE00 strip_1550nm port. The edge-clearance guard is now derived from the pinned fibre-port coordinate.
+- A FEMWELL full-vector 2-D local straight-pair supermode sweep at increasing edge gaps feeds an adiabatic local-supermode integral for ring-ring arcs and tangent bus-ring geometry. It reports the coupling phase integral and ideal lossless cross-power screening estimate. It is explicitly a reduced model, not a 3-D curved-coupler S-matrix, and it must not populate the CROW SAX coupling rates.
+
 Not completed and not claimable from the public data:
-- Full-vector finite curved ring-ring and bus-ring coupler simulation/FDTD and extracted temporal coupling rates.
+- Full-wave 3-D finite curved ring-ring and bus-ring coupler simulation/FDTD and extracted temporal coupling rates. The current local-supermode screen is only a reduced adiabatic approximation.
 - Metal-inclusive absorption, thermal-optical feedback and fabrication disorder.
 - Silicon-substrate boundary convergence of the oxide-truncated full-vector cross-section screen; the new mesh/window sensitivity screen does not model the actual 3 µm BOX-to-silicon boundary.
 - Full 3-D thermal FEM or measured eight-ring heater-to-ring thermal impedance; the 2-D FEMwell cross-section omits curved arc, leads/pads, interface resistance and package boundaries.
