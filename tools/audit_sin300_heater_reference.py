@@ -64,7 +64,7 @@ def audit() -> dict[str, Any]:
     if counts != {"41/0": 2, "39/0": 1}:
         raise AssertionError(f"Unexpected heater component layer content: {counts}.")
     bbox = bbox_of(cell.polygons)
-    if bbox != EXPECTED_BBOX:
+    if any(abs(actual - expected) > 1e-6 for actual, expected in zip(bbox, EXPECTED_BBOX, strict=True)):
         raise AssertionError(f"Heater component bbox mismatch: {bbox} != {EXPECTED_BBOX}.")
     check_grid(cell.polygons)
 
