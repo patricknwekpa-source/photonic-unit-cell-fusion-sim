@@ -59,7 +59,7 @@ def _mesh_and_basis(centres_um: list[float], optical: dict[str, Any]):
     height_um = float(optical["cross_section"]["core_height_um"])
     xmin, ymin, xmax, ymax = DOMAIN_UM
     cores = [
-        shapely.box(
+        box(
             float(centre) - width_um / 2.0,
             -height_um / 2.0,
             float(centre) + width_um / 2.0,
