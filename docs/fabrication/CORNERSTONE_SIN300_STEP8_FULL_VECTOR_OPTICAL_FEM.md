@@ -42,3 +42,12 @@ Run `python -m pip install -r requirements-femwell.txt`, then `python tools/solv
 The same optional FEMwell CI job now also runs the 2-D heater thermal cross-section in Step 9. It uploads `results/sin300_full_vector_fem_screen.json` and `results/sin300_femwell_thermal_cross_section.json` together in artifact `sin300-femwell-optical-and-thermal-cross-section`.
 
 **Release remains NOT FABRICATION READY.** Use the FEM results to inform a full-vector finite curved coupler/FDTD study and a mesh/substrate convergence sweep. Do not substitute the straight-pair splitting directly into the CROW SAX model.
+
+## Mesh and computational-window sensitivity (added in the follow-on upgrade)
+
+The FEM report now runs two additional numerical checks at 1550 nm:
+
+- Refines the core target mesh from 30 nm to 20 nm for the single-guide mode and the straight two-guide supermode split.
+- Expands the oxide-only computational window from 14 × 12 µm to 18 × 16 µm for the single-guide mode.
+
+The JSON report records node counts, the refined outputs, relative changes against the nominal run, and a 1% numerical-sensitivity screen. A screen result above 1% is labelled for review; it does not silently pass as converged. A result below 1% is only a local 2-D numerical check. It does **not** close the outstanding silicon-substrate boundary, full curved-coupler, material-uncertainty, or fabrication-qualification gaps.
