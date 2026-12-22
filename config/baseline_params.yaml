@@ -54,12 +54,13 @@ fdtd_coupler:
   wavelength_um: 1.55
   core_index_illustrative: 2.0
   background_index_illustrative: 1.44
-  waveguide_width_um_illustrative: 0.8
-  waveguide_height_um_illustrative: 0.4
-  waveguide_gap_um_illustrative: 0.2
-  step2_ring_radius_um_reference: 10.0047
-  step2_ring_to_ring_field_coupling_reference: 0.08
+  waveguide_width_um_illustrative: 1.2
+  waveguide_height_um_illustrative: 0.3
+  waveguide_gap_um_illustrative: 0.5
+  step2_ring_radius_um_reference: 80.0
+  step2_ring_to_ring_field_coupling_reference: null
   step2_reference_is_not_calibrated_to_this_gap: true
+  calibration_status: "NOT_RUN; core/background refractive indices remain illustrative and the optical coupling is not extracted."
   cell_size_um: [12.0, 4.5, 3.0]
   pml_thickness_um: 0.8
   resolution_pixels_per_um: 10
@@ -77,18 +78,26 @@ crow_circuit:
   physical:
     reference_wavelength_m: 1.55e-6
     time_bin_separation_s: 2.0e-9
-    ring_radius_m: 1.00047e-5 # LEGACY 10 um model value; not aligned to the SiN300 R=80 um candidate.
+    ring_radius_m: 8.0e-5 # 80 um centerline radius from config/open_pdk_architecture.yaml.
     ring_count: 8
-    effective_index: 1.8
-    unloaded_group_index: 1.95
-    ring_to_ring_field_coupling: 0.08
-    bus_to_end_ring_power_coupling: 0.15
-    sin_waveguide_loss_db_per_m: 10.0
+    effective_index: 1.8 # ASSUMED scenario value; not extracted from the CORNERSTONE cross-section.
+    unloaded_group_index: 1.95 # ASSUMED scenario value; not measured or PDK-specified.
+    ring_to_ring_field_coupling: 0.08 # ASSUMED scenario value; not extracted from the 0.5 um gap.
+    bus_to_end_ring_power_coupling: 0.15 # ASSUMED scenario value; not extracted from a bus-ring mode solve.
+    sin_waveguide_loss_db_per_m: 60.0 # 0.6 dB/cm MPW #14 quality-assessment reference converted to dB/m; not a measured CROW loss.
     tfln_waveguide_loss_db_per_m: null
     mzi_splitter_power_coupling: 0.5
     crow_mzi_extra_arm_length_m: 5.0e-5
     source_mzi_short_arm_length_m: 1.0e-3
     group_index_transmission_threshold: 0.1
+  parameter_provenance:
+    geometry: "Eight rings at R=80 um; matches the active CORNERSTONE SiN300 architecture candidate. Geometry is a layout input, not evidence of optical performance."
+    effective_index: "ASSUMED 1.8; requires an eigenmode solution of the actual 300 nm SiN / 1.2 um strip cross-section."
+    unloaded_group_index: "ASSUMED 1.95; requires an eigenmode/dispersion solution or measured process data."
+    ring_to_ring_field_coupling: "ASSUMED 0.08; not derived from the 0.5 um GDS gap and must be replaced by a supermode/FDTD extraction."
+    bus_to_end_ring_power_coupling: "ASSUMED 0.15; requires an external-coupling calculation or measurement."
+    sin_waveguide_loss_db_per_m: "Scenario uses 60 dB/m from the MPW #14 0.6 dB/cm standard test-structure quality reference; not measured for this CROW."
+  model_status: "GEOMETRY_REBASED_TO_SIN300_R80UM; OPTICAL_PARAMETERS_UNCALIBRATED_SCENARIO_ONLY"
   sweep:
     wavelength_start_m: 1.545e-6
     wavelength_stop_m: 1.555e-6
@@ -99,7 +108,7 @@ crow_circuit:
     plot: "step2_sax_crow_sweep.png"
     summary: "step2_sax_crow_sweep_summary.json"
     plot_dpi: 300
-  note: "LEGACY model pending rebaseline: its 10 um ring radius does not match the SiN300 candidate R=80 um; do not use its outputs to qualify the open-PDK candidate until recalibrated."
+  note: "Ring radius and ring count are rebaselined to the active SiN300 eight-ring R=80 um candidate. Effective index, group index, ring-to-ring coupling, bus coupling and loss remain unvalidated scenario inputs; SAX outputs are illustrative and must not qualify the candidate until those values are independently extracted."
 
 initial_layout_baseline:
   name: "Legacy illustrative 6-ring CROW geometry (superseded by open_pdk_architecture.yaml)"

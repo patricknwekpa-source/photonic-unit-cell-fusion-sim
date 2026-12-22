@@ -120,7 +120,7 @@ architecture:
       - "Validate the eight preliminary curved TiN heaters, their projected clearance to the SiN waveguides, and metal-induced optical loss."
       - "Obtain foundry TiN sheet/contact resistance and current-density limits; calculate actual heater power and safe operation."
       - "Populate the 8x8 thermal-impedance matrix from 3D FEM or measurements; validate temperature rise, tuning range and thermal crosstalk."
-      - "Rebaseline and revalidate the SAX circuit model for SiN300 R=80 um using extracted coupling, loss, effective index and group index."
+      - "SAX geometry inputs are rebased to R=80 um; extract the effective/group index, ring-ring and bus-ring coupling, and propagation loss before treating any SAX output as a device prediction."
       - "Complete standard bend/transition component integration review; the official grating coupler is already integrated."
       - "Confirm with CORNERSTONE that the intentionally empty layer-22 mask is appropriate for this CROW and grating-coupler design."
       - "Set the institution-specific top-cell name and apply the MPW #14 GDS template/floorplan."
