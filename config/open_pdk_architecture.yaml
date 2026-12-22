@@ -190,6 +190,9 @@ mask_candidate_generation:
     commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
     path: "SiN300/components/SiN300_1550nm_TE_strip_GC.gds"
     git_blob_sha: "0be67914a4907d61f5765d9fce91ec383782cd35"
+    metadata_path: "SiN300/components/SiN300_1550nm_TE_strip_GC.yaml"
+    metadata_git_blob_sha: "1670da633f32c875691099163861a6dc0067bc3a"
+    metadata_port_contract: "vertical_1=SMF-28 1550 nm; o1=TE00 strip_1550nm"
   generated_candidate_outputs:
     master: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_CANDIDATE.gds"
     layer_203: "gds/open_pdk_sin300/layer_203_sin_waveguides_candidate.gds"
