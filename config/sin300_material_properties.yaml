@@ -1,0 +1,66 @@
+# Material inputs for SiN300 screening models.
+# Optical n(lambda) values are interpolated from the pinned public CORNERSTONE PDK CSVs.
+# Thermal and thermo-optic constants are external literature scenarios, not PDK specs.
+provenance:
+  pdk_repository: "https://github.com/cornerstone-uos/cornerstone-pdk"
+  pdk_commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+  sin_material_csv: "SiN300/materials/SiN.csv"
+  sin_material_blob_sha: "99f02b428919abf1fdfaeb9e1e7cde0719307a98"
+  sio2_material_csv: "SiN300/materials/SiO2.csv"
+  sio2_material_blob_sha: "24c8fb8ff27abc538b1b99c30ac9b8805fc02f78"
+
+optical:
+  wavelength_nm: 1550.0
+  sample_wavelengths_nm: [1545.0, 1550.0, 1555.0]
+  sin_refractive_index:
+    n_1545: 2.0625678911785137
+    n_1550: 2.062553420712208
+    n_1555: 2.062528952387842
+  sio2_refractive_index:
+    n_1545: 1.4484192994505962
+    n_1550: 1.4483527352635435
+    n_1555: 1.4482871809777331
+  cross_section:
+    core_width_um: 1.2
+    core_height_um: 0.3
+    edge_gap_um: 0.5
+    guide_center_separation_um: 1.7
+    ring_radius_um: 80.0
+  scalar_solver:
+    grid_step_um: 0.05
+    x_half_width_um: 6.0
+    y_half_height_um: 4.0
+    polarisation_approximation: "scalar TE-like E_y Helmholtz approximation; not full-vector FEM/FDTD"
+  thermo_optic:
+    sin_dn_dT_per_k: 2.45e-5
+    sio2_dn_dT_per_k: 0.95e-5
+    source: "Published microring measurement, Optics Letters 38(19), 3878 (2013), DOI 10.1364/OL.38.003878; not CORNERSTONE-specific."
+    sin_thermal_expansion_per_k: 3.0e-6
+    sio2_thermal_expansion_per_k: 0.5e-6
+    expansion_source: "Literature scenario values; actual wafer constraint/stress not modelled."
+
+thermal:
+  oxide_k_w_mk_nominal: 1.4
+  oxide_k_w_mk_range: [1.35, 1.55]
+  sin_k_w_mk_nominal: 10.0
+  sin_k_w_mk_range: [0.15, 30.0]
+  silicon_k_w_mk_nominal: 148.0
+  silicon_k_w_mk_range: [130.0, 160.0]
+  substrate_sink_depth_um: 500.0
+  top_oxide_thickness_um: 2.0
+  sin_thickness_um: 0.3
+  box_thickness_um: 3.0
+  model_domain_width_um: 6000.0
+  model_grid_samples: 8192
+  source_spread_width_um: 2.0
+  source_representation: "Two local infinite-line heater sections at each ring's horizontal extrema; each line carries power per length P / total TiN path length."
+  omitted_effects:
+    - "Full 3D curved-ring heater and finite arc geometry."
+    - "The two inward heater leads and Al contact pads as separate heat sources/sinks."
+    - "Thermal boundary resistance at TiN/SiO2, SiO2/SiN, BOX/Si and wafer mount interfaces."
+    - "Temperature-dependent properties, convection/radiation, and transient response."
+    - "Actual substrate/wafer mounting and package thermal boundary conditions."
+  thermal_conductivity_sources:
+    silica: "Measured 0.1–1 um SiO2 film k=1.35–1.55 W/mK; Okuda & Ohkubo, Thin Solid Films 213 (1992), DOI 10.1016/0040-6090(92)90280-O."
+    silicon_nitride: "Broad thin-film/bulk literature envelope 0.15–30 W/mK; includes glassy thin-film and bulk-like values, not process-specific."
+    silicon: "Scenario range 130–160 W/mK for crystalline Si."

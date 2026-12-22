@@ -45,12 +45,19 @@ jobs:
         run: python tools/generate_sin300_ring_heater_candidate.py
       - name: Audit eight-ring TiN heater candidate and empty layer-22 decision
         run: python tools/audit_sin300_ring_heater_candidate.py
-      - name: Run SiN300 ring-heater electrical/thermal screening model
+      - name: Run SiN300 ring-heater electrical scenario model
         run: python tools/analyze_sin300_heater_electrothermal.py
-      - name: Run SiN300 CROW optical-calibration ingestion model
+      - name: Run pinned-PDK SiN300 scalar cross-section mode screen
+        run: python tools/solve_sin300_scalar_modes.py
+      - name: Run layered 2-D SiN300 thermal line-source screen
+        run: python tools/analyze_sin300_thermal_line_source.py
+      - name: Run SiN300 CROW supermode calibration ingestion
         run: python tools/analyze_sin300_crow_supermodes.py
       - name: Test SiN300 ring-heater and parameterized physics models
-        run: python -m unittest discover -s tests -p "test_sin300_ring_heater_candidate.py" -v && python -m unittest discover -s tests -p "test_sin300_physics_models.py" -v
+        run: |
+          python -m unittest discover -s tests -p "test_sin300_ring_heater_candidate.py" -v
+          python -m unittest discover -s tests -p "test_sin300_physics_models.py" -v
+          python -m unittest discover -s tests -p "test_sin300_advanced_validation.py" -v
       - name: Fabrication readiness unit tests
         run: python -m unittest discover -s tests -v
       - name: Fabrication readiness gate (advisory until PDK is supplied)
@@ -79,6 +86,8 @@ jobs:
           python tools/generate_sin300_ring_heater_candidate.py
           python tools/audit_sin300_ring_heater_candidate.py
           python tools/analyze_sin300_heater_electrothermal.py
+          python tools/solve_sin300_scalar_modes.py
+          python tools/analyze_sin300_thermal_line_source.py
           python tools/analyze_sin300_crow_supermodes.py
 
       - name: Install KLayout batch DRC engine
@@ -126,6 +135,8 @@ jobs:
             gds/open_pdk_sin300/sin300_ring_heater_candidate_manifest.json
             gds/open_pdk_sin300/sin300_ring_heater_candidate_audit.json
             results/sin300_heater_electrothermal_screen.json
+            results/sin300_scalar_mode_screen.json
+            results/sin300_thermal_line_source_screen.json
             results/sin300_crow_optical_calibration.json
             results/sin300_cornerstone_pre_drc.lyrdb
             results/sin300_cornerstone_pre_drc_summary.json

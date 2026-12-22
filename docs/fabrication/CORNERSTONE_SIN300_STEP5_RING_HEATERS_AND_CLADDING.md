@@ -59,7 +59,7 @@ The script estimates heater resistance using:
 R=\rho\frac{L}{wt},\quad I=\frac{V}{R},\quad P=\frac{V^2}{R}.
 ]
 
-Geometry uses the 300-degree arc and two 40 µm radial leads. It uses the MPW stack's nominal 220 nm TiN thickness. The TiN resistivity value (10^{-6}\,\Omega\cdot\text{m}) is taken only as an **external literature assumption** exposed in the public [gdsfactory/cspdk parasitic-extraction code](https://github.com/gdsfactory/cspdk/blob/main/cspdk/_pex.py); that code explicitly marks the resistivity as assumed and not foundry-sourced. The estimate excludes pad/filament contact resistance, process variation, and ageing. It must not be used as a final drive specification.
+Geometry uses the 300-degree arc and two 40 µm radial leads. It uses the MPW stack's nominal 220 nm TiN thickness. The single-point TiN resistivity value used in the original screening run was only an external assumption, not a CORNERSTONE specification. Step 7 supersedes it with an 80–400 µΩ·cm literature sensitivity range from different ALD TiN processes. The range is not a proxy for this foundry's film. Contact resistance, process variation, current-density limits and ageing remain unknown.
 
 The MPW #14 quality-assessment target of less than 175 mW/π is for the foundry's standard straight-waveguide MZI test structure, not this custom ring-heater geometry. It is included only as a platform reference, not a measured or predicted result for this design.
 
@@ -70,7 +70,7 @@ A defensible temperature-rise estimate needs an 8 × 8 steady-state thermal-impe
 \Delta T_i=\sum_j R_{\theta,ij}P_j.
 ]
 
-Neither the pinned CORNERSTONE public process overview nor the MPW #14 guideline provides that matrix, the custom heater/contact resistance, or a validated (dn_\text{eff}/dT) for this exact cross-section. The code therefore computes electrical estimates only and intentionally leaves temperature rise and crosstalk unset until the matrix is supplied from 3D FEM or measured heater-step-response data. No safe drive limit is declared.
+Neither the pinned CORNERSTONE public process overview nor the MPW #14 guideline provides that matrix, the custom heater/contact resistance, or a validated (dn_\text{eff}/dT) for this exact cross-section. A separate reduced 2-D layered line-source screen is now implemented in Step 7. It produces a screening 8×8 matrix and sensitivity corners, but does not replace 3-D FEM or a measured matrix; no foundry-qualified temperature rise, crosstalk, tuning range or safe drive limit is declared.
 
 ## Optical coupling calibration
 

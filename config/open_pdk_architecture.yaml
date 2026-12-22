@@ -57,7 +57,7 @@ architecture:
     recommended_contact_overlap_um: 2.0
     contact_minimum_width_um: 2.0
     contact_minimum_spacing_um: 5.0
-    geometry_status: "PRELIMINARY_CANDIDATE_GENERATED_NOT_THERMALLY_OR_OPTICALLY_QUALIFIED"
+    geometry_status: "PRELIMINARY_CANDIDATE_GENERATED_AND_PUBLIC_PRE_DRC_ZERO_MARKERS"
     reference_coupon_status: "OFFICIAL_REFERENCE_COUPON_ONLY_NOT_PER_RING_HEATER"
     candidate_topology: "OPEN_300_DEGREE_INNER_ARC_WITH_TWO_RADIAL_LEADS_PER_RING"
     candidate_centerline_radius_um: 77.0
@@ -73,9 +73,34 @@ architecture:
     candidate_layer_41: "gds/open_pdk_sin300/layer_41_al_ring_heater_contacts_candidate.gds"
     reference_component_filament_width_um: 0.9
     reference_component_git_blob_sha: "354dbeae9cbbf9a6c99065137fc5b3db0259448d"
-    thermal_crosstalk_model: "NOT_COMPUTED_MISSING_CALIBRATED_8X8_THERMAL_IMPEDANCE_MATRIX"
-    resistance_and_power_model: "PARAMETERIZED_ELECTRICAL_ESTIMATE_USING_UNVERIFIED_TIN_RESISTIVITY"
-    release_blocker: "Obtain foundry TiN sheet/contact resistance, thermal FEM or measured 8x8 thermal impedance, dn_eff/dT and group index; verify heater-induced optical loss and tune range."
+    reference_vs_recommendation: "Official straight reference is 0.9 um, above 0.6 um DRC minimum; MPW #14 separately recommends 2.0 um. Foundry clarification required; this is not a hard rule violation."
+    tin_resistivity_literature_scenarios_ohm_m: [8.0e-7, 2.2e-6, 4.0e-6]
+    resistance_power_screen: "LITERATURE_SCENARIO_RANGE_ONLY; CONTACT_RESISTANCE_AND_FOUNDRY_FILM_DATA_UNKNOWN"
+    thermal_crosstalk_model: "REDUCED_2D_LAYERED_LINE_SOURCE_SCREEN_NOT_3D_FEM_OR_MEASUREMENT"
+    release_blocker: "Obtain CORNERSTONE TiN sheet/contact resistance and current-density limits; run process-specific 3D thermal FEM or measured step-response; verify heater absorption, tuning range and operating limits."
+  optical_mode_screen:
+    solver: "tools/solve_sin300_scalar_modes.py"
+    status: "SCALAR_TE_LIKE_STRAIGHT_CROSS_SECTION_SCREEN_ONLY"
+    material_data_source: "Pinned CORNERSTONE SiN300 SiN.csv and SiO2.csv at commit 8ee990c9cfe779afababc51a16a87ba64b7daee1"
+    full_vector_mode_solver: false
+    curved_ring_and_bus_ring_coupling_solved: false
+    metal_absorption_solved: false
+    report: "results/sin300_scalar_mode_screen.json"
+  thermal_screen:
+    solver: "tools/analyze_sin300_thermal_line_source.py"
+    status: "REDUCED_2D_LAYERED_LINE_SOURCE_SCREEN_NOT_3D_FEM_OR_MEASUREMENT"
+    material_ranges_source: "config/sin300_material_properties.yaml"
+    thermal_matrix_report: "results/sin300_thermal_line_source_screen.json"
+    nominal_mean_neighbor_thermal_contribution_fraction: 0.4091
+    nominal_self_thermal_impedance_k_per_w: [153.71, 153.75]
+    conductivity_corner_self_thermal_impedance_k_per_w: [124.53, 290.22]
+    nominal_all_on_3v_mean_ring_temperature_rise_k: 0.9796
+    nominal_all_on_3v_mean_resonance_shift_pm_scenario: 19.02
+    estimated_single_ring_pi_equivalent_power_mw: [385.45, 385.55]
+    qualification_note: "Reduced 2-D screen only; predicts a potentially high crosstalk fraction and heater power. Validate with process-specific 3-D FEM/measurements before acceptance."
+    process_specific_interface_resistances_available: false
+    package_and_wafer_boundary_calibrated: false
+
   cladding:
     nominal_top_cladding_thickness_um: 2.0
     opening_layer: [22, 0]
@@ -114,17 +139,19 @@ architecture:
     foundry_review: "NOT_REQUESTED"
     fabrication_ready: false
     blockers:
-      - "Calibrate the 0.5 um ring-ring and bus-ring optical coupling using eigenmode/supermode or FDTD simulation for the actual SiN300 cross-section."
-      - "Obtain CORNERSTONE review of the intentionally close-coupled 0.5 um CROW gaps, mask fracturing and custom ring layout."
-      - "Clarify the 0.9 um straight official heater reference against the MPW #14 recommendation of 2.0 um; the custom ring-heater candidate itself uses 2.0 um."
-      - "Validate the eight preliminary curved TiN heaters, their projected clearance to the SiN waveguides, and metal-induced optical loss."
-      - "Obtain foundry TiN sheet/contact resistance and current-density limits; calculate actual heater power and safe operation."
-      - "Populate the 8x8 thermal-impedance matrix from 3D FEM or measurements; validate temperature rise, tuning range and thermal crosstalk."
-      - "Rebaseline and revalidate the SAX circuit model for SiN300 R=80 um using extracted coupling, loss, effective index and group index."
-      - "Complete standard bend/transition component integration review; the official grating coupler is already integrated."
-      - "Confirm with CORNERSTONE that the intentionally empty layer-22 mask is appropriate for this CROW and grating-coupler design."
-      - "Set the institution-specific top-cell name and apply the MPW #14 GDS template/floorplan."
-      - "Run CORNERSTONE's KLayout pre-DRC, obtain pre-submission design review and pass the foundry full DRC."
+      - "Obtain a full-vector eigenmode/FDTD solution for the 300 nm SiN, 1.2 um strip and 0.5 um bent ring-ring and bus-ring geometries; extract temporal coupling, external bus loading and intrinsic loss."
+      - "Run full-vector optical loss analysis with the TiN heater arcs, leads and Al pads in the actual oxide stack; the current scalar mode screen does not include metal absorption."
+      - "Validate the 2-D thermal line-source screening matrix with 3-D FEM and/or measured heater step-response on the actual wafer/package, including leads, pads, interfaces and boundary conditions."
+      - "Investigate the screening warning of 40.9% mean neighboring-ring thermal contribution and about 385 mW per ring for a pi-equivalent shift; evaluate heater layout, isolation or control redesign using 3-D FEM/measurement. This is not an operating or foundry pass/fail value."
+      - "Obtain CORNERSTONE TiN sheet resistivity, contact resistance, current-density limit, temperature limit and lifetime/electromigration guidance; literature resistivity scenarios are not process specifications."
+      - "Obtain foundry clarification on the official 0.9 um straight heater reference versus the 2.0 um MPW #14 recommended filament width; 0.9 um exceeds the 0.6 um hard minimum."
+      - "Validate heater tuning range and resonance shift with process-specific dn_eff/dT, expansion, group index and optical mode confinement; current thermo-optic coefficients are literature scenarios."
+      - "Rebaseline the SAX model using actual measured/eigenmode neff, ng, bent-ring coupling, bus coupling and loss; geometry is aligned but optical inputs remain assumptions."
+      - "Obtain CORNERSTONE review of the intentionally close-coupled 0.5 um CROW gaps, mask fracturing, custom heater topology and empty layer-22 decision."
+      - "Complete official bend/transition component integration and the foundry-provided fiber/packaging template review."
+      - "Set the institution-specific top-cell name and apply the MPW #14 GDS/floorplan and full-chip naming/submission rules."
+      - "Submit for CORNERSTONE design review and pass the foundry full DRC after the public pre-DRC."
+
 
 
 mask_candidate_generation:
