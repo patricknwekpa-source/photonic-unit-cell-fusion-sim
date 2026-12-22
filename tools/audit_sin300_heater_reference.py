@@ -56,7 +56,9 @@ def audit() -> dict[str, Any]:
     library = gdstk.read_gds(component)
     tops = library.top_level()
     if len(tops) != 1 or tops[0].name != "Heater":
-        raise AssertionError(f"Unexpected Heater component top cells: {[c.name for c in tops]}.")
+        raise AssertionError(
+            f"Unexpected Heater component top cells: {[cell.name for cell in tops]}."
+        )
     cell = tops[0]
     counts = layer_counts(cell)
     if counts != {"41/0": 2, "39/0": 1}:
@@ -76,7 +78,8 @@ def audit() -> dict[str, Any]:
             raise AssertionError(f"{path.name}: expected one top cell.")
         export_cell = export_tops[0]
         actual = layer_counts(export_cell)
-        if actual != {f"{expected_spec[0]}/{expected_spec[1]}": expected_count}:
+        expected = {f"{expected_spec[0]}/{expected_spec[1]}": expected_count}
+        if actual != expected:
             raise AssertionError(f"{path.name}: unexpected layers/counts {actual}.")
         check_grid(export_cell.polygons)
 
@@ -115,7 +118,7 @@ def main() -> int:
         json.dumps(report, indent=2) + "\n",
         encoding="utf-8",
     )
-        json.dumps(report, indent=2) + "\n",
+    print(json.dumps(report, indent=2))
     return 0
 
 
