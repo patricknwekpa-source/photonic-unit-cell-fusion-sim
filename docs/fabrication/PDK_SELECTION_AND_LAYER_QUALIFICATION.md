@@ -72,13 +72,28 @@ The pinned DRC macro flags a void/undercut warning when 203/0 or 204/0 features 
 
 The pinned \`cross_sections/cross_sections.yaml\` defines \`strip_1550nm\` as a 1.2 µm SiN strip on layer 203/0, with a 30 µm minimum bend-radius reference and TE00/TM00 modes at 1550 nm. The design uses an 80 µm nominal ring radius, which is above that reference value, but the exact curved ring-to-ring and bus-to-ring coupling still requires a full-vector finite-coupler model. The straight-guide supermode result is not a CROW coupling-rate extraction.
 
-## 5. Step-by-step qualification sequence
+## 5. Step 2 optical coupler screening: current evidence and boundary
+
+The pinned official 1550 nm grating-coupler **GDS and YAML metadata** are now both fetched from the same pinned PDK commit and checked against their Git blob SHA-1 values. CI verifies the cell name/type, 203/0 and 204/0 polygon counts, the vertical SMF-28 fibre port, the 1550 nm TE00 strip_1550nm on-chip port, and the two instances in the candidate layout. The upstream geometry itself is copied unchanged; no grating teeth are redrawn.
+
+A separate local-supermode screen uses the full-vector FEM straight-pair split at the nominal 0.5 µm edge gap and computes additional full-vector 2-D local straight-pair splits at increasing gaps. For an 80 µm radius, the local edge gap varies with tangent coordinate (y) as:
+
+- Adjacent equal-radius ring arcs: (g_{rr}(y)=g_0+2(R-\sqrt{R^2-y^2})).
+- Straight bus tangent to a ring: (g_{br}(y)=g_0+(R-\sqrt{R^2-y^2})).
+
+The local supermode splitting gives \\(\kappa(y)=\pi\,\Delta n_{eff}(g(y))/\lambda\\); the adiabatic, lossless two-guide approximation integrates this as \\(P_{cross}=\sin^2(\int\kappa(y)\,dy)\\). The report records the sampled local gaps, phase integral, ideal cross-power fraction and a conditional upper bound for the omitted weak-coupling tails.
+
+**This is a reduced screening model, not a full curved-device Maxwell solution.** It uses straight local cross-sections and omits curvature-induced mode deformation, bend radiation, back-reflection, metal absorption, sidewall disorder and the finite silicon-substrate boundary. It must not be used to populate the CROW SAX coupling rates. A full-wave 3-D curved-coupler S-matrix or measured coupling test coupon remains a release blocker.
+
+The official grating geometry/port contract and the local-supermode screen are independent checks: a verified standard grating cell does not validate the custom ring coupler, and a local coupler screen does not certify grating efficiency or fibre alignment.
+
+## 6. Step-by-step qualification sequence
 
 | Step | Scope | Required evidence before it can pass |
 |---|---|---|
 | 0 — PDK family selection | Choose photonics vs CMOS process | Technology class, target material stack, foundry service and licence/access terms recorded |
 | 1 — Source and layer contract | Every layer in this register | Pinned source hashes, layer-map equality, KLayout layer properties, DRC-layer references and cross-section match; automated in CI |
-| 2 — Optical masks 203/0 and 204/0 | CROW strip waveguides plus official grating-coupler layer geometry | 203/0 remains the selected strip cross-section; preserve the exact pinned GC component using its verified 203/0 + 204/0 geometry; min-width/gap checks; full-vector strip and finite curved-coupler results; disorder sensitivity |
+| 2 — Optical masks 203/0 and 204/0 | CROW strip waveguides plus official grating-coupler layer geometry | 203/0 remains the selected strip cross-section; preserve the exact pinned GC GDS + YAML; local-supermode curved-gap screen is informational only; full-wave 3-D curved-coupler S-matrix, disorder sensitivity and foundry review remain required |
 | 3 — Heater masks 39/0 and 41/0 | TiN filaments and Al pads | Per-ring geometry, connectivity, contact overlap, foundry sheet/contact resistance, current-density/temperature limits and 3-D thermal cross-talk |
 | 4 — Cladding mask 22/0 | Oxide openings | Either intentionally empty or a written foundry-approved window design; overlap warning and optical/heater impact evaluated |
 | 5 — Control and annotation layers 99/0, 100/0, 140/1, 147/1, 150/1 | Cell area, labels and optional detector markers | Top-cell / area / grid validation, label rule clarification, only required detector markers present |
@@ -87,7 +102,7 @@ The pinned \`cross_sections/cross_sections.yaml\` defines \`strip_1550nm\` as a 
 
 No layer receives a fabrication-ready PASS from a geometry-only audit. Optical, electrical, thermal and foundry checks remain separate evidence classes.
 
-## 6. Automated audit commands
+## 7. Automated audit commands
 
 Run the pinned source download and layer-contract check:
 
@@ -100,7 +115,7 @@ The report is written to \`results/sin300_pdk_layer_contract_audit.json\`. It in
 
 This **PDK contract PASS is not a GDS mask PASS**. The existing current-layout compatibility audit remains blocked, and the fabrication-readiness gate must stay fail-closed until all foundry evidence is supplied.
 
-## 7. Primary references
+## 8. Primary references
 
 - CORNERSTONE PDK repository: https://github.com/cornerstone-uos/cornerstone-pdk
 - Pinned SiN300 process overview: https://raw.githubusercontent.com/cornerstone-uos/cornerstone-pdk/8ee990c9cfe779afababc51a16a87ba64b7daee1/SiN300/process_overview.yaml
