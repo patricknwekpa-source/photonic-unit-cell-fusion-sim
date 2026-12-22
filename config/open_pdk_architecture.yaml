@@ -126,3 +126,22 @@ mask_candidate_generation:
   foundry_pre_drc: "NOT_RUN"
   foundry_full_drc: "NOT_RUN"
   fabrication_ready: false
+
+heater_reference_component:
+  status: "UPSTREAM_REFERENCE_CELL_VERIFIED_NOT_INTEGRATED"
+  generator: "tools/generate_sin300_heater_reference.py"
+  auditor: "tools/audit_sin300_heater_reference.py"
+  upstream_component:
+    name: "Heater"
+    gds: "SiN300/components/Heater.gds"
+    gds_git_blob_sha: "354dbeae9cbbf9a6c99065137fc5b3db0259448d"
+    yaml: "SiN300/components/Heater.yaml"
+    yaml_git_blob_sha: "76480c5bef340d0ac64f11ab0aa88ff9bf86f6a7"
+  layer_scope:
+    layer_39_tin_filament_polygons: 1
+    layer_41_al_contact_polygons: 2
+  placement_on_ring_array: "NOT_APPROVED_OR_GENERATED"
+  electrical_power_model: "NOT_AVAILABLE"
+  thermal_crosstalk_model: "NOT_AVAILABLE"
+  ring_heaters_integrated: false
+  fabrication_ready: false

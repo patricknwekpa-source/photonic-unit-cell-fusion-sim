@@ -35,6 +35,12 @@ jobs:
         run: python tools/audit_sin300_layer203_candidate.py
       - name: Test CORNERSTONE SiN300 optical candidate GDS
         run: python -m unittest discover -s tests -p "test_sin300_optical_candidate.py" -v
+      - name: Generate CORNERSTONE SiN300 heater reference
+        run: python tools/generate_sin300_heater_reference.py
+      - name: Audit CORNERSTONE SiN300 heater reference
+        run: python tools/audit_sin300_heater_reference.py
+      - name: Test CORNERSTONE SiN300 heater reference
+        run: python -m unittest discover -s tests -p "test_sin300_heater_reference.py" -v
       - name: Fabrication readiness unit tests
         run: python -m unittest discover -s tests -v
       - name: Fabrication readiness gate (advisory until PDK is supplied)
@@ -58,6 +64,8 @@ jobs:
           python tools/cornerstone_mpw14_audit.py
           python tools/generate_sin300_layer203_candidate.py
           python tools/audit_sin300_layer203_candidate.py
+          python tools/generate_sin300_heater_reference.py
+          python tools/audit_sin300_heater_reference.py
 
       - name: Upload SiN300 optical candidate GDS
         uses: actions/upload-artifact@v4
@@ -69,4 +77,16 @@ jobs:
             gds/open_pdk_sin300/layer_204_grating_features_candidate.gds
             gds/open_pdk_sin300/sin300_optical_candidate_manifest.json
             gds/open_pdk_sin300/sin300_optical_candidate_audit.json
+          if-no-files-found: error
+
+      - name: Upload SiN300 heater reference component
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-layer39-41-heater-reference-candidate
+          path: |
+            gds/open_pdk_sin300/heater_reference/heater_reference_component_CANDIDATE.gds
+            gds/open_pdk_sin300/heater_reference/layer_39_tin_heater_reference.gds
+            gds/open_pdk_sin300/heater_reference/layer_41_al_contacts_reference.gds
+            gds/open_pdk_sin300/heater_reference/heater_reference_manifest.json
+            gds/open_pdk_sin300/heater_reference/heater_reference_audit.json
           if-no-files-found: error
