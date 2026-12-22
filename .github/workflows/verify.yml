@@ -168,6 +168,10 @@ jobs:
         run: python tools/solve_sin300_full_vector_modes.py
       - name: Test full-vector FEM report
         run: python -m unittest discover -s tests -p "test_sin300_full_vector_fem.py" -v
+      - name: Run local-supermode curved ring and bus coupler screen
+        run: python tools/analyze_sin300_curved_couplers.py
+      - name: Test local-supermode curved coupler report
+        run: python -m unittest discover -s tests -p "test_sin300_curved_couplers.py" -v
       - name: Run FEMwell 2-D heater thermal cross-section
         run: python tools/femwell/run_sin300_thermal_cross_section.py
       - name: Test FEMwell heater thermal cross-section report
@@ -178,5 +182,6 @@ jobs:
           name: sin300-femwell-optical-and-thermal-cross-section
           path: |
             results/sin300_full_vector_fem_screen.json
+            results/sin300_curved_coupler_screen.json
             results/sin300_femwell_thermal_cross_section.json
           if-no-files-found: error
