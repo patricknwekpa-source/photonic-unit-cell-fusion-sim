@@ -126,9 +126,10 @@ def load_inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
 
 def build() -> dict[str, Any]:
     process, arch, settings = load_inputs()
-    count = int(settings["instances"])
-    origin_x, origin_y = (float(v) for v in settings["origin_um"])
-    bbox_gap = float(settings["minimum_bbox_gap_um"])
+    coupon_settings = settings["coupon"]
+    count = int(coupon_settings["instances"])
+    origin_x, origin_y = (float(v) for v in coupon_settings["origin_um"])
+    bbox_gap = float(coupon_settings["minimum_bbox_gap_um"])
     if count != 8:
         raise ValueError("The current test coupon is defined as eight repeated reference heaters.")
 
