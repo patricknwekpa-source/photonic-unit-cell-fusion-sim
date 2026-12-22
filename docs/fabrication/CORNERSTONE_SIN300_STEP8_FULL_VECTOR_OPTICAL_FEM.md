@@ -18,7 +18,7 @@ This replaces the scalar Helmholtz approximation for the computed straight cross
 
 ## What it does not prove
 
-- The outer domain is oxide-only and truncates before modeling the full silicon substrate below the 3 µm BOX; domain size and substrate-boundary convergence are not yet demonstrated.
+- The outer domain is oxide-only and truncates before modeling the full silicon substrate below the 3 µm BOX. An expanded-oxide-window sensitivity comparison is now reported, but substrate-boundary convergence remains outstanding.
 - The pair is straight, not the finite curved ring-ring coupler. The two adjacent rings have opposing bend centers and finite interaction geometry not represented by this pair model.
 - The bus-ring coupling, temporal CROW coupling rates, external loading, intrinsic loss, and heater-inclusive optical absorption remain unknown.
 - No sidewall roughness, lithographic bias, thickness variation, or disorder is included.
@@ -41,7 +41,7 @@ Run `python -m pip install -r requirements-femwell.txt`, then `python tools/solv
 
 The same optional FEMwell CI job now also runs the 2-D heater thermal cross-section in Step 9. It uploads `results/sin300_full_vector_fem_screen.json` and `results/sin300_femwell_thermal_cross_section.json` together in artifact `sin300-femwell-optical-and-thermal-cross-section`.
 
-**Release remains NOT FABRICATION READY.** Use the FEM results to inform a full-vector finite curved coupler/FDTD study and a mesh/substrate convergence sweep. Do not substitute the straight-pair splitting directly into the CROW SAX model.
+**Release remains NOT FABRICATION READY.** Use the FEM results to inform a full-vector finite curved coupler/FDTD study and an explicit silicon-substrate boundary-convergence study. Do not substitute the straight-pair splitting directly into the CROW SAX model.
 
 ## Mesh and computational-window sensitivity (added in the follow-on upgrade)
 
