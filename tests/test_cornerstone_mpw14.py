@@ -57,7 +57,7 @@ class CornerstoneMPW14Tests(unittest.TestCase):
         report = audit.evaluate(self.process, self.arch)
         self.assertEqual(report["status"], "BLOCKED")
         statuses = {item["check"]: item["status"] for item in report["findings"]}
-        self.assertEqual(statuses["thermal_heater_geometry"], "NOT_LAID_OUT")
+        self.assertEqual(statuses["thermal_heater_geometry"], "CANDIDATE_PENDING_THERMAL_OPTICAL_AND_FOUNDRY_REVIEW")
         self.assertEqual(statuses["coupling_validation"], "NOT_VALIDATED")
         self.assertEqual(statuses["top_cell_naming"], "INSTITUTION_NAME_REQUIRED")
 

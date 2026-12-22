@@ -1,134 +1,47 @@
-# 1550 nm Slow-Light TFLN / Si3N4 Quantum Photonic Unit Cell
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25345209.svg)](https://doi.org/10.5281/zenodo.25345209)
+# Open 1550 nm SiN300 CROW Photonic Demonstrator
+
 [![Verify](https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim/actions/workflows/verify.yml/badge.svg)](https://github.com/patricknwekpa-source/photonic-unit-cell-fusion-sim/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 
-**What this is:** an exploratory 1550 nm Si3N4 + bonded TFLN photonic unit-cell simulation and GDS layout repository.
+## Active process route
 
-**What is physically proven:** published components and effects used as inputs are summarized in [Evidence Anchors section A](EVIDENCE_ANCHORS.md#a-physically-proven-anchors-used-as-model-inputs).
+The active design branch targets CORNERSTONE's public SiN300 process at 1550 nm. It is an eight-ring passive coupled-resonator optical waveguide (CROW) with a preliminary TiN thermal-heater candidate.
 
-**What is simulated or assumed:** the unit-cell integration and device-level performance are summarized in [Evidence Anchors section B](EVIDENCE_ANCHORS.md#b-simulated-or-assumed-not-yet-physically-demonstrated-here).
+This is not the original bonded-TFLN/RF architecture. The SiN300 process has no monolithic TFLN film or fast electro-optic RF modulator. Its intended tuning is quasi-static thermal trimming; fast time-bin modulation would require an external electro-optic component.
 
-**Status:** a pre-PDK exploratory layout. It is not fabrication ready or foundry DRC/LVS signed.
+## Current engineering status
 
-**Verify in 60 seconds:**
+- **Optical layout:** eight R=80 µm, 1.2 µm-wide SiN ring candidates and official 1550 nm grating-coupler geometry. Ring-to-ring and bus-to-ring gaps are 0.5 µm and remain optically uncalibrated.
+- **Heaters:** eight preliminary 2.0 µm-wide TiN arc heaters on layer 39/0, with 16 layer-41/0 Al contact pads. The leads route inward to avoid crossing the optical ring. Geometry checks are not thermal or optical qualification.
+- **Cladding:** layer 22/0 is intentionally empty in the current candidate. MPW #14 warns that dense waveguide gaps below 600 nm inside opening windows are susceptible to undercuts; the design currently retains the nominal 2 µm SiO2 top cladding pending foundry review.
+- **Electrical/thermal model:** a parameterized resistance and power estimate is provided with explicitly assumed TiN resistivity. Temperature rise and thermal crosstalk remain unset until an 8×8 thermal-impedance matrix is supplied from FEM or measurement.
+- **Optical model:** an ingestion tool maps even/odd supermode splitting to a coupled-mode rate. No coupling coefficient is inferred from the GDS gap alone.
 
-```bash
-pip install -r requirements.txt && python verify.py
-pip install -r requirements-gds.txt && python tools/gds_audit.py
-python tools/generate_gds_layout.py
-```
+**Release status: NOT FABRICATION READY.** CI runs the pinned public-PDK KLayout pre-DRC macro and uploads its marker database. That macro is a precheck only; full foundry DRC, optical qualification, thermal qualification, foundry design review and final cell naming remain open.
 
-Short technical note (PDF): [docs/Technical_Note_2026-12-17.pdf](docs/Technical_Note_2026-12-17.pdf)
+## Reproducible engineering checks
 
-Next steps: tabletop fusion measurement protocol and replication report templates are in experiments/ and docs/replication/.
+Install dependencies with `python -m pip install -r requirements.txt` and `python -m pip install -r requirements-gds.txt`, then run `python verify.py`.
 
-## Key physics and architecture findings
+Generate and audit the candidate in this order: `python tools/generate_sin300_layer203_candidate.py`, `python tools/audit_sin300_layer203_candidate.py`, `python tools/generate_sin300_heater_test_coupon.py`, `python tools/audit_sin300_heater_test_coupon.py`, `python tools/generate_sin300_ring_heater_candidate.py`, `python tools/audit_sin300_ring_heater_candidate.py`, `python tools/analyze_sin300_heater_electrothermal.py`, and `python tools/analyze_sin300_crow_supermodes.py`. Finish with `python -m unittest discover -s tests -v`.
 
-- **Native TFLN chi(3) CROW gate ruled out at Q = 1e6 (model):** the CROW and QuTiP calculations
-  in [`04_quantum_gate/step2_phase.py`](04_quantum_gate/step2_phase.py) and
-  [`04_quantum_gate/step3_cz_qutip.py`](04_quantum_gate/step3_cz_qutip.py)
-  estimate a single-photon conditional phase shift of `5.3e-8 rad` at
-  `Q = 1e6`, versus a `0.15 rad` threshold for approximately 1% parity-readout
-  error. This gives an approximately `2.8e6x` shortfall and a heralded CZ
-  fidelity of `0.500` with no parity information.
-- **Entangling-stage pivot:** the comparison in
-  [`04_quantum_gate/fusion_comparison.py`](04_quantum_gate/fusion_comparison.py)
-  supports switching the entangling stage to 50% type-I linear-optical fusion
-  on the Si3N4 + TFLN platform:
-  `p_fusion = 0.18`, `p_CZ = 0.033`, and modeled fidelity `0.90-0.98` at
-  `eta = 0.60`. The 75% boosted fusion approach crosses over above
-  `eta = 0.82`.
-- The CROW should remain a passive timing/filtering element; it is not currently
-  validated as a practical source of native single-photon Kerr phase.
-- The type-I fusion screening sweep in
-  [`04_quantum_gate/step4_type1_fusion_sim.py`](04_quantum_gate/step4_type1_fusion_sim.py)
-  varies per-photon efficiency, interference visibility, and SPDC extra-pair
-  mean. Its CSV is
-  [`results/type1_fusion_sweep.csv`](results/type1_fusion_sweep.csv), and its
-  diagnostic plot is
-  [`assets/type1_fusion_fidelity_vs_loss.png`](assets/type1_fusion_fidelity_vs_loss.png).
-  It is an analytic screening approximation, not a detector-resolved network
-  simulation.
+The GitHub Actions workflow runs these checks, invokes the pinned public CORNERSTONE KLayout pre-DRC macro, audits its marker database, and uploads the generated GDS candidates and model reports as build artifacts.
 
-## Physically proven vs simulated
+## Key files
 
-See [`EVIDENCE_ANCHORS.md`](EVIDENCE_ANCHORS.md) for the full separation.
+- `config/open_pdk_target.yaml`: pinned CORNERSTONE SiN300 process stack and MPW #14 guidelines.
+- `config/open_pdk_architecture.yaml`: active CROW/heater candidate and release blockers.
+- `config/sin300_heater_model.yaml`: electrical and thermal model inputs.
+- `config/sin300_optical_calibration.yaml`: mode-solver and coupling calibration inputs.
+- `tools/generate_sin300_ring_heater_candidate.py`: candidate layer 39/0 and 41/0 geometry plus empty layer-22 export.
+- `tools/audit_sin300_ring_heater_candidate.py`: grid, layer, polygon count, spacing, contact overlap and projected-clearance checks.
+- `tools/analyze_sin300_heater_electrothermal.py`: resistance/power screening and optional thermal-matrix evaluation.
+- `tools/analyze_sin300_crow_supermodes.py`: coupling extraction and eight-ring coupled-mode matrix analysis.
+- `docs/fabrication/CORNERSTONE_SIN300_STEP5_RING_HEATERS_AND_CLADDING.md`: engineering assumptions, geometry and remaining qualification steps.
 
-- **Proven components and effects (used as inputs):** Si3N4 routing loss
-  (3 to 9 dB/m measured; 5 dB/m in 8-inch foundry films), TFLN electro-optic
-  modulation (170 GHz bandwidth, V-pi-L = 3.3 V cm), TFLN photon-pair sources,
-  50% type-I fusion and 75% boosted fusion schemes, on-chip Hong-Ou-Mandel
-  interference, and SNSPDs above 90% system detection efficiency.
-- **Simulated or assumed for this unit cell, not yet measured:** the bonded
-  Si3N4/TFLN stack and coupler geometry, CROW dispersion and loss, the 1.5 dB
-  chip-loss budget, visibility and efficiency on this circuit, feedforward
-  latency, and fabrication yield.
-- **Model-only conclusions:** the chi(3) CROW shortfall (5.28e-8 rad at
-  Q = 1e6) and the fusion screening outputs in
-  [`PREDICTION_SHEET.md`](PREDICTION_SHEET.md).
+## External sign-off still required
 
-## Pre-Hardware Prediction Sheet
+The public PDK does not supply the custom ring heater's contact resistance, current-density limit, thermal-impedance matrix, exact thermo-optic coefficient, or metal-induced optical loss. The optical couplings at the intentional 0.5 µm gaps require eigenmode/supermode or FDTD extraction using the actual SiN300 cross-section. CORNERSTONE must review the custom layout, cladding-window decision, and final top-cell/GDS template, then perform its own design-rule checks.
 
-See [`PREDICTION_SHEET.md`](PREDICTION_SHEET.md) for the dated baseline inputs
-and predicted outputs: `p_fusion ≈ 0.1775`, `p_CZ ≈ 0.0315`, and the conditional
-`F_CZ` proxy `≈ 0.9418` at `eta ≈ 0.6018`, `V = 0.98`, and `mu = 0.01`.
-These are model predictions, not hardware measurements.
-
-![Linear-optical fusion CZ rate vs total efficiency](assets/fusion_vs_loss.png)
-
-## Repository layout
-
-- [`EVIDENCE_ANCHORS.md`](EVIDENCE_ANCHORS.md): measured anchors vs simulated items.
-- [`config/`](config/): shared baseline and CZ-test parameters.
-- [`04_quantum_gate/`](04_quantum_gate/): cross-phase, QuTiP, and fusion
-  comparison scripts plus package-specific notes.
-- [`01_mode_profile/`](01_mode_profile/): preflight configuration template;
-  solver selection is unset and the effective-index result is intentionally
-  `null` until an external eigenmode solver is attached. See
-  [`01_mode_profile/README.md`](01_mode_profile/README.md).
-- [`gds/`](gds/): planar mask layouts. The all-in-one planar baseline is
-  [`gds/monolithic_1550nm_unit_cell.gds`](gds/monolithic_1550nm_unit_cell.gds).
-- [`results/`](results/): generated fields, plots, summaries, and comparison
-  tables.
-- [`assets/`](assets/): simulation-generated plots and project images;
-  [`assets/concept/`](assets/concept/) contains concept illustrations only.
-- [`experiments/bench_fusion/`](experiments/bench_fusion/): tabletop fusion
-  measurement protocol and synthetic demo analysis.
-- [`docs/replication/`](docs/replication/): independent replication report,
-  outreach, workflow, and archive metadata.
-- [`docs/calibration/`](docs/calibration/): literature-calibration plan.
-
-Key generated fusion reports:
-
-- [`results/04_quantum_gate/comparison_table.md`](results/04_quantum_gate/comparison_table.md)
-- [`results/04_quantum_gate/comparison_table.csv`](results/04_quantum_gate/comparison_table.csv)
-- [`assets/fusion_vs_loss.png`](assets/fusion_vs_loss.png)
-
-## Numerical and layout scope
-
-The Meep, SAX/JAX, and QuTiP stages execute real numerical calculations rather
-than hardcoded or random curves, but the repository remains an exploratory
-baseline rather than a fabrication-ready or measured device qualification.
-Acceptance targets, material dispersion, measured loss, device coupling, and
-foundry design-rule checks remain inputs to be populated or independently
-verified.
-
-The GDSII package uses a `500 x 250 um` unit-cell footprint and layer/datatype
-mapping `1/0` SiO2, `2/0` Si3N4, `3/0` TFLN, and `4/0` RF electrodes. The
-6-ring all-in-one mask is separate from the existing 4-ring per-layer baseline.
-
-## Running the quantum gate simulation suite
-
-From the repository root:
-
-```powershell
-python 04_quantum_gate\step2_phase.py
-python 04_quantum_gate\step3_cz_qutip.py
-python 04_quantum_gate\fusion_comparison.py
-python 04_quantum_gate\step4_type1_fusion_sim.py
-```
-
-The scripts use repository-root-relative paths and write comparison artifacts
-under [`results/04_quantum_gate/`](results/04_quantum_gate/).
+The MPW #14 live call currently lists a sign-up deadline of 20 January 2027 and a design-submission deadline of 17 February 2027 (both 23:59 UK time); confirm the schedule and costs directly with CORNERSTONE.

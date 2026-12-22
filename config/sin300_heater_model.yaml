@@ -1,0 +1,25 @@
+# Parameterized electrical/thermal model for the preliminary ring heaters.
+# TiN resistivity is deliberately labelled as an external literature assumption,
+# not a CORNERSTONE-furnished electrical specification.
+geometry:
+  ring_count: 8
+  heater_centerline_radius_um: 77.0
+  heater_arc_sweep_deg: 300.0
+  heater_width_um: 2.0
+  radial_lead_length_um: 40.0
+  heater_thickness_um: 0.22
+electrical:
+  tin_resistivity_ohm_m: 1.0e-6
+  tin_resistivity_provenance: "ASSUMED literature value in public gdsfactory/cspdk gfpex; not supplied or confirmed by CORNERSTONE."
+  tin_thickness_source: "CORNERSTONE SiN300 process_overview.yaml, pinned PDK commit 8ee990c9cfe779afababc51a16a87ba64b7daee1"
+  contact_resistance_ohm: null
+  drive_voltage_sweep_v: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+thermal:
+  thermal_resistance_matrix_k_per_w: null
+  note: "Populate with an 8x8 matrix from 3D thermal FEM or measured heater-to-ring temperature responses. Null means no temperature/crosstalk estimate is allowed."
+  thermo_optic_dn_eff_dT_per_k: null
+  group_index: null
+  thermal_limit_k: null
+reference:
+  mpw14_mzi_heater_efficiency_target_mw_per_pi: 175.0
+  note: "This is the MPW #14 standard MZI test-structure target (<175 mW/pi), not a validated target or prediction for this custom ring geometry."

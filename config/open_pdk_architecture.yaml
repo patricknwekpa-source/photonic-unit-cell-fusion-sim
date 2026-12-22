@@ -57,31 +57,46 @@ architecture:
     recommended_contact_overlap_um: 2.0
     contact_minimum_width_um: 2.0
     contact_minimum_spacing_um: 5.0
-    geometry_status: "NOT_LAID_OUT"
+    geometry_status: "PRELIMINARY_CANDIDATE_GENERATED_NOT_THERMALLY_OR_OPTICALLY_QUALIFIED"
     reference_coupon_status: "OFFICIAL_REFERENCE_COUPON_ONLY_NOT_PER_RING_HEATER"
+    candidate_topology: "OPEN_300_DEGREE_INNER_ARC_WITH_TWO_RADIAL_LEADS_PER_RING"
+    candidate_centerline_radius_um: 77.0
+    candidate_filament_width_um: 2.0
+    candidate_arc_sweep_deg: 300.0
+    candidate_radial_lead_length_um: 40.0
+    candidate_contact_pad_size_um: 20.0
+    candidate_radial_offset_inside_waveguide_um: 3.0
+    candidate_minimum_planar_edge_clearance_to_waveguide_um: 1.4
+    candidate_estimated_adjacent_arc_edge_gap_um: 5.7
+    candidate_gds: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_RING_HEATER_CANDIDATE.gds"
+    candidate_layer_39: "gds/open_pdk_sin300/layer_39_tin_ring_heaters_candidate.gds"
+    candidate_layer_41: "gds/open_pdk_sin300/layer_41_al_ring_heater_contacts_candidate.gds"
     reference_component_filament_width_um: 0.9
     reference_component_git_blob_sha: "354dbeae9cbbf9a6c99065137fc5b3db0259448d"
-    thermal_crosstalk_model: "NOT_AVAILABLE"
-    resistance_and_power_model: "NOT_AVAILABLE"
-    release_blocker: "Define a non-overlapping heater path and contact topology, then simulate thermal tuning range and adjacent-ring thermal crosstalk."
+    thermal_crosstalk_model: "NOT_COMPUTED_MISSING_CALIBRATED_8X8_THERMAL_IMPEDANCE_MATRIX"
+    resistance_and_power_model: "PARAMETERIZED_ELECTRICAL_ESTIMATE_USING_UNVERIFIED_TIN_RESISTIVITY"
+    release_blocker: "Obtain foundry TiN sheet/contact resistance, thermal FEM or measured 8x8 thermal impedance, dn_eff/dT and group index; verify heater-induced optical loss and tune range."
   cladding:
     nominal_top_cladding_thickness_um: 2.0
     opening_layer: [22, 0]
     minimum_opening_size_um: [20.0, 20.0]
-    geometry_status: "NOT_LAID_OUT"
-    note: "Do not remove oxide over resonators or heaters without an explicit process/performance reason."
+    geometry_status: "NO_OPENINGS_BY_DESIGN_EMPTY_LAYER_22_CANDIDATE"
+    opening_candidate_gds: "gds/open_pdk_sin300/layer_22_no_cladding_openings_by_design.gds"
+    rationale: "The 0.5 um CROW gaps are below the MPW #14 0.6 um dense-feature undercut-warning threshold inside cladding-opening windows; retain the nominal 2 um oxide until the foundry specifies a reason for openings."
+    foundry_confirmation_required: true
+    note: "No layer-22 openings are requested in this candidate. Do not add oxide windows over resonators/heaters without a foundry-reviewed process/performance reason."
   gds:
     manufacturing_grid_nm: 1
     user_cell_area_mm: [11.47, 15.45]
     expected_top_cell_pattern: "Cell0_[Name of Institution]"
     top_cell_institution_name: null
-    planned_master_file: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_HEATER_TEST_CANDIDATE.gds"
+    planned_master_file: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_RING_HEATER_CANDIDATE.gds"
     planned_layer_exports:
       - "gds/open_pdk_sin300/layer_203_sin_waveguides.gds"
       - "gds/open_pdk_sin300/layer_204_sin_grating_features.gds"
       - "gds/open_pdk_sin300/layer_39_tin_heaters.gds"
       - "gds/open_pdk_sin300/layer_41_al_contacts.gds"
-      - "gds/open_pdk_sin300/layer_22_cladding_openings.gds"
+      - "gds/open_pdk_sin300/layer_22_no_cladding_openings_by_design.gds"
     informational_layers:
       floorplan: [99, 0]
       labels: [100, 0]
@@ -92,23 +107,25 @@ architecture:
     pdk_standard_components_integrated: false
     mpw14_full_design_guidelines_checked: true
     top_cell_institution_name_confirmed: false
-    gds_generated: false
+    gds_generated: true
     heater_reference_coupon_generated: true
-    foundry_pre_drc: "NOT_RUN"
+    foundry_pre_drc: "PUBLIC_PDK_PRE_DRC_IN_CI_REPORT; FOUNDRY_FULL_DRC_NOT_RUN"
     foundry_full_drc: "NOT_RUN"
     foundry_review: "NOT_REQUESTED"
     fabrication_ready: false
     blockers:
-      - "Validate 0.5 um ring-ring and bus-ring coupling using the actual SiN300 1550 nm cross-section."
-      - "Confirm whether CORNERSTONE accepts the intentional sub-10 um CROW coupler spacing and any relevant mask-fracturing effects."
-      - "Resolve the 0.9 um official reference heater filament versus the 2.0 um MPW #14 recommended width with CORNERSTONE."
-      - "Design and validate eight independent curved TiN ring heaters and Al contacts; the straight reference coupon is not per-ring heater geometry."
-      - "Rebaseline and revalidate the SAX model: its current 10 um ring radius differs from the SiN300 R=80 um candidate."
-      - "Model heater resistance, power, tuning range, thermal crosstalk and safe operating limits."
-      - "Integrate official MPW #14 grating-coupler and bend standard-component GDS cells."
-      - "Create the 20 um minimum cladding openings where required; do not assume a blanket open window."
-      - "Set the actual institution-based top-cell name and apply the GDS template/floorplan."
-      - "Run local KLayout pre-DRC, then obtain CORNERSTONE pre-submission review and full foundry DRC."
+      - "Calibrate the 0.5 um ring-ring and bus-ring optical coupling using eigenmode/supermode or FDTD simulation for the actual SiN300 cross-section."
+      - "Obtain CORNERSTONE review of the intentionally close-coupled 0.5 um CROW gaps, mask fracturing and custom ring layout."
+      - "Clarify the 0.9 um straight official heater reference against the MPW #14 recommendation of 2.0 um; the custom ring-heater candidate itself uses 2.0 um."
+      - "Validate the eight preliminary curved TiN heaters, their projected clearance to the SiN waveguides, and metal-induced optical loss."
+      - "Obtain foundry TiN sheet/contact resistance and current-density limits; calculate actual heater power and safe operation."
+      - "Populate the 8x8 thermal-impedance matrix from 3D FEM or measurements; validate temperature rise, tuning range and thermal crosstalk."
+      - "Rebaseline and revalidate the SAX circuit model for SiN300 R=80 um using extracted coupling, loss, effective index and group index."
+      - "Complete standard bend/transition component integration review; the official grating coupler is already integrated."
+      - "Confirm with CORNERSTONE that the intentionally empty layer-22 mask is appropriate for this CROW and grating-coupler design."
+      - "Set the institution-specific top-cell name and apply the MPW #14 GDS template/floorplan."
+      - "Run CORNERSTONE's KLayout pre-DRC, obtain pre-submission design review and pass the foundry full DRC."
+
 
 mask_candidate_generation:
   status: "STEP3_OPTICAL_ONLY_CANDIDATE"
@@ -165,5 +182,5 @@ heater_reference_coupon:
     manifest: "gds/open_pdk_sin300/sin300_heater_test_coupon_manifest.json"
     audit: "gds/open_pdk_sin300/sin300_heater_test_coupon_audit.json"
   electrical_thermal_validation: "NOT_RUN"
-  per_ring_heater_geometry: "NOT_LAID_OUT"
+  per_ring_heater_geometry: "PRELIMINARY_CANDIDATE_NOT_THERMALLY_OR_OPTICALLY_QUALIFIED"
   fabrication_ready: false

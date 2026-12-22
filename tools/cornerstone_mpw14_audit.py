@@ -83,10 +83,17 @@ def evaluate(process: dict[str, Any], arch: dict[str, Any]) -> dict[str, Any]:
         "PASS" if p["photonic_function"]["on_chip_rf_modulator"] is False else "UNSUPPORTED",
         "SiN300 has TiN heaters and Al heater contacts, not an RF electro-optic modulator stack.",
     )
+    heater_geometry_status = heater["geometry_status"]
+    if heater_geometry_status.startswith("PRELIMINARY_CANDIDATE"):
+        heater_audit_status = "CANDIDATE_PENDING_THERMAL_OPTICAL_AND_FOUNDRY_REVIEW"
+    elif heater_geometry_status == "VALIDATED":
+        heater_audit_status = "PASS"
+    else:
+        heater_audit_status = "NOT_LAID_OUT"
     record(
         "thermal_heater_geometry",
-        "PASS" if heater["geometry_status"] == "VALIDATED" else "NOT_LAID_OUT",
-        f"Heater path status is {heater['geometry_status']}; MPW guidance recommends {heater['recommended_filament_width_um']:.1f} um TiN filament width, {heater['minimum_filament_spacing_um']:.1f} um spacing, and {heater['recommended_contact_overlap_um']:.1f} um pad overlap.",
+        heater_audit_status,
+        f"Heater path status is {heater_geometry_status}; MPW guidance recommends {heater['recommended_filament_width_um']:.1f} um TiN filament width, {heater['minimum_filament_spacing_um']:.1f} um spacing, and {heater['recommended_contact_overlap_um']:.1f} um pad overlap.",
     )
     record(
         "official_grating_component",
@@ -106,7 +113,7 @@ def evaluate(process: dict[str, Any], arch: dict[str, Any]) -> dict[str, Any]:
     record(
         "gds_generation",
         "PASS" if release["gds_generated"] else "NOT_GENERATED",
-        "No process-mask GDS has been generated from this architecture baseline yet.",
+        "An institution-pending candidate GDS is generated; it is not a final submission file.",
     )
 
     blockers = [f for f in findings if f["status"] not in {"PASS"}]
