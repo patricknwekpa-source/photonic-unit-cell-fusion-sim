@@ -112,10 +112,10 @@ def audit() -> dict[str, Any]:
 def main() -> int:
     report = audit()
     (OUT_DIR / "heater_reference_audit.json").write_text(
-        json.dumps(report, indent=2) + "\\n",
+        json.dumps(report, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(json.dumps(report, indent=2))
+        json.dumps(report, indent=2) + "\n",
     return 0
 
 
