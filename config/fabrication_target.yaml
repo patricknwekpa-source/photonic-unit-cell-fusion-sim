@@ -1,7 +1,7 @@
 # Candidate manufacturing target for the 1550 nm SiN/TFLN unit cell.
 # Public platform data only. This is NOT a replacement for the licensed foundry PDK.
 target:
-  foundry: "LIGENTEC"
+  foundry: "LIGENTEC" # Historical candidate only; active open-PDK evaluation is in open_pdk_target.yaml.
   offering: "MPW-LN"
   silicon_nitride_platform: "AN800"
   silicon_nitride_core_thickness_nm: 800
@@ -14,7 +14,7 @@ target:
     High-level platform overview only. This value is not a complete design-rule
     deck and must not be used as a substitute for layer-specific width, gap,
     tip, enclosure, density, or process-window rules.
-  selection_status: "CANDIDATE_SELECTED_PENDING_LIGENTEC_PROJECT_CONFIRMATION"
+  selection_status: "SUPERSEDED_HISTORICAL_CANDIDATE_OPEN_PDK_WORKSTREAM_ACTIVE"
   latest_public_schedule_reviewed: "2026-12-22"
   next_listed_mpw_ln_run:
     run_id: "LGT-MPW-LN-10"
