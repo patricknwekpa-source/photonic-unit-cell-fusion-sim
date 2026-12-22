@@ -76,6 +76,8 @@ The pinned \`cross_sections/cross_sections.yaml\` defines \`strip_1550nm\` as a 
 
 The pinned official 1550 nm grating-coupler **GDS and YAML metadata** are now both fetched from the same pinned PDK commit and checked against their Git blob SHA-1 values. CI verifies the cell name/type, 203/0 and 204/0 polygon counts, the vertical SMF-28 fibre port, the 1550 nm TE00 strip_1550nm on-chip port, and the two instances in the candidate layout. The upstream geometry itself is copied unchanged; no grating teeth are redrawn.
 
+The port contract is recorded explicitly: `vertical_1` is at (-200.342, 0) µm, orientation 180°, width 10 µm, with a 13.7° cladding coupling angle and SMF-28 at 1550 nm; `o1` is at (0, 0) µm, orientation 0°, using the `strip_1550nm` TE00 mode. The generator derives its die-edge clearance guard from the pinned `vertical_1` coordinate and adds a 1 µm margin.
+
 A separate local-supermode screen uses the full-vector FEM straight-pair split at the nominal 0.5 µm edge gap and computes additional full-vector 2-D local straight-pair splits at increasing gaps. For an 80 µm radius, the local edge gap varies with tangent coordinate (y) as:
 
 - Adjacent equal-radius ring arcs: `g_rr(y) = g0 + 2(R - sqrt(R^2 - y^2))`.
