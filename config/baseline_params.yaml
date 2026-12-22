@@ -1,3 +1,13 @@
+fabrication_target:
+  foundry: "LIGENTEC"
+  offering: "MPW-LN"
+  silicon_nitride_platform: "AN800"
+  silicon_nitride_core_thickness_nm: 800
+  target_wavelength_nm: 1550.0
+  pdk_status: "NOT_ACQUIRED"
+  fabrication_ready: false
+  details: "See config/fabrication_target.yaml and docs/fabrication/LIGENTEC_MPW_LN_TARGET.md. This target selection does not qualify the current GDS."
+
 project:
   name: "Monolithic 1550 nm Slow-Light Time-Bin Photonic QPU"
   reference_wavelength_m: 1.55e-6
