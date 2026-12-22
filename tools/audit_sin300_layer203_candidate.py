@@ -89,12 +89,12 @@ def audit() -> dict[str, Any]:
     if not any(label.layer == 100 and label.texttype == 0 for label in top.labels):
         raise AssertionError("Candidate label is missing from information layer 100/0.")
 
-    ring_cell = master_lib.cell_dict.get("CROW_EIGHT_RING_ARRAY_CANDIDATE")
+    ring_cell = next((cell for cell in master_lib.cells if cell.name == "CROW_EIGHT_RING_ARRAY_CANDIDATE"), None)
     if ring_cell is None or len(ring_cell.references) != 8:
         count = -1 if ring_cell is None else len(ring_cell.references)
         raise AssertionError(f"Expected exactly 8 ring references, got {count}.")
 
-    gc_cell = master_lib.cell_dict.get("SiN300_1550nm_TE_strip_GC")
+    gc_cell = next((cell for cell in master_lib.cells if cell.name == "SiN300_1550nm_TE_strip_GC"), None)
     if gc_cell is None:
         raise AssertionError("Pinned CORNERSTONE grating-coupler reference cell missing.")
     if len(gc_cell.polygons) != 31:
