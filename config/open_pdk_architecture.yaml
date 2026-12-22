@@ -1,0 +1,105 @@
+# Step 2 architectural baseline for the open CORNERSTONE SiN300 route.
+# Values marked candidate are not yet optical-performance-validated.
+architecture:
+  id: "CROW_SIN300_THERMAL_TUNING_R0"
+  status: "ARCHITECTURE_CANDIDATE_NOT_MASK_RELEASE"
+  foundry: "CORNERSTONE"
+  platform: "SiN300"
+  mpw_call: "SiN 300nm MPW #14"
+  operating_wavelength_nm: 1550
+  polarisation: "TE"
+  photonic_function:
+    primary: "Eight-ring passive coupled-resonator optical waveguide (CROW)"
+    tuning: "Per-ring TiN thermal phase trim (static / quasi-static operating point)"
+    fast_time_bin_modulation: "External electro-optic modulation is required; this SiN300 mask does not provide a monolithic TFLN/RF modulator."
+    monolithic_tfln: false
+    on_chip_rf_modulator: false
+    qualification_note: >-
+      This architecture is a SiN resonator demonstrator with thermal trimming.
+      It must not be represented as a monolithic nanosecond-rate time-bin gate
+      or TFLN electro-optic quantum gate.
+  optical_geometry:
+    ring_count: 8
+    ring_centerline_radius_um: 80.0
+    ring_radius_basis: "CORNERSTONE MPW #14 1550 nm standard 90-degree bend component suggests 80 um radius; this is guidance, not an explicit ring-specific DRC rule."
+    waveguide_width_um: 1.2
+    pdk_cross_section: "strip_1550nm"
+    ring_to_ring_edge_gap_um: 0.5
+    bus_to_end_ring_edge_gap_um: 0.5
+    ring_pitch_um: 161.7
+    ring_outer_radius_um: 80.6
+    crow_array_span_um: 1293.1
+    coupling_status: "UNVALIDATED_INTENTIONAL_CLOSE_COUPLING"
+    coupling_model_target: null
+    required_simulation: "Eigenmode/supermode or FDTD-derived coupling coefficient for the exact 300 nm SiN, 1.2 um width, radius and gap."
+    waveguide_spacing_note: >-
+      The MPW #14 guide recommends 10 um separation to suppress unintended
+      coupling. The 0.5 um CROW gaps are deliberately close-coupled device
+      regions and require dedicated optical validation and foundry review.
+  io:
+    component: "SiN300nm_1550nm_TE_STRIP_Grating_Coupler"
+    use_official_component_geometry: true
+    grating_length_um: 200.0
+    grating_width_um: 10.0
+    period_um: 1.32
+    periods: 30
+    fill_factor: 0.5
+    fiber_coupling_angle_deg: [19.0, 20.0]
+    note: "Use the official MPW #14 standard component GDS; do not redraw the grating from its summary dimensions."
+  heater_design:
+    enabled: true
+    topology: "ONE_INDEPENDENT_TI_N_HEATER_PER_RESONATOR"
+    filament_layer: [39, 0]
+    contact_layer: [41, 0]
+    recommended_filament_width_um: 2.0
+    minimum_filament_width_um: 0.6
+    minimum_filament_spacing_um: 5.0
+    recommended_contact_overlap_um: 2.0
+    contact_minimum_width_um: 2.0
+    contact_minimum_spacing_um: 5.0
+    geometry_status: "NOT_LAID_OUT"
+    thermal_crosstalk_model: "NOT_AVAILABLE"
+    resistance_and_power_model: "NOT_AVAILABLE"
+    release_blocker: "Define a non-overlapping heater path and contact topology, then simulate thermal tuning range and adjacent-ring thermal crosstalk."
+  cladding:
+    nominal_top_cladding_thickness_um: 2.0
+    opening_layer: [22, 0]
+    minimum_opening_size_um: [20.0, 20.0]
+    geometry_status: "NOT_LAID_OUT"
+    note: "Do not remove oxide over resonators or heaters without an explicit process/performance reason."
+  gds:
+    manufacturing_grid_nm: 1
+    user_cell_area_mm: [11.47, 15.45]
+    expected_top_cell_pattern: "Cell0_[Name of Institution]"
+    top_cell_institution_name: null
+    planned_master_file: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING.gds"
+    planned_layer_exports:
+      - "gds/open_pdk_sin300/layer_203_sin_waveguides.gds"
+      - "gds/open_pdk_sin300/layer_204_sin_grating_features.gds"
+      - "gds/open_pdk_sin300/layer_39_tin_heaters.gds"
+      - "gds/open_pdk_sin300/layer_41_al_contacts.gds"
+      - "gds/open_pdk_sin300/layer_22_cladding_openings.gds"
+    informational_layers:
+      floorplan: [99, 0]
+      labels: [100, 0]
+  release:
+    architecture_frozen: false
+    ring_coupling_validated: false
+    thermal_heaters_validated: false
+    pdk_standard_components_integrated: false
+    mpw14_full_design_guidelines_checked: true
+    top_cell_institution_name_confirmed: false
+    gds_generated: false
+    foundry_pre_drc: "NOT_RUN"
+    foundry_full_drc: "NOT_RUN"
+    foundry_review: "NOT_REQUESTED"
+    fabrication_ready: false
+    blockers:
+      - "Validate 0.5 um ring-ring and bus-ring coupling using the actual SiN300 1550 nm cross-section."
+      - "Confirm whether CORNERSTONE accepts the intentional sub-10 um CROW coupler spacing and any relevant mask-fracturing effects."
+      - "Lay out eight independent 2 um TiN heater filaments and Al contacts with required clearances and overlap."
+      - "Model heater resistance, power, tuning range, thermal crosstalk and safe operating limits."
+      - "Integrate official MPW #14 grating-coupler and bend standard-component GDS cells."
+      - "Create the 20 um minimum cladding openings where required; do not assume a blanket open window."
+      - "Set the actual institution-based top-cell name and apply the GDS template/floorplan."
+      - "Run local KLayout pre-DRC, then obtain CORNERSTONE pre-submission review and full foundry DRC."
