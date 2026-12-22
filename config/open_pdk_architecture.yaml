@@ -109,7 +109,7 @@ architecture:
     top_cell_institution_name_confirmed: false
     gds_generated: true
     heater_reference_coupon_generated: true
-    foundry_pre_drc: "NOT_RUN"
+    foundry_pre_drc: "PUBLIC_PDK_PRE_DRC_IN_CI_REPORT; FOUNDRY_FULL_DRC_NOT_RUN"
     foundry_full_drc: "NOT_RUN"
     foundry_review: "NOT_REQUESTED"
     fabrication_ready: false

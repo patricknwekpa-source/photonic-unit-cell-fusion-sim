@@ -83,6 +83,14 @@ Still required:
 4. full circuit response validation against the intended resonance and coupling targets;
 5. optical loss assessment with the metal arcs included.
 
+## Local CORNERSTONE pre-DRC
+
+The pinned public PDK includes a KLayout DRC macro (`SiN300/drc_rules.lydrc`, Git blob SHA `76b2fece16f4ade23b0bf9a6acd532e4bd514b38` at PDK commit `8ee990c9cfe779afababc51a16a87ba64b7daee1`). CI downloads this exact macro at build time and runs it in KLayout batch mode against the combined optical + ring-heater master. The `.lyrdb` marker report is uploaded as a workflow artifact. The macro identifies itself as a **pre-DRC**; CORNERSTONE explicitly performs the full DRC after submission. A successful macro execution is not, by itself, proof that the report is clean, nor foundry approval.
+
+The current CI command is equivalent to:
+
+`klayout -b -rd input=<candidate.gds> -rd report=<pre_drc_report.lyrdb> -r <pinned drc_rules.lydrc>`.
+
 ## Generated outputs
 
 - Combined optical + eight-ring heater candidate: `gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_RING_HEATER_CANDIDATE.gds`
@@ -91,6 +99,7 @@ Still required:
 - Empty cladding-opening layer: `gds/open_pdk_sin300/layer_22_no_cladding_openings_by_design.gds`
 - Manifest: `gds/open_pdk_sin300/sin300_ring_heater_candidate_manifest.json`
 - Structural pre-audit: `gds/open_pdk_sin300/sin300_ring_heater_candidate_audit.json`
+- CORNERSTONE public-PDK pre-DRC marker database: `results/sin300_cornerstone_pre_drc.lyrdb` (CI artifact)
 - Electrical/thermal screening model: `results/sin300_heater_electrothermal_screen.json`
 - Optical calibration report: `results/sin300_crow_optical_calibration.json`
 

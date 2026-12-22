@@ -18,7 +18,7 @@ This is not the original bonded-TFLN/RF architecture. The SiN300 process has no 
 - **Electrical/thermal model:** a parameterized resistance and power estimate is provided with explicitly assumed TiN resistivity. Temperature rise and thermal crosstalk remain unset until an 8×8 thermal-impedance matrix is supplied from FEM or measurement.
 - **Optical model:** an ingestion tool maps even/odd supermode splitting to a coupled-mode rate. No coupling coefficient is inferred from the GDS gap alone.
 
-**Release status: NOT FABRICATION READY.** The candidate has not passed the foundry's KLayout pre-DRC, full DRC, optical qualification, thermal qualification, or foundry review. Its cell name is still institution-pending.
+**Release status: NOT FABRICATION READY.** CI runs the pinned public-PDK KLayout pre-DRC macro and uploads its marker database. That macro is a precheck only; full foundry DRC, optical qualification, thermal qualification, foundry design review and final cell naming remain open.
 
 ## Reproducible engineering checks
 

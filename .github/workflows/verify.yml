@@ -81,6 +81,23 @@ jobs:
           python tools/analyze_sin300_heater_electrothermal.py
           python tools/analyze_sin300_crow_supermodes.py
 
+      - name: Install KLayout batch DRC engine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y klayout
+      - name: Fetch pinned CORNERSTONE SiN300 pre-DRC macro
+        run: |
+          curl -fsSL \
+            https://raw.githubusercontent.com/cornerstone-uos/cornerstone-pdk/8ee990c9cfe779afababc51a16a87ba64b7daee1/SiN300/drc_rules.lydrc \
+            -o /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
+      - name: Run CORNERSTONE public-PDK pre-DRC on optical + heater candidate
+        run: |
+          mkdir -p results
+          klayout -b \
+            -rd input=gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_RING_HEATER_CANDIDATE.gds \
+            -rd report=results/sin300_cornerstone_pre_drc.lyrdb \
+            -r /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
+          test -s results/sin300_cornerstone_pre_drc.lyrdb
       - name: Upload SiN300 optical candidate GDS
         uses: actions/upload-artifact@v4
         with:
@@ -104,4 +121,5 @@ jobs:
             gds/open_pdk_sin300/sin300_ring_heater_candidate_audit.json
             results/sin300_heater_electrothermal_screen.json
             results/sin300_crow_optical_calibration.json
+            results/sin300_cornerstone_pre_drc.lyrdb
           if-no-files-found: error
