@@ -108,21 +108,24 @@ def export_layer(
     return len(tops[0].polygons)
 
 
-def load_inputs() -> tuple[dict[str, Any], dict[str, Any]]:
+def load_inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     process = yaml.safe_load(PROCESS_PATH.read_text(encoding="utf-8"))
-    arch = yaml.safe_load(ARCH_PATH.read_text(encoding="utf-8"))["architecture"]
+    architecture_document = yaml.safe_load(ARCH_PATH.read_text(encoding="utf-8"))
+    arch = architecture_document["architecture"]
+    # Coupon metadata is a top-level process addendum, separate from the
+    # architecture object. Keep the two configuration namespaces explicit.
+    coupon_settings = architecture_document["heater_reference_coupon"]
     if process["process"]["pdk_commit"] != UPSTREAM_COMMIT:
         raise RuntimeError("The process profile and heater component are not pinned to the same commit.")
     if not OPTICAL_MASTER.is_file():
         raise FileNotFoundError(
             f"Run tools/generate_sin300_layer203_candidate.py first: {OPTICAL_MASTER}"
         )
-    return process, arch
+    return process, arch, coupon_settings
 
 
 def build() -> dict[str, Any]:
-    process, arch = load_inputs()
-    settings = arch["heater_reference_coupon"]
+    process, arch, settings = load_inputs()
     count = int(settings["instances"])
     origin_x, origin_y = (float(v) for v in settings["origin_um"])
     bbox_gap = float(settings["minimum_bbox_gap_um"])
