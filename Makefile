@@ -1,4 +1,4 @@
-.PHONY: verify audit checks gds pdf experiments
+.PHONY: verify audit checks gds pdf experiments pdk-audit
 
 verify:
 	python verify.py
@@ -17,3 +17,6 @@ pdf:
 
 experiments:
 	python experiments/bench_fusion/analyze_fusion_data.py experiments/bench_fusion/synthetic_demo.csv
+
+pdk-audit:
+	bash tools/fetch_and_audit_sin300_pdk.sh
