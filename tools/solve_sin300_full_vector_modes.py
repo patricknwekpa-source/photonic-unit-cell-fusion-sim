@@ -55,10 +55,18 @@ def _index_at(section: dict[str, float], wavelength_nm: float) -> float:
     return float(np.interp(wavelength_nm, points[:, 0], points[:, 1]))
 
 
-def _mesh_and_basis(centres_um: list[float], optical: dict[str, Any]):
+def _mesh_and_basis(
+    centres_um: list[float],
+    optical: dict[str, Any],
+    *,
+    domain_um: tuple[float, float, float, float] = DOMAIN_UM,
+    core_mesh_um: float = CORE_MESH_UM,
+    outer_mesh_um: float = OUTER_MESH_UM,
+):
+    """Build a cross-section mesh with explicit, testable size controls."""
     width_um = float(optical["cross_section"]["core_width_um"])
     height_um = float(optical["cross_section"]["core_height_um"])
-    xmin, ymin, xmax, ymax = DOMAIN_UM
+    xmin, ymin, xmax, ymax = domain_um
     cores = [
         box(
             float(centre) - width_um / 2.0,
@@ -72,9 +80,9 @@ def _mesh_and_basis(centres_um: list[float], optical: dict[str, Any]):
     oxide = box(xmin, ymin, xmax, ymax)
     meshio_mesh = mesh_from_OrderedDict(
         {"core": core, "oxide": oxide},
-        resolutions={"core": {"resolution": CORE_MESH_UM, "distance": 0.9}},
-        default_resolution_min=CORE_MESH_UM,
-        default_resolution_max=OUTER_MESH_UM,
+        resolutions={"core": {"resolution": core_mesh_um, "distance": 0.9}},
+        default_resolution_min=core_mesh_um,
+        default_resolution_max=outer_mesh_um,
         filename=None,
     )
     mesh = from_meshio(meshio_mesh)
@@ -192,6 +200,92 @@ def run(optical: dict[str, Any]) -> dict[str, Any]:
     transfer_3db_um = np.pi / (4.0 * spatial_coupling_per_m) * 1e6
     transfer_full_um = np.pi / (2.0 * spatial_coupling_per_m) * 1e6
 
+    # Numerical sensitivity screen: refine the local core mesh once and enlarge
+    # the oxide window once. These checks do not replace substrate or 3-D device
+    # convergence, but expose whether the reported cross-section numbers are
+    # materially dependent on the initial mesh/window choices.
+    fine_core_mesh_um = 0.02
+    fine_single_basis, fine_single_nodes = _mesh_and_basis(
+        [0.0], optical, core_mesh_um=fine_core_mesh_um
+    )
+    fine_single_modes, _, _ = _solve_modes(
+        fine_single_basis, optical, wavelength_centre, mode_count=3
+    )
+    fine_single_neff = float(np.real(_te_modes(fine_single_modes, 1)[0].n_eff))
+
+    fine_pair_basis, fine_pair_nodes = _mesh_and_basis(
+        [-separation / 2.0, separation / 2.0],
+        optical,
+        core_mesh_um=fine_core_mesh_um,
+    )
+    fine_pair_modes, _, _ = _solve_modes(
+        fine_pair_basis, optical, wavelength_centre, mode_count=6
+    )
+    fine_pair_te = _te_modes(fine_pair_modes, 2)
+    fine_pair_neff = sorted(
+        [float(np.real(mode.n_eff)) for mode in fine_pair_te], reverse=True
+    )
+    fine_pair_delta_neff = fine_pair_neff[0] - fine_pair_neff[1]
+
+    expanded_domain_um = (-9.0, -8.0, 9.0, 8.0)
+    expanded_basis, expanded_nodes = _mesh_and_basis(
+        [0.0], optical, domain_um=expanded_domain_um
+    )
+    expanded_modes, _, _ = _solve_modes(
+        expanded_basis, optical, wavelength_centre, mode_count=3
+    )
+    expanded_domain_neff = float(
+        np.real(_te_modes(expanded_modes, 1)[0].n_eff)
+    )
+
+    def relative_change(candidate: float, reference: float) -> float:
+        return float(
+            abs(candidate - reference)
+            / max(abs(candidate), abs(reference), 1.0e-15)
+        )
+
+    relative_changes = {
+        "single_guide_neff_fine_mesh": relative_change(fine_single_neff, straight_neff),
+        "straight_pair_delta_neff_fine_mesh": relative_change(fine_pair_delta_neff, delta_neff),
+        "single_guide_neff_expanded_domain": relative_change(expanded_domain_neff, straight_neff),
+    }
+    convergence_tolerance = 0.01
+    convergence_pass = bool(
+        np.all(np.isfinite(list(relative_changes.values())))
+        and max(relative_changes.values()) <= convergence_tolerance
+    )
+    convergence_report = {
+        "status": "PASS_1_PERCENT_NUMERICAL_SCREEN" if convergence_pass else "REVIEW_NUMERICAL_SENSITIVITY",
+        "screen_pass": convergence_pass,
+        "relative_change_tolerance": convergence_tolerance,
+        "nominal": {
+            "core_mesh_target_um": CORE_MESH_UM,
+            "outer_mesh_target_um": OUTER_MESH_UM,
+            "domain_um": list(DOMAIN_UM),
+            "single_guide_neff": float(straight_neff),
+            "straight_pair_delta_neff": float(delta_neff),
+        },
+        "fine_mesh": {
+            "core_mesh_target_um": fine_core_mesh_um,
+            "outer_mesh_target_um": OUTER_MESH_UM,
+            "single_guide_node_count": int(fine_single_nodes),
+            "pair_node_count": int(fine_pair_nodes),
+            "single_guide_neff": fine_single_neff,
+            "straight_pair_delta_neff": float(fine_pair_delta_neff),
+        },
+        "expanded_domain": {
+            "domain_um": list(expanded_domain_um),
+            "single_guide_node_count": int(expanded_nodes),
+            "single_guide_neff": expanded_domain_neff,
+        },
+        "relative_changes": relative_changes,
+        "scope": (
+            "A 1% numerical sensitivity screen for local 2-D cross-section outputs only. "
+            "It does not establish a semi-infinite substrate boundary, finite curved "
+            "coupler accuracy, material accuracy, or fabrication qualification."
+        ),
+    }
+
     n_core_1550 = _index_at(optical["sin_refractive_index"], 1550.0)
     n_oxide_1550 = _index_at(optical["sio2_refractive_index"], 1550.0)
 
@@ -225,6 +319,7 @@ def run(optical: dict[str, Any]) -> dict[str, Any]:
                 "semi-infinite silicon substrate. Check domain-size convergence before use."
             ),
         },
+        "mesh_domain_convergence": convergence_report,
         "cross_section": {
             "core_width_um": float(cross["core_width_um"]),
             "core_height_um": float(cross["core_height_um"]),
