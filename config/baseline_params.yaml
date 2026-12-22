@@ -1,15 +1,21 @@
 fabrication_target:
-  foundry: "LIGENTEC"
-  offering: "MPW-LN"
-  silicon_nitride_platform: "AN800"
-  silicon_nitride_core_thickness_nm: 800
+  foundry: "CORNERSTONE"
+  offering: "SiN 300nm MPW #14"
+  silicon_nitride_platform: "SiN300"
+  silicon_nitride_core_thickness_nm: 300
   target_wavelength_nm: 1550.0
-  pdk_status: "NOT_ACQUIRED"
+  pdk_status: "PUBLIC_OPEN_PDK_PINNED"
+  pdk_commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+  architecture: "CROW_SIN300_THERMAL_TUNING_R0"
+  monolithic_tfln: false
+  on_chip_rf_modulator: false
   fabrication_ready: false
-  details: "See config/fabrication_target.yaml and docs/fabrication/LIGENTEC_MPW_LN_TARGET.md. This target selection does not qualify the current GDS."
+  details: "Selected open/no-NDA photonics route. This is an eight-ring SiN demonstrator with planned quasi-static TiN thermal trimming, not the original monolithic TFLN electro-optic time-bin gate. See config/open_pdk_target.yaml and config/open_pdk_architecture.yaml."
 
 project:
-  name: "Monolithic 1550 nm Slow-Light Time-Bin Photonic QPU"
+  name: "Open 1550 nm SiN CROW Thermal-Tuning Demonstrator"
+  original_design_goal: "Monolithic slow-light time-bin photonic QPU with TFLN electro-optic functionality; not preserved by the selected SiN300 process."
+  active_architecture_note: "The open-PDK branch is passive SiN with quasi-static TiN thermal trim. It must not be reported as an integrated fast time-bin gate or a completed QPU."
   reference_wavelength_m: 1.55e-6
   time_bin_separation_s: 2.0e-9
   speed_of_light_m_s: 299792458.0
@@ -71,7 +77,7 @@ crow_circuit:
   physical:
     reference_wavelength_m: 1.55e-6
     time_bin_separation_s: 2.0e-9
-    ring_radius_m: 1.00047e-5
+    ring_radius_m: 1.00047e-5 # LEGACY 10 um model value; not aligned to the SiN300 R=80 um candidate.
     ring_count: 8
     effective_index: 1.8
     unloaded_group_index: 1.95
@@ -93,11 +99,11 @@ crow_circuit:
     plot: "step2_sax_crow_sweep.png"
     summary: "step2_sax_crow_sweep_summary.json"
     plot_dpi: 300
-  note: "Nearest-neighbor coupled-mode/SAX model; SiN-only propagation loss is assumed."
+  note: "LEGACY model pending rebaseline: its 10 um ring radius does not match the SiN300 candidate R=80 um; do not use its outputs to qualify the open-PDK candidate until recalibrated."
 
 initial_layout_baseline:
-  name: "Illustrative 6-ring CROW unit-cell buffer footprint"
-  status: "INITIAL LAYOUT BASELINE - ILLUSTRATIVE, NOT FABRICATION READY"
+  name: "Legacy illustrative 6-ring CROW geometry (superseded by open_pdk_architecture.yaml)"
+  status: "SUPERSEDED LEGACY PRE-PDK GEOMETRY - DO NOT USE FOR SIN300 MASK RELEASE"
   reference_wavelength_nm: 1550.0
   ring_count: 6
   units: "um"
@@ -159,6 +165,7 @@ initial_layout_baseline:
     - "The centered six-ring row, two bus guides, continuous TFLN placeholder, and electrode placeholders are located within the buffer footprint; no foundry design rules were supplied."
     - "The existing crow_circuit simulation baseline remains at 8 rings; this layout baseline does not alter it."
     - "These GDS files do not establish optical coupling, cross-layer clearance, mask compliance, or fabrication readiness."
+    - "This legacy 6-ring, 10 um radius, 0.8 um geometry is superseded; the active SiN300 candidate is defined in config/open_pdk_architecture.yaml and must be simulated separately."
 
 quantum_gate:
   physical:

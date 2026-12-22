@@ -58,6 +58,9 @@ architecture:
     contact_minimum_width_um: 2.0
     contact_minimum_spacing_um: 5.0
     geometry_status: "NOT_LAID_OUT"
+    reference_coupon_status: "OFFICIAL_REFERENCE_COUPON_ONLY_NOT_PER_RING_HEATER"
+    reference_component_filament_width_um: 0.9
+    reference_component_git_blob_sha: "354dbeae9cbbf9a6c99065137fc5b3db0259448d"
     thermal_crosstalk_model: "NOT_AVAILABLE"
     resistance_and_power_model: "NOT_AVAILABLE"
     release_blocker: "Define a non-overlapping heater path and contact topology, then simulate thermal tuning range and adjacent-ring thermal crosstalk."
@@ -72,7 +75,7 @@ architecture:
     user_cell_area_mm: [11.47, 15.45]
     expected_top_cell_pattern: "Cell0_[Name of Institution]"
     top_cell_institution_name: null
-    planned_master_file: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING.gds"
+    planned_master_file: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_HEATER_TEST_CANDIDATE.gds"
     planned_layer_exports:
       - "gds/open_pdk_sin300/layer_203_sin_waveguides.gds"
       - "gds/open_pdk_sin300/layer_204_sin_grating_features.gds"
@@ -90,6 +93,7 @@ architecture:
     mpw14_full_design_guidelines_checked: true
     top_cell_institution_name_confirmed: false
     gds_generated: false
+    heater_reference_coupon_generated: true
     foundry_pre_drc: "NOT_RUN"
     foundry_full_drc: "NOT_RUN"
     foundry_review: "NOT_REQUESTED"
@@ -97,7 +101,9 @@ architecture:
     blockers:
       - "Validate 0.5 um ring-ring and bus-ring coupling using the actual SiN300 1550 nm cross-section."
       - "Confirm whether CORNERSTONE accepts the intentional sub-10 um CROW coupler spacing and any relevant mask-fracturing effects."
-      - "Lay out eight independent 2 um TiN heater filaments and Al contacts with required clearances and overlap."
+      - "Resolve the 0.9 um official reference heater filament versus the 2.0 um MPW #14 recommended width with CORNERSTONE."
+      - "Design and validate eight independent curved TiN ring heaters and Al contacts; the straight reference coupon is not per-ring heater geometry."
+      - "Rebaseline and revalidate the SAX model: its current 10 um ring radius differs from the SiN300 R=80 um candidate."
       - "Model heater resistance, power, tuning range, thermal crosstalk and safe operating limits."
       - "Integrate official MPW #14 grating-coupler and bend standard-component GDS cells."
       - "Create the 20 um minimum cladding openings where required; do not assume a blanket open window."
@@ -125,4 +131,39 @@ mask_candidate_generation:
   optical_coupling_validation: "NOT_RUN"
   foundry_pre_drc: "NOT_RUN"
   foundry_full_drc: "NOT_RUN"
+  fabrication_ready: false
+
+heater_reference_coupon:
+  status: "OFFICIAL_REFERENCE_COMPONENT_TEST_COUPON_ONLY"
+  generator: "tools/generate_sin300_heater_test_coupon.py"
+  auditor: "tools/audit_sin300_heater_test_coupon.py"
+  upstream_source:
+    repository: "https://github.com/cornerstone-uos/cornerstone-pdk"
+    commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+    path: "SiN300/components/Heater.gds"
+    git_blob_sha: "354dbeae9cbbf9a6c99065137fc5b3db0259448d"
+    metadata_path: "SiN300/components/Heater.yaml"
+    metadata_blob_sha: "76480c5bef340d0ac64f11ab0aa88ff9bf86f6a7"
+  layer_39_tin_filament:
+    official_reference_polygon_count: 1
+    observed_straight_width_um: 0.9
+    hard_minimum_width_um: 0.6
+    mpw14_recommended_width_um: 2.0
+  layer_41_al_contacts:
+    official_reference_polygon_count: 2
+    minimum_width_um: 2.0
+    minimum_spacing_um: 5.0
+  coupon:
+    instances: 8
+    origin_um: [500.0, 500.0]
+    minimum_bbox_gap_um: 50.0
+    purpose: "Standalone process characterization only; not coupled to CROW rings."
+  outputs:
+    combined_master: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_HEATER_TEST_CANDIDATE.gds"
+    layer_39: "gds/open_pdk_sin300/layer_39_tin_heater_test_coupons_candidate.gds"
+    layer_41: "gds/open_pdk_sin300/layer_41_al_contact_test_coupons_candidate.gds"
+    manifest: "gds/open_pdk_sin300/sin300_heater_test_coupon_manifest.json"
+    audit: "gds/open_pdk_sin300/sin300_heater_test_coupon_audit.json"
+  electrical_thermal_validation: "NOT_RUN"
+  per_ring_heater_geometry: "NOT_LAID_OUT"
   fabrication_ready: false
