@@ -103,3 +103,26 @@ architecture:
       - "Create the 20 um minimum cladding openings where required; do not assume a blanket open window."
       - "Set the actual institution-based top-cell name and apply the GDS template/floorplan."
       - "Run local KLayout pre-DRC, then obtain CORNERSTONE pre-submission review and full foundry DRC."
+
+mask_candidate_generation:
+  status: "STEP3_OPTICAL_ONLY_CANDIDATE"
+  generator: "tools/generate_sin300_layer203_candidate.py"
+  auditor: "tools/audit_sin300_layer203_candidate.py"
+  upstream_standard_component:
+    repository: "https://github.com/cornerstone-uos/cornerstone-pdk"
+    commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+    path: "SiN300/components/SiN300_1550nm_TE_strip_GC.gds"
+    git_blob_sha: "0be67914a4907d61f5765d9fce91ec383782cd35"
+  generated_candidate_outputs:
+    master: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_CANDIDATE.gds"
+    layer_203: "gds/open_pdk_sin300/layer_203_sin_waveguides_candidate.gds"
+    layer_204: "gds/open_pdk_sin300/layer_204_grating_features_candidate.gds"
+    manifest: "gds/open_pdk_sin300/sin300_optical_candidate_manifest.json"
+  layer_scope:
+    included: [[203, 0], [204, 0], [99, 0], [100, 0]]
+    excluded_pending_engineering: [[39, 0], [41, 0], [22, 0]]
+  manufacturing_grid_nm: 1
+  optical_coupling_validation: "NOT_RUN"
+  foundry_pre_drc: "NOT_RUN"
+  foundry_full_drc: "NOT_RUN"
+  fabrication_ready: false
