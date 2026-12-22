@@ -53,3 +53,9 @@ The GitHub Actions workflow runs these checks, invokes the pinned public CORNERS
 The public PDK does not supply the custom ring heater's contact resistance, current-density limit, thermal-impedance matrix, exact thermo-optic coefficient, or metal-induced optical loss. The optical couplings at the intentional 0.5 µm gaps require eigenmode/supermode or FDTD extraction using the actual SiN300 cross-section. CORNERSTONE must review the custom layout, cladding-window decision, and final top-cell/GDS template, then perform its own design-rule checks.
 
 The MPW #14 live call currently lists a sign-up deadline of 20 January 2027 and a design-submission deadline of 17 February 2027 (both 23:59 UK time); confirm the schedule and costs directly with CORNERSTONE.
+
+## PDK selection and layer-by-layer audit
+
+The active photonic mask target is the pinned CORNERSTONE 300 nm SiN PDK. SKY130 and GF180MCU are open-source **CMOS electronics** PDKs, not drop-in SiN photonics processes; they may only be considered for a separate controller ASIC. SiEPIC EBeam is a separate silicon-photonics platform and would require an intentional process migration. See `docs/fabrication/PDK_SELECTION_AND_LAYER_QUALIFICATION.md` and `config/pdk_landscape.yaml`.
+
+Run the pinned source-to-layer contract audit with `bash tools/fetch_and_audit_sin300_pdk.sh`. It verifies source Git blob hashes, all process layer IDs/names, the KLayout layer map, DRC macro layer references, the physical stack and the 1550 nm optical cross-section. A source-contract pass is not a GDS DRC or fabrication approval. The audit deliberately reports the layer-100 label-rule conflict for foundry clarification.
