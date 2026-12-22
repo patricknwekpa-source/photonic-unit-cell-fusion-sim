@@ -79,7 +79,6 @@ def local_supermode_samples(
         }
     ]
 
-    materials = yaml.safe_load(MATERIALS_PATH.read_text(encoding="utf-8"))
     for gap_um in sample_gaps_um[1:]:
         separation_um = width_um + float(gap_um)
         basis, node_count = optical_solver._mesh_and_basis(
@@ -124,6 +123,8 @@ def integrate_finite_coupler(
     wavelength_nm: float,
     integration_points: int,
     kind: str,
+    monotonic_relative_tolerance: float,
+    acceptable_tail_upper_bound_fraction: float,
 ) -> dict[str, Any]:
     gaps = np.asarray([float(item["edge_gap_um"]) for item in samples], dtype=float)
     delta = np.asarray([float(item["delta_neff"]) for item in samples], dtype=float)
@@ -133,7 +134,7 @@ def integrate_finite_coupler(
         raise ValueError("All sampled supermode splits must be finite and positive.")
 
     relative_steps = np.diff(delta) / delta[:-1]
-    monotonic = bool(np.all(relative_steps <= 0.05))
+    monotonic = bool(np.all(relative_steps <= float(monotonic_relative_tolerance)))
     lambda_m = float(wavelength_nm) * 1.0e-9
     kappa_per_m = np.pi * delta / lambda_m
     max_gap_um = float(gaps[-1])
@@ -154,7 +155,7 @@ def integrate_finite_coupler(
     effective_interaction_length_um = float(theta_rad / peak_kappa * 1.0e6)
     average_kappa_per_m = float(theta_rad / (2.0 * y_cut_um * 1.0e-6))
     ideal_lossless_cross_power = float(math.sin(theta_rad) ** 2)
-    passes_tail = tail_fraction <= 0.05
+    passes_tail = tail_fraction <= float(acceptable_tail_upper_bound_fraction)
     status = (
         "LOCAL_SUPERMODE_CURVED_GAP_SCREEN_PASS"
         if monotonic and passes_tail
@@ -168,6 +169,8 @@ def integrate_finite_coupler(
         "maximum_fem_gap_um": max_gap_um,
         "integration_half_length_um": float(y_cut_um),
         "integration_points": int(integration_points),
+        "monotonic_relative_tolerance": float(monotonic_relative_tolerance),
+        "acceptable_tail_upper_bound_fraction": float(acceptable_tail_upper_bound_fraction),
         "coupling_phase_integral_rad": theta_rad,
         "peak_local_coupling_coefficient_per_m": peak_kappa,
         "mean_coupling_coefficient_over_integral_window_per_m": average_kappa_per_m,
@@ -175,8 +178,8 @@ def integrate_finite_coupler(
         "ideal_lossless_cross_power_fraction": ideal_lossless_cross_power,
         "tail_upper_bound_rad_conditional_on_monotonic_decay": tail_upper_bound_rad,
         "tail_upper_bound_fraction_conditional_on_monotonic_decay": tail_fraction,
-        "local_supermode_split_monotonic_with_5pct_tolerance": monotonic,
-        "tail_bound_within_5pct": passes_tail,
+        "local_supermode_split_monotonic_with_configured_tolerance": monotonic,
+        "tail_bound_within_configured_fraction": passes_tail,
         "interpretation": (
             "Adiabatic local-supermode, lossless two-guide coupled-mode screen. "
             "Cross power is sin^2(integral(kappa ds)); it is not a full 3-D curved-coupler S-matrix."
@@ -222,6 +225,8 @@ def build_report() -> dict[str, Any]:
             wavelength_nm=wavelength_nm,
             integration_points=int(screen["integration_points"]),
             kind=kind,
+            monotonic_relative_tolerance=float(screen["monotonic_relative_tolerance"]),
+            acceptable_tail_upper_bound_fraction=float(screen["acceptable_tail_upper_bound_fraction"]),
         )
         for kind in ("ring_ring", "bus_ring")
     }
