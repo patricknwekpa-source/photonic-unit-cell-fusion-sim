@@ -3,10 +3,15 @@
 
 A PASS from tools/gds_audit.py only means that the repository's internal
 geometry checks passed. It is not foundry DRC, LVS, or fabrication approval.
+
+Use --require-ready in a release/tape-out gate. The default mode is advisory so
+the exploratory repository CI can stay green while the proprietary PDK is not
+yet available.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any
@@ -18,7 +23,8 @@ CONFIG = ROOT / "config" / "fabrication_target.yaml"
 GEOMETRY_AUDIT = ROOT / "results" / "gds_audit.json"
 OUTPUT = ROOT / "results" / "fabrication_readiness.json"
 
-REQUIRED_EVIDENCE = (
+REQUIRED_PDK_EVIDENCE = (
+    "written_run_confirmation",
     "pdk_version",
     "source_package",
     "layer_map_file",
@@ -33,32 +39,40 @@ REQUIRED_EVIDENCE = (
 
 
 def nonempty(value: Any) -> bool:
+    """Return True only for a non-null, non-blank evidence reference."""
     return value is not None and str(value).strip() != ""
 
 
-def main() -> int:
-    config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+def evaluate_readiness(config: dict[str, Any], geometry_audit: dict[str, Any] | None) -> dict[str, Any]:
+    """Evaluate every release prerequisite without treating internal audit as DRC."""
     target = config["target"]
     pdk = config["pdk_access"]
     qualification = config["qualification"]
-
     blockers: list[str] = []
+
     if pdk.get("status") != "ACQUIRED":
         blockers.append("Licensed foundry PDK has not been acquired.")
 
-    for key in REQUIRED_EVIDENCE:
+    for key in REQUIRED_PDK_EVIDENCE:
         if not nonempty(pdk.get(key)):
             blockers.append(f"Missing PDK evidence: pdk_access.{key}")
 
     geometry_status = "NOT_RUN"
-    if GEOMETRY_AUDIT.exists():
-        audit = json.loads(GEOMETRY_AUDIT.read_text(encoding="utf-8"))
-        geometry_status = str(audit.get("status", "UNKNOWN"))
+    if geometry_audit is None:
+        blockers.append("Internal geometry audit report is missing.")
+    else:
+        geometry_status = str(geometry_audit.get("status", "UNKNOWN"))
         if geometry_status != "PASS":
             blockers.append("Internal geometry audit is absent or not PASS.")
-    else:
-        blockers.append("Internal geometry audit report is missing.")
 
+    if qualification.get("layout_mapped_to_pdk") is not True:
+        blockers.append("Final layout has not been mapped to the licensed PDK layer map.")
+    if qualification.get("pdk_approved_tfln_and_rf_components_used") is not True:
+        blockers.append("TFLN transitions and RF structures are not confirmed PDK-approved.")
+    if qualification.get("final_five_gds_regenerated") is not True:
+        blockers.append("The five final PDK-mapped GDS deliverables have not been regenerated.")
+    if qualification.get("final_gds_checksums_recorded") is not True:
+        blockers.append("Checksums for the five final GDS deliverables have not been recorded.")
     if qualification.get("foundry_drc") != "PASS":
         blockers.append("Foundry DRC has not been recorded as PASS.")
     if qualification.get("lvs_or_connectivity") not in {
@@ -71,13 +85,14 @@ def main() -> int:
     if qualification.get("foundry_review") != "APPROVED":
         blockers.append("Foundry review/approval has not been recorded.")
 
-    report = {
+    return {
         "status": "FABRICATION_READY" if not blockers else "BLOCKED",
         "fabrication_ready": not blockers,
         "foundry": target["foundry"],
         "offering": target["offering"],
         "silicon_nitride_platform": target["silicon_nitride_platform"],
         "target_wavelength_nm": target["target_wavelength_nm"],
+        "next_listed_mpw_ln_run": target.get("next_listed_mpw_ln_run"),
         "internal_geometry_audit": geometry_status,
         "foundry_drc": qualification.get("foundry_drc", "NOT_RUN"),
         "lvs_or_connectivity": qualification.get("lvs_or_connectivity", "NOT_RUN"),
@@ -89,12 +104,34 @@ def main() -> int:
         ),
     }
 
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--require-ready",
+        action="store_true",
+        help="Return exit code 2 when any fabrication release prerequisite is missing.",
+    )
+    args = parser.parse_args(argv)
+
+    config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    audit = (
+        json.loads(GEOMETRY_AUDIT.read_text(encoding="utf-8"))
+        if GEOMETRY_AUDIT.exists()
+        else None
+    )
+    report = evaluate_readiness(config, audit)
+
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    OUTPUT.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
     print(f"Fabrication readiness: {report['status']}")
-    print(f"Internal geometry audit: {geometry_status} (not foundry DRC)")
-    for blocker in blockers:
+    print(f"Internal geometry audit: {report['internal_geometry_audit']} (not foundry DRC)")
+    for blocker in report["blockers"]:
         print(f"BLOCKER: {blocker}")
+
+    if args.require_ready and not report["fabrication_ready"]:
+        print("RELEASE DENIED: fabrication qualification is incomplete.")
+        return 2
     return 0
 
 
