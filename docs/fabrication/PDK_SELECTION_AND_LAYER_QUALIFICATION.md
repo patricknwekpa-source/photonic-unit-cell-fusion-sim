@@ -78,10 +78,10 @@ The pinned official 1550 nm grating-coupler **GDS and YAML metadata** are now bo
 
 A separate local-supermode screen uses the full-vector FEM straight-pair split at the nominal 0.5 µm edge gap and computes additional full-vector 2-D local straight-pair splits at increasing gaps. For an 80 µm radius, the local edge gap varies with tangent coordinate (y) as:
 
-- Adjacent equal-radius ring arcs: (g_{rr}(y)=g_0+2(R-\sqrt{R^2-y^2})).
-- Straight bus tangent to a ring: (g_{br}(y)=g_0+(R-\sqrt{R^2-y^2})).
+- Adjacent equal-radius ring arcs: `g_rr(y) = g0 + 2(R - sqrt(R^2 - y^2))`.
+- Straight bus tangent to a ring: `g_br(y) = g0 + (R - sqrt(R^2 - y^2))`.
 
-The local supermode splitting gives \\(\kappa(y)=\pi\,\Delta n_{eff}(g(y))/\lambda\\); the adiabatic, lossless two-guide approximation integrates this as \\(P_{cross}=\sin^2(\int\kappa(y)\,dy)\\). The report records the sampled local gaps, phase integral, ideal cross-power fraction and a conditional upper bound for the omitted weak-coupling tails.
+The local supermode splitting gives `kappa(y) = pi * delta_neff(g(y)) / lambda`; the adiabatic, lossless two-guide approximation integrates this as `P_cross = sin^2(integral(kappa(y) dy))`. The report records the sampled local gaps, phase integral, ideal cross-power fraction and a conditional upper bound for the omitted weak-coupling tails.
 
 **This is a reduced screening model, not a full curved-device Maxwell solution.** It uses straight local cross-sections and omits curvature-induced mode deformation, bend radiation, back-reflection, metal absorption, sidewall disorder and the finite silicon-substrate boundary. It must not be used to populate the CROW SAX coupling rates. A full-wave 3-D curved-coupler S-matrix or measured coupling test coupon remains a release blocker.
 
