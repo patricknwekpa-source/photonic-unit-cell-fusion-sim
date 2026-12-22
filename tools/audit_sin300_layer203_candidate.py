@@ -86,6 +86,16 @@ def audit() -> dict[str, Any]:
 
     all_polygons = [polygon for values in specs.values() for polygon in values]
     require_grid(all_polygons, GRID_UM)
+
+    reported_counts = manifest["polygon_counts"]
+    actual_counts = {
+        "layer_203_0": len(specs[(203, 0)]),
+        "layer_204_0": len(specs[(204, 0)]),
+    }
+    if reported_counts != actual_counts:
+        raise AssertionError(
+            f"Manifest polygon counts differ from master GDS: {reported_counts} != {actual_counts}"
+        )
     if not any(label.layer == 100 and label.texttype == 0 for label in top.labels):
         raise AssertionError("Candidate label is missing from information layer 100/0.")
 

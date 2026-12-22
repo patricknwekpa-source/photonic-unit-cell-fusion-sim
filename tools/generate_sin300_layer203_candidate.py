@@ -136,7 +136,14 @@ def export_layer(
         raise RuntimeError(f"No polygons found for layer {layer}/{datatype}.")
     cell.add(*selected)
     library.write_gds(output_path)
-    return len(selected)
+
+    # Count the actual GDS boundaries after serialization. A hierarchical
+    # reference may expand into more boundaries than the in-memory source list.
+    roundtrip = gdstk.read_gds(output_path)
+    roundtrip_tops = roundtrip.top_level()
+    if len(roundtrip_tops) != 1:
+        raise RuntimeError(f"{output_path.name}: expected one exported top cell.")
+    return len(roundtrip_tops[0].polygons)
 
 
 def load_settings() -> tuple[dict, dict]:
