@@ -36,36 +36,39 @@ OUTPUT_PATH = ROOT / "results" / "sin300_femwell_thermal_cross_section.json"
 
 
 def build_thermal_mesh() -> Any:
-    """Build a cross-section mesh; geometry is specified in SI and meshed in um."""
-    x_half_m = 10.0e-6
-    y_bottom_m = -20.0e-6
-    heater_bottom_m = 2.3e-6
-    heater_top_m = 2.52e-6
+    """Build the thermal mesh with micrometre-valued coordinates.
+
+    FEMwell's Gmsh geometry tracker uses an absolute coordinate tolerance, so
+    this function must supply geometry in um (not SI metres) at this scale.
+    """
+    x_half_um = 10.0
+    y_bottom_um = -20.0
+    heater_bottom_um = 2.3
+    heater_top_um = 2.52
 
     shapes: OrderedDict[str, Any] = OrderedDict()
-    shapes["bottom"] = LineString([(-x_half_m, y_bottom_m), (x_half_m, y_bottom_m)])
-    shapes["core"] = box(-0.6e-6, 0.0, 0.6e-6, 0.3e-6)
-    # The top-surface heater is placed 3 um radially inward from the optical guide.
-    shapes["heater"] = box(-4.0e-6, heater_bottom_m, -2.0e-6, heater_top_m)
-    shapes["oxide_top"] = box(-x_half_m, 0.0, x_half_m, heater_bottom_m)
-    shapes["oxide_box"] = box(-x_half_m, -3.0e-6, x_half_m, 0.0)
-    shapes["silicon_substrate"] = box(-x_half_m, y_bottom_m, x_half_m, -3.0e-6)
+    shapes["bottom"] = LineString([(-x_half_um, y_bottom_um), (x_half_um, y_bottom_um)])
+    shapes["core"] = box(-0.6, 0.0, 0.6, 0.3)
+    # Heater lies 3 um inward from the optical guide's centreline.
+    shapes["heater"] = box(-4.0, heater_bottom_um, -2.0, heater_top_um)
+    shapes["oxide_top"] = box(-x_half_um, 0.0, x_half_um, heater_bottom_um)
+    shapes["oxide_box"] = box(-x_half_um, -3.0, x_half_um, 0.0)
+    shapes["silicon_substrate"] = box(-x_half_um, y_bottom_um, x_half_um, -3.0)
 
     resolutions = {
-        "core": {"resolution": 0.04e-6, "distance": 1.0e-6},
-        "heater": {"resolution": 0.04e-6, "distance": 1.0e-6},
-        "oxide_top": {"resolution": 0.25e-6, "distance": 1.0e-6},
-        "oxide_box": {"resolution": 0.5e-6, "distance": 1.0e-6},
+        "core": {"resolution": 0.04, "distance": 1.0},
+        "heater": {"resolution": 0.04, "distance": 1.0},
+        "oxide_top": {"resolution": 0.25, "distance": 1.0},
+        "oxide_box": {"resolution": 0.5, "distance": 1.0},
     }
     mesh_io = mesh_from_OrderedDict(
         shapes,
         resolutions,
-        default_resolution_min=0.025e-6,
-        default_resolution_max=0.8e-6,
-        mesh_scaling_factor=1.0e6,
+        default_resolution_min=0.025,
+        default_resolution_max=0.8,
+        mesh_scaling_factor=1.0,
     )
     return from_meshio(mesh_io)
-
 
 def mean_temperature_on_region(
     basis0: Any, temperature_p0: np.ndarray, region: str
