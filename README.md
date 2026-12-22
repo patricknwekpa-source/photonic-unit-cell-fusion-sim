@@ -16,8 +16,8 @@ This is not the original bonded-TFLN/RF architecture. The SiN300 process has no 
 - **Heaters:** eight preliminary 2.0 µm-wide TiN arc heaters on layer 39/0, with 16 layer-41/0 Al contact pads. The leads route inward to avoid crossing the optical ring. Geometry checks are not thermal or optical qualification.
 - **Cladding:** layer 22/0 is intentionally empty in the current candidate. MPW #14 warns that dense waveguide gaps below 600 nm inside opening windows are susceptible to undercuts; the design currently retains the nominal 2 µm SiO2 top cladding pending foundry review.
 - **Electrical model:** TiN resistance and power are reported across 80–400 µΩ·cm literature scenarios. These are process-dependent literature values, not CORNERSTONE specifications; contact resistance and safe drive limits remain unknown.
-- **Thermal model:** a 2-D layered line-source calculation gives a nominal 8×8 screening matrix with ~40.9% mean modeled neighboring-ring contribution and ~385 mW/π-equivalent power. Those are warning-level estimates, not foundry data; the model omits full 3-D geometry, leads/pads, interface resistance and package boundaries.
-- **Optical model:** a scalar TE-like Helmholtz solver uses the pinned PDK SiN/SiO₂ refractive-index tables to screen a strip mode and straight parallel-guide supermodes. It does not solve curved-ring or bus-ring coupling, full-vector fields, or metal absorption. Actual CROW supermode ingestion still requires ring-mode-solver data.
+- **Thermal model:** a reduced 2-D layered line-source calculation gives a screening 8×8 matrix with ~40.9% mean modeled neighboring-ring contribution. An additional optional FEMwell 2-D heater cross-section solver is now included; it is not a 3-D array crosstalk model. Neither model is foundry data.
+- **Optical model:** a pinned-PDK scalar screen is retained for regression. An optional FEMwell full-vector 2-D solver additionally calculates the straight strip mode, straight parallel-pair supermodes and a radius-aware single-bend mode. It still does not calculate curved ring-ring or bus-ring coupling or metal absorption.
 
 **Release status: NOT FABRICATION READY.** CI runs the pinned public-PDK KLayout pre-DRC macro and uploads its marker database. That macro is a precheck only; full foundry DRC, optical qualification, thermal qualification, foundry design review and final cell naming remain open.
 
@@ -42,7 +42,12 @@ The GitHub Actions workflow runs these checks, invokes the pinned public CORNERS
 - `tools/solve_sin300_scalar_modes.py`: scalar TE-like strip and straight-pair mode screen.
 - `tools/analyze_sin300_thermal_line_source.py`: reduced 2-D layered thermal/crosstalk screen.
 - `tools/analyze_sin300_crow_supermodes.py`: extraction from actual supermode-frequency data and eight-ring coupled-mode matrix analysis.
+- `tools/femwell/run_sin300_femwell_validation.py`: optional full-vector 2-D optical mode and FEM thermal cross-section solver (GPL-3.0 adapter).
 - `docs/fabrication/CORNERSTONE_SIN300_STEP5_RING_HEATERS_AND_CLADDING.md`: engineering assumptions, geometry and remaining qualification steps.
+
+## Optional full-vector FEM validation
+
+The optional FEMwell adapter is pinned to upstream commit `be2c54763f6215757fd2dac543c9385a82ca5b26`. FEMwell is GPL-3.0; its solver adapter and license are isolated under `tools/femwell/`, while the remainder of this repository retains its MIT license. Install `libglu1-mesa`, then `python -m pip install -r requirements-femwell.txt`, and run `python tools/femwell/run_sin300_femwell_validation.py`. It computes full-vector cross-sectional modes and a 2-D thermal heater cross-section, not a 3-D ring-array simulation.
 
 ## External sign-off still required
 

@@ -1,0 +1,4 @@
+# Optional open-source FEM solver for SiN300 cross-section validation.
+# FEMwell is pinned to a public Git commit for reproducibility.
+# Upstream FEMwell is licensed GPL-3.0; see tools/femwell/LICENSE.
+femwell @ git+https://github.com/HelgeGehring/femwell.git@be2c54763f6215757fd2dac543c9385a82ca5b26

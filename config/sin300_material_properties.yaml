@@ -46,6 +46,9 @@ thermal:
   sin_k_w_mk_range: [0.15, 30.0]
   silicon_k_w_mk_nominal: 148.0
   silicon_k_w_mk_range: [130.0, 160.0]
+  tin_k_w_mk_nominal: 28.0
+  tin_k_w_mk_range: [10.0, 30.0]
+  tin_thermal_conductivity_provenance: "FEMwell TOPS example uses 28 W/mK; retained only as an external scenario, not a CORNERSTONE TiN specification."
   substrate_sink_depth_um: 500.0
   top_oxide_thickness_um: 2.0
   sin_thickness_um: 0.3
