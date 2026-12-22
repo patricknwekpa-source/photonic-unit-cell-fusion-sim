@@ -26,7 +26,7 @@ class OpenPdkCompatibilityTests(unittest.TestCase):
         self.assertEqual(report["status"], "BLOCKED")
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(statuses["taper_tip"], "FAIL")
-        self.assertEqual(statuses["ring_bend_radius"], "FAIL")
+        self.assertEqual(statuses["ring_bend_radius_reference"], "MISMATCH")
         self.assertEqual(statuses["tfln_layer"], "UNSUPPORTED")
         self.assertEqual(statuses["rf_electrodes"], "UNSUPPORTED")
 
