@@ -59,3 +59,8 @@ The MPW #14 live call currently lists a sign-up deadline of 20 January 2027 and 
 The active photonic mask target is the pinned CORNERSTONE 300 nm SiN PDK. SKY130 and GF180MCU are open-source **CMOS electronics** PDKs, not drop-in SiN photonics processes; they may only be considered for a separate controller ASIC. SiEPIC EBeam is a separate silicon-photonics platform and would require an intentional process migration. See `docs/fabrication/PDK_SELECTION_AND_LAYER_QUALIFICATION.md` and `config/pdk_landscape.yaml`.
 
 Run the pinned source-to-layer contract audit with `bash tools/fetch_and_audit_sin300_pdk.sh`. It verifies source Git blob hashes, all process layer IDs/names, the KLayout layer map, DRC macro layer references, the physical stack and the 1550 nm optical cross-section. A source-contract pass is not a GDS DRC or fabrication approval. The audit deliberately reports the layer-100 label-rule conflict for foundry clarification.
+
+
+## Step 2 optical-coupler screening
+
+The pinned 1550 nm CORNERSTONE grating-coupler GDS **and YAML port metadata** are hash-verified before use. A separate FEMWELL local-supermode screen integrates the position-dependent gap along nominal 80 µm ring-ring and bus-ring arcs. Its report is a reduced adiabatic 2-D screen only; it is not a full 3-D curved-coupler S-matrix and must not populate the CROW SAX coupling rates. See `docs/fabrication/PDK_SELECTION_AND_LAYER_QUALIFICATION.md`.
