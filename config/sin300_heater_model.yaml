@@ -9,8 +9,10 @@ geometry:
   radial_lead_length_um: 40.0
   heater_thickness_um: 0.22
 electrical:
-  tin_resistivity_ohm_m: 1.0e-6
-  tin_resistivity_provenance: "ASSUMED literature value in public gdsfactory/cspdk gfpex; not supplied or confirmed by CORNERSTONE."
+  tin_resistivity_ohm_m: 2.2e-6
+  tin_resistivity_scenarios_ohm_m: [0.8e-6, 2.2e-6, 4.0e-6]
+  tin_resistivity_scenario_labels: ["80 micro-ohm-cm literature low scenario", "220 micro-ohm-cm literature middle scenario", "400 micro-ohm-cm literature high scenario"]
+  tin_resistivity_provenance: "ALD TiN literature sensitivity scenarios only (80–400 micro-ohm-cm); deposition chemistry/temperature dependent, not supplied or confirmed by CORNERSTONE. See ACS Appl. Electron. Mater. 5 (2023), DOI 10.1021/acsaelm.3c00245."
   tin_thickness_source: "CORNERSTONE SiN300 process_overview.yaml, pinned PDK commit 8ee990c9cfe779afababc51a16a87ba64b7daee1"
   contact_resistance_ohm: null
   drive_voltage_sweep_v: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]

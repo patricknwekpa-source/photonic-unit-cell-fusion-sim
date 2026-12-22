@@ -52,15 +52,15 @@ mode_profile:
 
 fdtd_coupler:
   wavelength_um: 1.55
-  core_index_illustrative: 2.0
-  background_index_illustrative: 1.44
+  core_index_illustrative: 2.0625534207 # PDK SiN n(lambda) at 1550 nm; material index, not modal neff.
+  background_index_illustrative: 1.4483527353 # PDK SiO2 n(lambda) at 1550 nm; material index.
   waveguide_width_um_illustrative: 1.2
   waveguide_height_um_illustrative: 0.3
   waveguide_gap_um_illustrative: 0.5
   step2_ring_radius_um_reference: 80.0
   step2_ring_to_ring_field_coupling_reference: null
   step2_reference_is_not_calibrated_to_this_gap: true
-  calibration_status: "NOT_RUN; core/background refractive indices remain illustrative and the optical coupling is not extracted."
+  calibration_status: "MATERIAL_INDICES_FROM_PINNED_PDK_TABLE; FULL_VECTOR_FDTD_AND_COUPLING_EXTRACTION_NOT_RUN."
   cell_size_um: [12.0, 4.5, 3.0]
   pml_thickness_um: 0.8
   resolution_pixels_per_um: 10

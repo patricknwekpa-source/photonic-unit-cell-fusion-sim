@@ -15,8 +15,9 @@ This is not the original bonded-TFLN/RF architecture. The SiN300 process has no 
 - **Optical layout:** eight R=80 µm, 1.2 µm-wide SiN ring candidates and official 1550 nm grating-coupler geometry. Ring-to-ring and bus-to-ring gaps are 0.5 µm and remain optically uncalibrated.
 - **Heaters:** eight preliminary 2.0 µm-wide TiN arc heaters on layer 39/0, with 16 layer-41/0 Al contact pads. The leads route inward to avoid crossing the optical ring. Geometry checks are not thermal or optical qualification.
 - **Cladding:** layer 22/0 is intentionally empty in the current candidate. MPW #14 warns that dense waveguide gaps below 600 nm inside opening windows are susceptible to undercuts; the design currently retains the nominal 2 µm SiO2 top cladding pending foundry review.
-- **Electrical/thermal model:** a parameterized resistance and power estimate is provided with explicitly assumed TiN resistivity. Temperature rise and thermal crosstalk remain unset until an 8×8 thermal-impedance matrix is supplied from FEM or measurement.
-- **Optical model:** an ingestion tool maps even/odd supermode splitting to a coupled-mode rate. No coupling coefficient is inferred from the GDS gap alone.
+- **Electrical model:** TiN resistance and power are reported across 80–400 µΩ·cm literature scenarios. These are process-dependent literature values, not CORNERSTONE specifications; contact resistance and safe drive limits remain unknown.
+- **Thermal model:** a 2-D layered line-source calculation estimates an 8×8 screening thermal-impedance matrix and crosstalk range. It omits full 3-D curved geometry, leads/pads, interface resistance and package boundaries; it is not thermal-FEM or measurement sign-off.
+- **Optical model:** a scalar TE-like Helmholtz solver uses the pinned PDK SiN/SiO₂ refractive-index tables to screen a strip mode and straight parallel-guide supermodes. It does not solve curved-ring or bus-ring coupling, full-vector fields, or metal absorption. Actual CROW supermode ingestion still requires ring-mode-solver data.
 
 **Release status: NOT FABRICATION READY.** CI runs the pinned public-PDK KLayout pre-DRC macro and uploads its marker database. That macro is a precheck only; full foundry DRC, optical qualification, thermal qualification, foundry design review and final cell naming remain open.
 
@@ -24,7 +25,7 @@ This is not the original bonded-TFLN/RF architecture. The SiN300 process has no 
 
 Install dependencies with `python -m pip install -r requirements.txt` and `python -m pip install -r requirements-gds.txt`, then run `python verify.py`.
 
-Generate and audit the candidate in this order: `python tools/generate_sin300_layer203_candidate.py`, `python tools/audit_sin300_layer203_candidate.py`, `python tools/generate_sin300_heater_test_coupon.py`, `python tools/audit_sin300_heater_test_coupon.py`, `python tools/generate_sin300_ring_heater_candidate.py`, `python tools/audit_sin300_ring_heater_candidate.py`, `python tools/analyze_sin300_heater_electrothermal.py`, and `python tools/analyze_sin300_crow_supermodes.py`. Finish with `python -m unittest discover -s tests -v`.
+Generate and audit the candidate in this order: `python tools/generate_sin300_layer203_candidate.py`, `python tools/audit_sin300_layer203_candidate.py`, `python tools/generate_sin300_heater_test_coupon.py`, `python tools/audit_sin300_heater_test_coupon.py`, `python tools/generate_sin300_ring_heater_candidate.py`, and `python tools/audit_sin300_ring_heater_candidate.py`. Then run `python tools/analyze_sin300_heater_electrothermal.py`, `python tools/solve_sin300_scalar_modes.py`, `python tools/analyze_sin300_thermal_line_source.py`, and `python tools/analyze_sin300_crow_supermodes.py`. Finish with `python -m unittest discover -s tests -v`.
 
 The GitHub Actions workflow runs these checks, invokes the pinned public CORNERSTONE KLayout pre-DRC macro, audits its marker database, and uploads the generated GDS candidates and model reports as build artifacts.
 
@@ -32,12 +33,15 @@ The GitHub Actions workflow runs these checks, invokes the pinned public CORNERS
 
 - `config/open_pdk_target.yaml`: pinned CORNERSTONE SiN300 process stack and MPW #14 guidelines.
 - `config/open_pdk_architecture.yaml`: active CROW/heater candidate and release blockers.
-- `config/sin300_heater_model.yaml`: electrical and thermal model inputs.
-- `config/sin300_optical_calibration.yaml`: mode-solver and coupling calibration inputs.
+- `config/sin300_heater_model.yaml`: heater geometry and TiN literature resistivity scenarios.
+- `config/sin300_material_properties.yaml`: pinned-PDK SiN/SiO₂ refractive-index tables and explicitly sourced thermal/thermo-optic scenario ranges.
+- `config/sin300_optical_calibration.yaml`: CROW supermode and coupling calibration inputs (not yet populated).
 - `tools/generate_sin300_ring_heater_candidate.py`: candidate layer 39/0 and 41/0 geometry plus empty layer-22 export.
 - `tools/audit_sin300_ring_heater_candidate.py`: grid, layer, polygon count, spacing, contact overlap and projected-clearance checks.
-- `tools/analyze_sin300_heater_electrothermal.py`: resistance/power screening and optional thermal-matrix evaluation.
-- `tools/analyze_sin300_crow_supermodes.py`: coupling extraction and eight-ring coupled-mode matrix analysis.
+- `tools/analyze_sin300_heater_electrothermal.py`: DC resistance/power scenario estimates.
+- `tools/solve_sin300_scalar_modes.py`: scalar TE-like strip and straight-pair mode screen.
+- `tools/analyze_sin300_thermal_line_source.py`: reduced 2-D layered thermal/crosstalk screen.
+- `tools/analyze_sin300_crow_supermodes.py`: extraction from actual supermode-frequency data and eight-ring coupled-mode matrix analysis.
 - `docs/fabrication/CORNERSTONE_SIN300_STEP5_RING_HEATERS_AND_CLADDING.md`: engineering assumptions, geometry and remaining qualification steps.
 
 ## External sign-off still required

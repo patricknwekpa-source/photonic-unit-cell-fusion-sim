@@ -27,7 +27,7 @@ The model still uses an ideal wavelength-independent MZI splitter and a nearest-
 
 ## FDTD template
 
-The illustrative straight-coupler template is now dimensioned at 1.2 µm width, 0.3 µm core height and 0.5 µm gap, and uses an 80 µm ring reference. It still has no validated material dispersion or ring-coupling coefficient. It is not a full 3D ring simulation and has not been run as a mode solver.
+The straight-coupler template is dimensioned at 1.2 µm width, 0.3 µm core height and 0.5 µm edge gap, and uses an 80 µm ring reference. Its core/background material indices now come from the pinned PDK n(lambda) CSV tables. Step 7 adds a separate 2-D scalar TE-like mode screen using those tables. Neither that scalar screen nor the illustrative template is a full-vector mode solver or a bent-ring coupling simulation.
 
 ## Qualification status
 
@@ -40,4 +40,4 @@ This rebaseline fixes the geometry mismatch only. It does not validate:
 
 The SAX/JAX model is a reduced-order scenario model until these inputs are extracted. Do not use its peak group index or beta2 outputs as predicted device performance or fabrication acceptance evidence.
 
-The full fabrication release remains blocked by optical calibration, thermal FEM/measurement, foundry electrical data, institution-specific top-cell naming, design review and full CORNERSTONE DRC.
+The full fabrication release remains blocked by full-vector bent-ring/bus eigenmode or FDTD extraction, thermal FEM/measurement, foundry electrical data, heater-inclusive optical loss, institution-specific top-cell naming, design review and full CORNERSTONE DRC. See CORNERSTONE_SIN300_STEP7_ELECTROTHERMAL_OPTICAL_SCREENING.md for the screening-model boundaries.
