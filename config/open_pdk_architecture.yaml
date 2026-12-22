@@ -86,6 +86,16 @@ architecture:
     curved_ring_and_bus_ring_coupling_solved: false
     metal_absorption_solved: false
     report: "results/sin300_scalar_mode_screen.json"
+  curved_coupler_local_screen:
+    solver: "tools/analyze_sin300_curved_couplers.py"
+    model: "FEMWELL local straight-pair supermode sweep plus adiabatic curved-gap coupled-mode integration"
+    status: "SCREENING_APPROXIMATION_NOT_FULL_3D_CURVED_COUPLER_VALIDATION"
+    report: "results/sin300_curved_coupler_screen.json"
+    nominal_ring_ring_gap_um: 0.5
+    nominal_bus_ring_gap_um: 0.5
+    exact_ring_radius_um: 80.0
+    full_3d_curved_coupler_validated: false
+    may_populate_crow_sax_coupling: false
   full_vector_fem_screen:
     solver: "tools/solve_sin300_full_vector_modes.py"
     dependency_pin: "HelgeGehring/femwell@be2c54763f6215757fd2dac543c9385a82ca5b26"
