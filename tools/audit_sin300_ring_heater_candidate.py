@@ -53,7 +53,9 @@ def audit() -> dict[str, Any]:
     if len(tops) != 1 or not tops[0].name.startswith("Cell0_"):
         raise AssertionError(f"Expected exactly one Cell0_ top cell, got {[c.name for c in tops]}.")
     top = tops[0]
-    by_spec = top.get_polygons(by_spec=True)
+    by_spec: dict[tuple[int, int], list[gdstk.Polygon]] = {}
+    for polygon in top.get_polygons():
+        by_spec.setdefault((polygon.layer, polygon.datatype), []).append(polygon)
     layer39 = by_spec.get((39, 0), [])
     layer41 = by_spec.get((41, 0), [])
     if len(layer39) != 8:
@@ -107,7 +109,9 @@ def audit() -> dict[str, Any]:
         exp_tops = exp.top_level()
         if len(exp_tops) != 1:
             raise AssertionError(f"{path.name} should contain one top cell.")
-        exp_spec = exp_tops[0].get_polygons(by_spec=True)
+        exp_spec: dict[tuple[int, int], list[gdstk.Polygon]] = {}
+        for polygon in exp_tops[0].get_polygons():
+            exp_spec.setdefault((polygon.layer, polygon.datatype), []).append(polygon)
         if set(exp_spec) != {expected_layer}:
             raise AssertionError(f"{path.name} contains unexpected layers: {set(exp_spec)}.")
         require_grid(exp_spec[expected_layer])
