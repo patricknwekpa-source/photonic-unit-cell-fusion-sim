@@ -9,12 +9,14 @@ from pathlib import Path
 from typing import Any
 
 import gdstk
+import yaml
 from shapely.geometry import GeometryCollection, MultiPolygon, Polygon
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "gds" / "open_pdk_sin300"
 MANIFEST = OUT_DIR / "sin300_ring_heater_candidate_manifest.json"
+ARCHITECTURE = ROOT / "config" / "open_pdk_architecture.yaml"
 
 
 def as_shapes(polygons: list[gdstk.Polygon]) -> list[Polygon]:
@@ -94,12 +96,64 @@ def audit() -> dict[str, Any]:
     if min_pad_gap < 5.0 - 0.01:
         raise AssertionError(f"Layer 41 pad spacing {min_pad_gap:.3f} um is below 5 um.")
 
-    overlap_count = sum(
-        1 for pad in pad_shapes
-        if any(pad.intersection(heater).area > 0.0 for heater in heater_shapes)
-    )
+    # Associate every 41/0 pad with exactly one electrically intended 39/0
+    # heater shape, and require exactly two terminals per independent heater.
+    # This is polygon-level topology validation only; the public process data
+    # does not define a via/contact stack suitable for a true electrical LVS.
+    arch_doc = yaml.safe_load(ARCHITECTURE.read_text(encoding="utf-8"))
+    heater_rules = arch_doc["architecture"]["heater_design"]
+    required_overlap_um = float(heater_rules["recommended_contact_overlap_um"])
+    expected_pad_size_um = float(manifest["geometry"]["contact_pad_size_um"])
+    heater_width_um = float(manifest["geometry"]["heater_width_um"])
+    contacts_per_heater = [0] * len(heater_shapes)
+    pad_to_heater_indices: list[int] = []
+    effective_overlap_lengths_um: list[float] = []
+    pad_size_checks: list[dict[str, float]] = []
+
+    for pad_index, pad in enumerate(pad_shapes):
+        overlap_areas = [pad.intersection(heater).area for heater in heater_shapes]
+        owners = [index for index, area in enumerate(overlap_areas) if area > 1e-9]
+        if len(owners) != 1:
+            raise AssertionError(
+                f"Layer-41 pad {pad_index} must overlap exactly one layer-39 heater; "
+                f"found {len(owners)} candidate heater associations."
+            )
+        owner = owners[0]
+        contacts_per_heater[owner] += 1
+        pad_to_heater_indices.append(owner)
+
+        # For a constant-width TiN trace, intersection area / trace width is
+        # an area-normalized overlap-length check. It is not a contact-resistance
+        # estimate and does not prove the process stack makes an ohmic contact.
+        effective_overlap_um = overlap_areas[owner] / heater_width_um
+        effective_overlap_lengths_um.append(effective_overlap_um)
+        if effective_overlap_um < required_overlap_um - 1e-6:
+            raise AssertionError(
+                f"Layer-41 pad {pad_index} has only {effective_overlap_um:.3f} um "
+                f"effective overlap; {required_overlap_um:.3f} um is recommended."
+            )
+
+        xmin, ymin, xmax, ymax = pad.bounds
+        pad_width_um = float(xmax - xmin)
+        pad_height_um = float(ymax - ymin)
+        pad_size_checks.append({"width_um": pad_width_um, "height_um": pad_height_um})
+        if (
+            abs(pad_width_um - expected_pad_size_um) > 0.002
+            or abs(pad_height_um - expected_pad_size_um) > 0.002
+        ):
+            raise AssertionError(
+                f"Layer-41 pad {pad_index} is {pad_width_um:.3f} x {pad_height_um:.3f} um; "
+                f"expected {expected_pad_size_um:.3f} um square."
+            )
+
+    if any(count != 2 for count in contacts_per_heater):
+        raise AssertionError(
+            "Every independent layer-39 heater must have exactly two layer-41 terminals; "
+            f"observed contact counts {contacts_per_heater}."
+        )
+    overlap_count = len(pad_to_heater_indices)
     if overlap_count != 16:
-        raise AssertionError(f"Expected 16 pad/filament overlaps, found {overlap_count}.")
+        raise AssertionError(f"Expected 16 pad/filament associations, found {overlap_count}.")
 
     # The 20 um square contact pads overlap the narrow filament at its endpoint;
     # at least 2 um of overlap is required. The trace is extended to pad center.
@@ -157,6 +211,12 @@ def audit() -> dict[str, Any]:
         "layer_39_boundary_polygon_count": len(layer39),
         "contact_pad_count": len(layer41),
         "pad_to_heater_overlap_count": overlap_count,
+        "contacts_per_heater": contacts_per_heater,
+        "pad_to_heater_indices": pad_to_heater_indices,
+        "minimum_contact_overlap_um": min(effective_overlap_lengths_um),
+        "recommended_contact_overlap_um": required_overlap_um,
+        "contact_overlap_measure": "intersection_area_divided_by_TiN_trace_width; geometric only",
+        "contact_pad_size_um": expected_pad_size_um,
         "minimum_layer_39_spacing_um": min_heater_gap,
         "minimum_layer_41_spacing_um": min_pad_gap,
         "layer_22_opening_count": 0,
