@@ -42,7 +42,7 @@ All dimensions below are in micrometres unless stated otherwise. Rules are trans
 | GDS layer/datatype | PDK name | Physical / logical role | Public pre-DRC values | Current policy |
 |---|---|---|---|---|
 | 203/0 | SiN_Etch1_LF_300nm | Light-field protected SiN waveguide/core mask | 0.25 min feature, 0.25 min gap; conditional 0.35 width rule for long features | **Selected** for the SiN optical core |
-| 204/0 | SiN_Etch1_DF_300nm | Dark-field alternative full-etch mask | 0.25 base feature/gap; conditional 0.35 gap rule for long gaps | Alternative polarity; do not combine with 203/0 without written foundry direction |
+| 204/0 | SiN_Etch1_DF_300nm | Dark-field etch geometry | 0.25 base feature/gap; conditional 0.35 gap rule for long gaps | Present in the pinned official 1550 nm grating-coupler cell; preserve the upstream cell exactly. Do not use as a second general strip-waveguide mask |
 | 39/0 | Heat_Fil_LF | TiN heater filament | 0.60 min feature, 5.0 min gap | Candidate heater geometry only; electrical/thermal qualification remains open |
 | 41/0 | Heat_CP_LF | Aluminium heater contact pads / routing | 2.0 min feature, 5.0 min gap | Candidate contacts only; contact resistance and process sign-off remain open |
 | 22/0 | Clad_Open_DF | Top-oxide opening mask | 20.0 min feature, 20.0 min gap | Intentionally empty in the current CROW candidate; do not add windows without foundry review |
@@ -56,9 +56,13 @@ All dimensions below are in micrometres unless stated otherwise. Rules are trans
 
 The pinned process overview describes layer 100/0 labels as not checked in DRC. The pinned DRC macro nevertheless defines 0.25 µm width and spacing checks for that layer. This audit records the contradiction as a warning and asks for foundry clarification. It does not silently choose one source over the other.
 
-### Why 203/0 and 204/0 are not both selected
+### Layer 203/0 versus 204/0: waveguide cross-section and official grating-coupler exception
 
-They describe different mask polarities for the same full SiN etch. The project selects 203/0 for the current SiN300 optical reference. A second optical mask polarity is not an extra waveguide layer to stack on top of the first.
+The pinned `strip_1550nm` cross-section references the 1.2 µm straight SiN waveguide on 203/0. The project therefore selects 203/0 as its general CROW waveguide/core definition.
+
+There is an important standard-component exception: the pinned official `SiN300_1550nm_TE_strip_GC.gds` contains **one 203/0 polygon and thirty 204/0 polygons**. The existing generator imports this exact foundry component, checks its upstream Git blob SHA `0be67914a4907d61f5765d9fce91ec383782cd35`, and retains its layer geometry in the optical candidate. Thus 204/0 is not empty in the complete optical candidate, even though it is not the selected straight-strip cross-section.
+
+Do not redraw the grating, move its polygons between layers, or interpret 203/0 and 204/0 as two interchangeable general waveguide masks. Keep the foundry component intact and obtain foundry clarification before changing its layer assignment or mask polarity. CI already checks the pinned component hash, its layer polygon counts, and the two grating-coupler instances in the candidate GDS.
 
 ### Why 22/0 stays empty for now
 
@@ -74,7 +78,7 @@ The pinned \`cross_sections/cross_sections.yaml\` defines \`strip_1550nm\` as a 
 |---|---|---|
 | 0 — PDK family selection | Choose photonics vs CMOS process | Technology class, target material stack, foundry service and licence/access terms recorded |
 | 1 — Source and layer contract | Every layer in this register | Pinned source hashes, layer-map equality, KLayout layer properties, DRC-layer references and cross-section match; automated in CI |
-| 2 — Optical masks 203/0 and 204/0 | Waveguide etch and mask polarity | One polarity selected; exact PDK cell geometry; min-width/gap checks; full-vector strip and finite curved-coupler results; disorder sensitivity |
+| 2 — Optical masks 203/0 and 204/0 | CROW strip waveguides plus official grating-coupler layer geometry | 203/0 remains the selected strip cross-section; preserve the exact pinned GC component using its verified 203/0 + 204/0 geometry; min-width/gap checks; full-vector strip and finite curved-coupler results; disorder sensitivity |
 | 3 — Heater masks 39/0 and 41/0 | TiN filaments and Al pads | Per-ring geometry, connectivity, contact overlap, foundry sheet/contact resistance, current-density/temperature limits and 3-D thermal cross-talk |
 | 4 — Cladding mask 22/0 | Oxide openings | Either intentionally empty or a written foundry-approved window design; overlap warning and optical/heater impact evaluated |
 | 5 — Control and annotation layers 99/0, 100/0, 140/1, 147/1, 150/1 | Cell area, labels and optional detector markers | Top-cell / area / grid validation, label rule clarification, only required detector markers present |
