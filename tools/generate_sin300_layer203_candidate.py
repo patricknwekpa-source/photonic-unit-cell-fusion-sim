@@ -42,7 +42,7 @@ GRID_UM = 0.001  # MPW #14 manufacturing grid: 1 nm.
 
 
 def git_blob_sha(data: bytes) -> str:
-    header = f"blob {len(data)}\\0".encode("ascii")
+    header = f"blob {len(data)}\0".encode("ascii")
     return hashlib.sha1(header + data).hexdigest()
 
 
@@ -347,7 +347,7 @@ def build() -> dict:
         ],
         "fabrication_ready": False,
     }
-    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
 
 

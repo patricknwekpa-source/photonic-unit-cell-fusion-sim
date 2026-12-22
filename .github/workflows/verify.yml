@@ -29,6 +29,12 @@ jobs:
         run: python verify.py
       - name: GDS geometry audit
         run: python tools/gds_audit.py
+      - name: Generate CORNERSTONE SiN300 optical candidate GDS
+        run: python tools/generate_sin300_layer203_candidate.py
+      - name: Audit CORNERSTONE SiN300 optical candidate GDS
+        run: python tools/audit_sin300_layer203_candidate.py
+      - name: Test CORNERSTONE SiN300 optical candidate GDS
+        run: python -m unittest discover -s tests -p "test_sin300_optical_candidate.py" -v
       - name: Fabrication readiness unit tests
         run: python -m unittest discover -s tests -v
       - name: Fabrication readiness gate (advisory until PDK is supplied)
@@ -50,3 +56,17 @@ jobs:
           python tools/fabrication_readiness.py
           python tools/open_pdk_compatibility_audit.py
           python tools/cornerstone_mpw14_audit.py
+          python tools/generate_sin300_layer203_candidate.py
+          python tools/audit_sin300_layer203_candidate.py
+
+      - name: Upload SiN300 optical candidate GDS
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-layer203-204-optical-candidate
+          path: |
+            gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_CANDIDATE.gds
+            gds/open_pdk_sin300/layer_203_sin_waveguides_candidate.gds
+            gds/open_pdk_sin300/layer_204_grating_features_candidate.gds
+            gds/open_pdk_sin300/sin300_optical_candidate_manifest.json
+            gds/open_pdk_sin300/sin300_optical_candidate_audit.json
+          if-no-files-found: error
