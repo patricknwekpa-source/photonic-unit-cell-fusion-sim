@@ -91,6 +91,13 @@ architecture:
     status: "REDUCED_2D_LAYERED_LINE_SOURCE_SCREEN_NOT_3D_FEM_OR_MEASUREMENT"
     material_ranges_source: "config/sin300_material_properties.yaml"
     thermal_matrix_report: "results/sin300_thermal_line_source_screen.json"
+    nominal_mean_neighbor_thermal_contribution_fraction: 0.4091
+    nominal_self_thermal_impedance_k_per_w: [153.71, 153.75]
+    conductivity_corner_self_thermal_impedance_k_per_w: [124.53, 290.22]
+    nominal_all_on_3v_mean_ring_temperature_rise_k: 0.9796
+    nominal_all_on_3v_mean_resonance_shift_pm_scenario: 19.02
+    estimated_single_ring_pi_equivalent_power_mw: [385.45, 385.55]
+    qualification_note: "Reduced 2-D screen only; predicts a potentially high crosstalk fraction and heater power. Validate with process-specific 3-D FEM/measurements before acceptance."
     process_specific_interface_resistances_available: false
     package_and_wafer_boundary_calibrated: false
 
@@ -135,6 +142,7 @@ architecture:
       - "Obtain a full-vector eigenmode/FDTD solution for the 300 nm SiN, 1.2 um strip and 0.5 um bent ring-ring and bus-ring geometries; extract temporal coupling, external bus loading and intrinsic loss."
       - "Run full-vector optical loss analysis with the TiN heater arcs, leads and Al pads in the actual oxide stack; the current scalar mode screen does not include metal absorption."
       - "Validate the 2-D thermal line-source screening matrix with 3-D FEM and/or measured heater step-response on the actual wafer/package, including leads, pads, interfaces and boundary conditions."
+      - "Investigate the screening warning of 40.9% mean neighboring-ring thermal contribution and about 385 mW per ring for a pi-equivalent shift; evaluate heater layout, isolation or control redesign using 3-D FEM/measurement. This is not an operating or foundry pass/fail value."
       - "Obtain CORNERSTONE TiN sheet resistivity, contact resistance, current-density limit, temperature limit and lifetime/electromigration guidance; literature resistivity scenarios are not process specifications."
       - "Obtain foundry clarification on the official 0.9 um straight heater reference versus the 2.0 um MPW #14 recommended filament width; 0.9 um exceeds the 0.6 um hard minimum."
       - "Validate heater tuning range and resonance shift with process-specific dn_eff/dT, expansion, group index and optical mode confinement; current thermo-optic coefficients are literature scenarios."
