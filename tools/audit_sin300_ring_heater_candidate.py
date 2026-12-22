@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Structural and geometric pre-audit for the SiN300 ring-heater GDS candidate."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import gdstk
+from shapely.geometry import Polygon
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "gds" / "open_pdk_sin300"
+MANIFEST = OUT_DIR / "sin300_ring_heater_candidate_manifest.json"
+
+
+def as_shapes(polygons: list[gdstk.Polygon]) -> list[Polygon]:
+    return [Polygon([(float(x), float(y)) for x, y in polygon.points]) for polygon in polygons]
+
+
+def minimum_pairwise_gap(shapes: list[Polygon]) -> float:
+    if len(shapes) < 2:
+        return float("inf")
+    return min(
+        shapes[i].distance(shapes[j])
+        for i in range(len(shapes))
+        for j in range(i + 1, len(shapes))
+    )
+
+
+def require_grid(polygons: list[gdstk.Polygon], grid_um: float = 0.001) -> None:
+    for polygon in polygons:
+        for x, y in polygon.points:
+            for value in (float(x), float(y)):
+                if abs(value / grid_um - round(value / grid_um)) > 1e-6:
+                    raise AssertionError(f"Coordinate {value} um is off the 1 nm grid.")
+
+
+def audit() -> dict[str, Any]:
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    master_path = OUT_DIR / Path(manifest["master_file"]).name
+    l39_path = OUT_DIR / Path(manifest["exports"]["layer_39"]).name
+    l41_path = OUT_DIR / Path(manifest["exports"]["layer_41"]).name
+    l22_path = OUT_DIR / Path(manifest["exports"]["layer_22"]).name
+    for path in (master_path, l39_path, l41_path, l22_path):
+        if not path.is_file():
+            raise FileNotFoundError(path)
+
+    library = gdstk.read_gds(master_path)
+    tops = library.top_level()
+    if len(tops) != 1 or not tops[0].name.startswith("Cell0_"):
+        raise AssertionError(f"Expected exactly one Cell0_ top cell, got {[c.name for c in tops]}.")
+    top = tops[0]
+    by_spec = top.get_polygons(by_spec=True)
+    layer39 = by_spec.get((39, 0), [])
+    layer41 = by_spec.get((41, 0), [])
+    if len(layer39) != 8:
+        raise AssertionError(f"Expected 8 connected layer-39 heater shapes, got {len(layer39)}.")
+    if len(layer41) != 16:
+        raise AssertionError(f"Expected 16 layer-41 contact pads, got {len(layer41)}.")
+    if (22, 0) in by_spec and by_spec[(22, 0)]:
+        raise AssertionError("Layer 22 must remain empty for this candidate.")
+    require_grid([p for shapes in by_spec.values() for p in shapes])
+
+    heater_shapes = as_shapes(layer39)
+    pad_shapes = as_shapes(layer41)
+    min_heater_gap = minimum_pairwise_gap(heater_shapes)
+    min_pad_gap = minimum_pairwise_gap(pad_shapes)
+    if min_heater_gap < 5.0 - 0.01:
+        raise AssertionError(f"Layer 39 heater spacing {min_heater_gap:.3f} um is below 5 um.")
+    if min_pad_gap < 5.0 - 0.01:
+        raise AssertionError(f"Layer 41 pad spacing {min_pad_gap:.3f} um is below 5 um.")
+
+    overlap_count = sum(
+        1 for pad in pad_shapes
+        if any(pad.intersection(heater).area > 0.0 for heater in heater_shapes)
+    )
+    if overlap_count != 16:
+        raise AssertionError(f"Expected 16 pad/filament overlaps, found {overlap_count}.")
+
+    # The 20 um square contact pads overlap the narrow filament at its endpoint;
+    # at least 2 um of overlap is required. The trace is extended to pad center.
+    geometry = manifest["geometry"]
+    optical_inner_edge = float(geometry["waveguide_radius_um"]) - float(geometry["waveguide_width_um"]) / 2.0
+    projected_clearance = optical_inner_edge - float(geometry["maximum_heater_or_pad_radius_um"])
+    if projected_clearance < 1.0:
+        raise AssertionError(
+            f"Projected heater/contact-to-waveguide clearance {projected_clearance:.3f} um is below the 1 um engineering guard."
+        )
+    if not geometry["heater_leads_routed_inward"]:
+        raise AssertionError("Heater leads must route inward to avoid crossing the SiN ring.")
+    if geometry["minimum_planar_edge_clearance_to_waveguide_um"] < 1.0:
+        raise AssertionError("Manifest projected optical clearance is below the engineering guard.")
+    if geometry["heater_width_um"] < 2.0:
+        raise AssertionError("Candidate heater width is below the MPW #14 recommended 2 um.")
+    if geometry["contact_pad_size_um"] < 2.0:
+        raise AssertionError("Contact pad is below the MPW #14 minimum 2 um.")
+    if geometry["pad_to_heater_overlap_count"] != 16:
+        raise AssertionError("Manifest does not record all 16 contact overlaps.")
+    if geometry["layer_22_opening_polygon_count"] != 0:
+        raise AssertionError("Cladding-opening candidate must contain zero layer-22 polygons.")
+
+    for path, expected_layer in ((l39_path, (39, 0)), (l41_path, (41, 0))):
+        exp = gdstk.read_gds(path)
+        exp_tops = exp.top_level()
+        if len(exp_tops) != 1:
+            raise AssertionError(f"{path.name} should contain one top cell.")
+        exp_spec = exp_tops[0].get_polygons(by_spec=True)
+        if set(exp_spec) != {expected_layer}:
+            raise AssertionError(f"{path.name} contains unexpected layers: {set(exp_spec)}.")
+        require_grid(exp_spec[expected_layer])
+
+    l22 = gdstk.read_gds(l22_path)
+    l22_tops = l22.top_level()
+    if len(l22_tops) != 1 or l22_tops[0].get_polygons():
+        raise AssertionError("Layer 22 export must be a single empty top cell.")
+
+    checksums = {
+        "master": hashlib.sha256(master_path.read_bytes()).hexdigest(),
+        "layer_39": hashlib.sha256(l39_path.read_bytes()).hexdigest(),
+        "layer_41": hashlib.sha256(l41_path.read_bytes()).hexdigest(),
+        "layer_22": hashlib.sha256(l22_path.read_bytes()).hexdigest(),
+    }
+    if checksums != manifest["sha256"]:
+        raise AssertionError("Manifest GDS checksums do not match generated files.")
+
+    return {
+        "status": "RING_HEATER_GEOMETRY_STRUCTURE_PASS_NOT_THERMAL_OR_OPTICAL_VALIDATION",
+        "fabrication_ready": False,
+        "top_cell": top.name,
+        "ring_heater_count": len(layer39),
+        "contact_pad_count": len(layer41),
+        "pad_to_heater_overlap_count": overlap_count,
+        "minimum_layer_39_spacing_um": min_heater_gap,
+        "minimum_layer_41_spacing_um": min_pad_gap,
+        "layer_22_opening_count": 0,
+        "projected_heater_to_waveguide_clearance_um": projected_clearance,
+        "heater_leads_route_inward": True,
+        "grid_nm": 1,
+        "sha256": checksums,
+        "interpretation": (
+            "Geometry, grid, layer and spacing checks only. Not KLayout DRC, "
+            "foundry DRC, electrical LVS, thermal FEM, optical mode solving, or approval."
+        ),
+    }
+
+
+def main() -> int:
+    report = audit()
+    path = OUT_DIR / "sin300_ring_heater_candidate_audit.json"
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

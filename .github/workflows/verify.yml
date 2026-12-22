@@ -41,6 +41,16 @@ jobs:
         run: python tools/audit_sin300_heater_test_coupon.py
       - name: Test CORNERSTONE SiN300 heater-reference coupon
         run: python -m unittest discover -s tests -p "test_sin300_heater_test_coupon.py" -v
+      - name: Generate preliminary eight-ring TiN heater candidate
+        run: python tools/generate_sin300_ring_heater_candidate.py
+      - name: Audit eight-ring TiN heater candidate and empty layer-22 decision
+        run: python tools/audit_sin300_ring_heater_candidate.py
+      - name: Run SiN300 ring-heater electrical/thermal screening model
+        run: python tools/analyze_sin300_heater_electrothermal.py
+      - name: Run SiN300 CROW optical-calibration ingestion model
+        run: python tools/analyze_sin300_crow_supermodes.py
+      - name: Test SiN300 ring-heater and parameterized physics models
+        run: python -m unittest discover -s tests -p "test_sin300_ring_heater_candidate.py" -v && python -m unittest discover -s tests -p "test_sin300_physics_models.py" -v
       - name: Fabrication readiness unit tests
         run: python -m unittest discover -s tests -v
       - name: Fabrication readiness gate (advisory until PDK is supplied)
@@ -66,11 +76,15 @@ jobs:
           python tools/audit_sin300_layer203_candidate.py
           python tools/generate_sin300_heater_test_coupon.py
           python tools/audit_sin300_heater_test_coupon.py
+          python tools/generate_sin300_ring_heater_candidate.py
+          python tools/audit_sin300_ring_heater_candidate.py
+          python tools/analyze_sin300_heater_electrothermal.py
+          python tools/analyze_sin300_crow_supermodes.py
 
       - name: Upload SiN300 optical candidate GDS
         uses: actions/upload-artifact@v4
         with:
-          name: sin300-optical-plus-heater-reference-candidate
+          name: sin300-optical-ring-heater-candidate
           path: |
             gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_CANDIDATE.gds
             gds/open_pdk_sin300/layer_203_sin_waveguides_candidate.gds
@@ -82,4 +96,12 @@ jobs:
             gds/open_pdk_sin300/layer_41_al_contact_test_coupons_candidate.gds
             gds/open_pdk_sin300/sin300_heater_test_coupon_manifest.json
             gds/open_pdk_sin300/sin300_heater_test_coupon_audit.json
+            gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_RING_HEATER_CANDIDATE.gds
+            gds/open_pdk_sin300/layer_39_tin_ring_heaters_candidate.gds
+            gds/open_pdk_sin300/layer_41_al_ring_heater_contacts_candidate.gds
+            gds/open_pdk_sin300/layer_22_no_cladding_openings_by_design.gds
+            gds/open_pdk_sin300/sin300_ring_heater_candidate_manifest.json
+            gds/open_pdk_sin300/sin300_ring_heater_candidate_audit.json
+            results/sin300_heater_electrothermal_screen.json
+            results/sin300_crow_optical_calibration.json
           if-no-files-found: error

@@ -1,0 +1,21 @@
+# Required optical calibration data for the eight-ring SiN300 CROW.
+# The PDK provides geometry/layers but not a validated neff/ng or coupler kappa
+# for this project's R=80 um, w=1.2 um and intentional 0.5 um gaps.
+architecture:
+  ring_count: 8
+  wavelength_nm: 1550.0
+  ring_radius_um: 80.0
+  waveguide_width_um: 1.2
+  ring_ring_edge_gap_um: 0.5
+  bus_ring_edge_gap_um: 0.5
+calibration:
+  solver: null
+  effective_index: null
+  group_index: null
+  dn_eff_dT_per_k: null
+  ring_ring_even_supermode_frequency_hz: null
+  ring_ring_odd_supermode_frequency_hz: null
+  bus_ring_external_coupling_rate_rad_s: null
+  intrinsic_loss_rate_rad_s: null
+  source_data_file: null
+  status: "NOT_CALIBRATED_REQUIRES_EIGENMODE_OR_FDTD_AND_MEASURED_LOSS"
