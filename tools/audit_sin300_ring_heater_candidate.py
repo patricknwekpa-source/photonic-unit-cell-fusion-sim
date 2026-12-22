@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import Any
 
 import gdstk
-from shapely.geometry import Polygon
+from shapely.geometry import GeometryCollection, MultiPolygon, Polygon
+from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "gds" / "open_pdk_sin300"
@@ -18,6 +19,21 @@ MANIFEST = OUT_DIR / "sin300_ring_heater_candidate_manifest.json"
 
 def as_shapes(polygons: list[gdstk.Polygon]) -> list[Polygon]:
     return [Polygon([(float(x), float(y)) for x, y in polygon.points]) for polygon in polygons]
+
+
+def connected_shapes(polygons: list[gdstk.Polygon]) -> list[Polygon]:
+    """Reassemble GDS-fractured boundary pieces into connected physical shapes."""
+    merged = unary_union(as_shapes(polygons))
+    if isinstance(merged, Polygon):
+        return [merged]
+    if isinstance(merged, MultiPolygon):
+        return list(merged.geoms)
+    if isinstance(merged, GeometryCollection):
+        return [
+            item for item in merged.geoms
+            if isinstance(item, Polygon) and not item.is_empty
+        ]
+    return []
 
 
 def minimum_pairwise_gap(shapes: list[Polygon]) -> float:
@@ -58,15 +74,18 @@ def audit() -> dict[str, Any]:
         by_spec.setdefault((polygon.layer, polygon.datatype), []).append(polygon)
     layer39 = by_spec.get((39, 0), [])
     layer41 = by_spec.get((41, 0), [])
-    if len(layer39) != 8:
-        raise AssertionError(f"Expected 8 connected layer-39 heater shapes, got {len(layer39)}.")
+    heater_shapes = connected_shapes(layer39)
+    if len(heater_shapes) != 8:
+        raise AssertionError(
+            f"Expected 8 connected layer-39 heaters after GDS fracture reassembly, got {len(heater_shapes)} "
+            f"from {len(layer39)} boundary polygons."
+        )
     if len(layer41) != 16:
         raise AssertionError(f"Expected 16 layer-41 contact pads, got {len(layer41)}.")
     if (22, 0) in by_spec and by_spec[(22, 0)]:
         raise AssertionError("Layer 22 must remain empty for this candidate.")
     require_grid([p for shapes in by_spec.values() for p in shapes])
 
-    heater_shapes = as_shapes(layer39)
     pad_shapes = as_shapes(layer41)
     min_heater_gap = minimum_pairwise_gap(heater_shapes)
     min_pad_gap = minimum_pairwise_gap(pad_shapes)
@@ -134,7 +153,8 @@ def audit() -> dict[str, Any]:
         "status": "RING_HEATER_GEOMETRY_STRUCTURE_PASS_NOT_THERMAL_OR_OPTICAL_VALIDATION",
         "fabrication_ready": False,
         "top_cell": top.name,
-        "ring_heater_count": len(layer39),
+        "ring_heater_count": len(heater_shapes),
+        "layer_39_boundary_polygon_count": len(layer39),
         "contact_pad_count": len(layer41),
         "pad_to_heater_overlap_count": overlap_count,
         "minimum_layer_39_spacing_um": min_heater_gap,
