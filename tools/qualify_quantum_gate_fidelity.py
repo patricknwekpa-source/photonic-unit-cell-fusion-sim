@@ -15,6 +15,7 @@ architecture-integration evidence are supplied.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from datetime import datetime
@@ -303,16 +304,47 @@ def _is_sha256(value: Any) -> bool:
     return True
 
 
+def _verify_dataset_file(
+    evidence_root: Path | None,
+    relative_path_value: Any,
+    expected_sha256: Any,
+) -> tuple[bool, str | None]:
+    """Verify a raw data file against its SHA-256 manifest entry."""
+    if evidence_root is None or not isinstance(relative_path_value, str) or not relative_path_value.strip():
+        return False, None
+    relative_path = Path(relative_path_value)
+    if relative_path.is_absolute() or ".." in relative_path.parts:
+        return False, None
+    root = evidence_root.resolve()
+    path = (root / relative_path).resolve()
+    if root not in path.parents or not path.is_file():
+        return False, None
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    expected = str(expected_sha256).lower()
+    if not _is_sha256(expected) or actual != expected:
+        return False, actual
+    return True, actual
+
+
 def evidence_completeness(
     evidence: dict[str, Any],
     architecture: dict[str, Any],
     minimum_samples: int,
-) -> tuple[bool, list[str]]:
+    evidence_root: Path | None = None,
+) -> tuple[bool, list[str], dict[str, str]]:
     missing: list[str] = []
     if evidence.get("source_class") != "MEASURED_DEVICE_DATA":
         missing.append("source_class must be MEASURED_DEVICE_DATA")
-    if not _is_sha256(evidence.get("measurement_dataset_sha256")):
-        missing.append("a SHA-256 hash for the raw calibration dataset is required")
+    verified_hashes: dict[str, str] = {}
+    calibration_ok, calibration_hash = _verify_dataset_file(
+        evidence_root,
+        evidence.get("measurement_dataset_path"),
+        evidence.get("measurement_dataset_sha256"),
+    )
+    if not calibration_ok:
+        missing.append("the raw calibration dataset file is missing or its SHA-256 does not match")
+    elif calibration_hash:
+        verified_hashes["measurement_dataset_sha256"] = calibration_hash
     if int(evidence.get("independent_measurement_samples", 0)) < minimum_samples:
         missing.append(f"at least {minimum_samples} independent measurement samples are required")
     if evidence.get("independent_reference_check_passed") is not True:
@@ -384,8 +416,15 @@ def evidence_completeness(
                 f"measured value and non-negative standard uncertainty are required for {key}"
             )
 
-    if not _is_sha256(evidence.get("process_tomography_dataset_sha256")):
-        missing.append("a SHA-256 hash for the independent process-tomography dataset is required")
+    tomography_ok, tomography_hash = _verify_dataset_file(
+        evidence_root,
+        evidence.get("process_tomography_dataset_path"),
+        evidence.get("process_tomography_dataset_sha256"),
+    )
+    if not tomography_ok:
+        missing.append("the raw process-tomography dataset file is missing or its SHA-256 does not match")
+    elif tomography_hash:
+        verified_hashes["process_tomography_dataset_sha256"] = tomography_hash
     try:
         tomography_fidelity = _finite(
             evidence.get("process_tomography_average_gate_fidelity"),
@@ -409,7 +448,7 @@ def evidence_completeness(
     if architecture.get("reference_stack_qualified") is not True:
         missing.append("the reference photonic stack is not qualified for this gate")
 
-    return not missing, missing
+    return not missing, missing, verified_hashes
 
 
 def confidence_lower_bound(
@@ -542,7 +581,7 @@ def verify_numerical_reference() -> dict[str, Any]:
     }
 
 
-def build_report(config: dict[str, Any]) -> dict[str, Any]:
+def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> dict[str, Any]:
     gate = config["gate"]
     scenario = config["scenario"]
     evidence = config.get("measurement_evidence", {})
@@ -569,8 +608,8 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
         float(scenario["phase_error_sigma_rad"]),
     )
     numerical = verify_numerical_reference()
-    evidence_complete, missing = evidence_completeness(
-        evidence, architecture, minimum_samples
+    evidence_complete, missing, verified_hashes = evidence_completeness(
+        evidence, architecture, minimum_samples, evidence_root=evidence_root
     )
 
     model_lower_bound = None
@@ -610,8 +649,7 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
                 int(evidence["clean_herald_successes"]) / int(evidence["total_gate_attempts"])
             ),
             "confidence_z": z,
-            "dataset_sha256": evidence["measurement_dataset_sha256"],
-            "process_tomography_dataset_sha256": evidence["process_tomography_dataset_sha256"],
+            "verified_dataset_sha256": verified_hashes,
         }
 
     status = decide_gate(
@@ -677,6 +715,8 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
             "complete": evidence_complete,
             "missing_items": missing,
             "measured_confidence_bounds": measured_record,
+            "verified_raw_dataset_sha256": verified_hashes,
+            "raw_data_hashes_verified": evidence_complete,
             "physical_gate_data_committed": bool(evidence_complete),
         },
         "architecture_integration": architecture,
@@ -708,13 +748,14 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
+    parser.add_argument("--evidence-root", type=Path, help="Directory containing the raw datasets named in measurement_evidence.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     if not isinstance(config, dict):
         raise ValueError("Fidelity-gate configuration must be a YAML mapping.")
-    report = build_report(config)
+    report = build_report(config, evidence_root=args.evidence_root)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Numerical reference: {report['numerical_model_verification']['status']}")

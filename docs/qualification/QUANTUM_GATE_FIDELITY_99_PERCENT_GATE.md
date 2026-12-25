@@ -105,9 +105,12 @@ gate architecture and device-level data are required.
 
 ## Reproducibility
 
-Run:
+Run (with an evidence-root directory when measured files are available):
 
-    python tools/qualify_quantum_gate_fidelity.py
+    python tools/qualify_quantum_gate_fidelity.py --evidence-root path/to/raw_measurement_data
+
+The configured relative paths and SHA-256 values are verified against the
+actual files; a hash-shaped string by itself cannot satisfy the evidence gate.
 
 Then run:
 

@@ -177,6 +177,27 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
         self.assertLess(lower, 0.5)
         self.assertGreater(lower, 0.48)
 
+    def test_raw_data_hashes_are_verified_against_actual_files(self) -> None:
+        import hashlib
+        import tempfile
+
+        from tools.qualify_quantum_gate_fidelity import _verify_dataset_file
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = root / "calibration.csv"
+            raw.write_text("calibration fixture\n", encoding="utf-8")
+            digest = hashlib.sha256(raw.read_bytes()).hexdigest()
+            ok, actual = _verify_dataset_file(root, "calibration.csv", digest)
+            self.assertTrue(ok)
+            self.assertEqual(actual, digest)
+            mismatch, _ = _verify_dataset_file(root, "calibration.csv", "0" * 64)
+            self.assertFalse(mismatch)
+            traversal, _ = _verify_dataset_file(root, "../outside.csv", digest)
+            self.assertFalse(traversal)
+            missing, _ = _verify_dataset_file(root, "missing.csv", digest)
+            self.assertFalse(missing)
+
     def test_synthetic_or_missing_measurement_data_cannot_pass(self) -> None:
         report = build_report(CONFIG)
         self.assertFalse(report["measurement_evidence"]["complete"])

@@ -36,6 +36,7 @@ scenario:
 
 measurement_evidence:
   source_class: "NONE"
+  measurement_dataset_path: null
   measurement_dataset_sha256: null
   independent_measurement_samples: 0
   independent_reference_check_passed: false
@@ -63,6 +64,7 @@ measurement_evidence:
     extra_pair_mean_per_source: null
     phase_error_mean_rad: null
     phase_error_sigma_rad: null
+  process_tomography_dataset_path: null
   process_tomography_dataset_sha256: null
   process_tomography_average_gate_fidelity: null
   process_tomography_standard_uncertainty: null
