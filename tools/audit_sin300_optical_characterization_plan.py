@@ -189,6 +189,21 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "The grating repeatability plan must include multiple identical reference devices.",
     )
 
+    ring = structures["ring_resonator"]
+    ring_gaps = [float(value) for value in ring.get("candidate_bus_gap_sweep_um", [])]
+    check(
+        "ring_resonator_sweep_contract",
+        ring.get("status") == "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED"
+        and math.isclose(float(ring.get("radius_um", 0.0)), float(optical["recommended_bend_radius_um"]), rel_tol=0, abs_tol=1e-9)
+        and math.isclose(float(ring.get("waveguide_width_um", 0.0)), float(optical["nominal_waveguide_width_um"]), rel_tol=0, abs_tol=1e-9)
+        and len(ring_gaps) >= 4
+        and all(value > 0 for value in ring_gaps)
+        and ring_gaps == sorted(set(ring_gaps))
+        and {"loaded_quality_factor", "intrinsic_quality_factor", "external_quality_factor", "free_spectral_range_ghz"} <= set(ring.get("measure", []))
+        and "full-wave" in ring.get("mask_gate", "").lower(),
+        "Ring DOE must use the pinned cross-section/reference radius, a positive increasing gap sweep, required observables, and remain unmasked pending full-wave modelling.",
+    )
+
     couplers = structures["directional_coupler"]
     check(
         "coupler_blocked_until_full_wave",
