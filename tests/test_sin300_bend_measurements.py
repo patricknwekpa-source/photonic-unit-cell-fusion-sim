@@ -109,6 +109,16 @@ class Sin300BendMeasurementAnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             analyze_measurements(rows, self.make_cutback_rows(), self.plan, self.manifest)
 
+    def test_refuses_to_extrapolate_outside_measured_cutback_lengths(self) -> None:
+        cutback_rows = [
+            row for row in self.make_cutback_rows()
+            if float(row["waveguide_length_mm"]) > 0.5
+        ]
+        with self.assertRaisesRegex(ValueError, "refusing to extrapolate"):
+            analyze_measurements(
+                self.make_bend_rows(), cutback_rows, self.plan, self.manifest
+            )
+
     def test_requires_matching_cutback_measurement_context(self) -> None:
         bend_rows = self.make_bend_rows()
         bend_rows[0]["run_id"] = "different-run"

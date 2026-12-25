@@ -11,12 +11,20 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
-from tools.analyze_sin300_cutback_measurements import (
-    GROUP_FIELDS,
-    analyze_rows as analyze_cutback_rows,
-    load_plan,
-    read_measurement_csv,
-)
+try:
+    from tools.analyze_sin300_cutback_measurements import (
+        GROUP_FIELDS,
+        analyze_rows as analyze_cutback_rows,
+        load_plan,
+        read_measurement_csv,
+    )
+except ModuleNotFoundError:
+    from analyze_sin300_cutback_measurements import (
+        GROUP_FIELDS,
+        analyze_rows as analyze_cutback_rows,
+        load_plan,
+        read_measurement_csv,
+    )
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "results" / "sin300_bend_measurement_analysis.json"
@@ -170,6 +178,12 @@ def analyze_measurements(
                 "polarization/temperature/calibration reference."
             )
         fit = reference_fits[ref_key]
+        fit_lengths_mm = [float(point["length_mm"]) for point in fit.get("residuals", [])]
+        if not fit_lengths_mm or length_mm < min(fit_lengths_mm) - 1e-6 or length_mm > max(fit_lengths_mm) + 1e-6:
+            raise ValueError(
+                f"CSV row {row_number}: matched cutback lengths do not bracket the bend path "
+                f"({length_mm:g} mm); refusing to extrapolate the straight-loss baseline."
+            )
         baseline = (
             float(fit["fit_intercept_db"])
             + float(fit["propagation_loss_db_per_cm"]) * (length_mm / 10.0)

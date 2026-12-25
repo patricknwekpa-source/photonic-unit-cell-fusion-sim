@@ -17,15 +17,14 @@ import gdstk
 import yaml
 from shapely.geometry import LineString, Polygon
 
-from tools.generate_sin300_optical_test_coupon import (
-    GC_GIT_BLOB_SHA,
-    GC_NAME,
-    GC_PATH,
-    GC_YAML_GIT_BLOB_SHA,
-    GC_YAML_PATH,
-    UPSTREAM_COMMIT,
-    fetch_verified,
-)
+try:
+    from tools.generate_sin300_optical_test_coupon import (
+        GC_NAME, GC_PATH, GC_YAML_PATH, UPSTREAM_COMMIT, fetch_verified,
+    )
+except ModuleNotFoundError:
+    from generate_sin300_optical_test_coupon import (
+        GC_NAME, GC_PATH, GC_YAML_PATH, UPSTREAM_COMMIT, fetch_verified,
+    )
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = ROOT / "config" / "sin300_optical_characterization.yaml"

@@ -11,11 +11,14 @@ from typing import Any
 import gdstk
 from shapely.geometry import LineString
 
-from tools.generate_sin300_bend_test_coupon import (
-    MASTER_NAME,
-    build_bend_centerline,
-    polygon_from_trace,
-)
+try:
+    from tools.generate_sin300_bend_test_coupon import (
+        MASTER_NAME, build_bend_centerline, polygon_from_trace, sample_arc,
+    )
+except ModuleNotFoundError:
+    from generate_sin300_bend_test_coupon import (
+        MASTER_NAME, build_bend_centerline, polygon_from_trace, sample_arc,
+    )
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = ROOT / "config" / "sin300_optical_characterization.yaml"
@@ -148,7 +151,6 @@ def audit() -> dict[str, Any]:
             raise AssertionError(f"{device['device_id']}: expected two equal-radius bends.")
         for arc in arcs:
             center = tuple(float(value) for value in arc["center_um"])
-            from tools.generate_sin300_bend_test_coupon import sample_arc
             arc_points = sample_arc(
                 center, radius, float(arc["start_angle_deg"]), float(arc["end_angle_deg"])
             )
