@@ -30,7 +30,7 @@
   "_instructions": [
     "Populate this file only from measured physical-device process tomography; do not use simulated or synthetic data.",
     "process_choi and every bootstrap sample must be 16x16 real/imag arrays using the declared normalized Choi convention.",
-    "Include at least 500 bootstrap process matrices reconstructed from original detector counts using a documented method.",
+    "Include at least 10,000 bootstrap process matrices reconstructed from original detector counts using a documented method.",
     "Record device, wafer-lot, die, run, calibration, ISO-8601 timezone-aware measurement date, chip temperature, polarization, wavelength and time-bin separation.",
     "Record integer total_gate_attempts and clean_herald_successes from the same gate run.",
     "Keep raw detector-count files adjacent to this JSON and record their exact SHA-256 hashes.",

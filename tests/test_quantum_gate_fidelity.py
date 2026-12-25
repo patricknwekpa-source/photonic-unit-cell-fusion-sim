@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import csv
+import hashlib
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +13,8 @@ from tools.qualify_quantum_gate_fidelity import (
     build_report,
     confidence_lower_bound,
     decide_gate,
+    evidence_completeness,
+    validate_process_tomography_matches_calibration,
     qualify_scenario,
     required_stage_parameter,
     simultaneous_one_sided_z,
@@ -23,6 +28,9 @@ CONFIG = yaml.safe_load(
 
 
 class QuantumGateFidelityQualificationTests(unittest.TestCase):
+    def test_process_tomography_bootstrap_requirement_is_10000(self) -> None:
+        self.assertEqual(CONFIG["process_tomography"]["minimum_bootstrap_samples"], 10000)
+
     def test_ideal_cz_channel_has_unit_average_gate_fidelity(self) -> None:
         result = average_gate_fidelity_from_channel(1.0, 0.0, 0.0)
         self.assertAlmostEqual(
@@ -197,6 +205,157 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
             self.assertFalse(traversal)
             missing, _ = _verify_dataset_file(root, "missing.csv", digest)
             self.assertFalse(missing)
+
+    def _write_calibration_fixture(self, root: Path, sample_count: int = 100) -> dict:
+        metadata = {
+            "device_id": "DUT-01",
+            "wafer_lot": "LOT-2026-01",
+            "die_id": "DIE-007",
+            "measurement_run_id": "RUN-01",
+            "calibration_id": "CAL-01",
+            "measurement_date": "2026-12-25T10:00:00Z",
+            "chip_temperature_k": 300.0,
+            "wavelength_nm": 1550.0,
+            "polarization": "TE",
+            "time_bin_separation_s": 2.0e-9,
+        }
+        calibration_path = root / "calibration.csv"
+        fields = [
+            "sample_id", "timestamp_utc", "sample_role", "reference_check_passed",
+            *metadata.keys(), "total_per_photon_efficiency", "two_photon_visibility",
+            "extra_pair_mean_per_source", "phase_error_mean_rad", "phase_error_sigma_rad",
+        ]
+        with calibration_path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            for index in range(sample_count):
+                writer.writerow({
+                    "sample_id": f"MEAS-{index:04d}",
+                    "timestamp_utc": f"2026-12-25T10:{index // 60:02d}:{index % 60:02d}Z",
+                    "sample_role": "DEVICE",
+                    "reference_check_passed": "false",
+                    **metadata,
+                    "total_per_photon_efficiency": 0.80 + (index % 3) * 0.0001,
+                    "two_photon_visibility": 0.999 - (index % 3) * 0.0001,
+                    "extra_pair_mean_per_source": 0.001 + (index % 3) * 0.00001,
+                    "phase_error_mean_rad": (index % 3 - 1) * 0.0001,
+                    "phase_error_sigma_rad": 0.001 + (index % 3) * 0.00001,
+                })
+            writer.writerow({
+                "sample_id": "REFERENCE-01",
+                "timestamp_utc": "2026-12-25T10:02:00Z",
+                "sample_role": "REFERENCE",
+                "reference_check_passed": "true",
+                **{**metadata, "device_id": "REFERENCE-DEVICE"},
+                "total_per_photon_efficiency": "",
+                "two_photon_visibility": "",
+                "extra_pair_mean_per_source": "",
+                "phase_error_mean_rad": "",
+                "phase_error_sigma_rad": "",
+            })
+        tomography = root / "process_tomography.json"
+        tomography.write_text('{"synthetic_test_only": true}\\n', encoding="utf-8")
+        digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        evidence = {
+            "source_class": "MEASURED_DEVICE_DATA",
+            "measurement_dataset_path": calibration_path.name,
+            "measurement_dataset_sha256": digest(calibration_path),
+            "independent_measurement_samples": sample_count,
+            "independent_reference_check_passed": True,
+            **metadata,
+            "process_tomography_input_path": tomography.name,
+            "process_tomography_input_sha256": digest(tomography),
+        }
+        architecture = {
+            "integration_status": "VERIFIED",
+            "device_level_gate_test_passed": True,
+            "reference_stack_qualified": True,
+        }
+        return {
+            "metadata": metadata,
+            "evidence": evidence,
+            "architecture": architecture,
+            "calibration_path": calibration_path,
+        }
+
+    def test_process_tomography_must_match_calibration_operating_point(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self._write_calibration_fixture(Path(directory))
+            payload = {
+                **fixture["metadata"],
+                "chip_temperature_k": 300.1,
+                "wavelength_nm": 1550.01,
+                "polarization": "TE",
+                "time_bin_separation_s": 2.0e-9,
+            }
+            validate_process_tomography_matches_calibration(
+                payload,
+                fixture["metadata"],
+                {
+                    "chip_temperature_k": 300.0,
+                    "wavelength_nm": 1550.0,
+                    "time_bin_separation_s": 2.0e-9,
+                },
+            )
+            for field, wrong_value in (
+                ("chip_temperature_k", 301.0),
+                ("wavelength_nm", 1550.1),
+                ("time_bin_separation_s", 2.1e-9),
+                ("polarization", "TM"),
+                ("device_id", "OTHER-DUT"),
+                ("measurement_date", "2026-12-25T11:00:00Z"),
+            ):
+                bad_payload = {**payload, field: wrong_value}
+                with self.subTest(field=field):
+                    with self.assertRaises(ValueError):
+                        validate_process_tomography_matches_calibration(
+                            bad_payload,
+                            fixture["metadata"],
+                            {
+                                "chip_temperature_k": 300.0,
+                                "wavelength_nm": 1550.0,
+                                "time_bin_separation_s": 2.0e-9,
+                            },
+                        )
+
+    def test_raw_calibration_file_derives_means_and_standard_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = self._write_calibration_fixture(root)
+            complete, missing, verified = evidence_completeness(
+                fixture["evidence"], fixture["architecture"], 100, evidence_root=root
+            )
+            self.assertTrue(complete, msg=missing)
+            self.assertEqual(verified["independent_measurement_samples"], 100)
+            self.assertAlmostEqual(verified["measured_values"]["two_photon_visibility"], 0.998901, places=10)
+            self.assertGreaterEqual(
+                verified["standard_uncertainties"]["two_photon_visibility"], 0.0
+            )
+            self.assertEqual(
+                verified["verified_dataset_sha256"]["measurement_dataset_sha256"],
+                fixture["evidence"]["measurement_dataset_sha256"],
+            )
+
+    def test_raw_calibration_digest_mismatch_blocks_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = self._write_calibration_fixture(root)
+            fixture["evidence"]["measurement_dataset_sha256"] = "0" * 64
+            complete, missing, _ = evidence_completeness(
+                fixture["evidence"], fixture["architecture"], 100, evidence_root=root
+            )
+            self.assertFalse(complete)
+            self.assertTrue(any("raw calibration dataset" in item for item in missing))
+
+    def test_duplicate_or_insufficient_calibration_samples_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = self._write_calibration_fixture(root, sample_count=99)
+            complete, missing, _ = evidence_completeness(
+                fixture["evidence"], fixture["architecture"], 100, evidence_root=root
+            )
+            self.assertFalse(complete)
+            self.assertTrue(any("100 independent measurement samples" in item for item in missing))
 
     def test_synthetic_or_missing_measurement_data_cannot_pass(self) -> None:
         report = build_report(CONFIG)

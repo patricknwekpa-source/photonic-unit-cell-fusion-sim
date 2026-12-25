@@ -73,28 +73,45 @@ model-derived design constraints, not validated hardware specifications.
 
 ## Evidence required to open the physical gate
 
-The configuration in config/quantum_gate_fidelity.yaml deliberately has no
-measurement dataset. A physical PASS requires all of the following:
+The configuration deliberately has no physical calibration or process-
+tomography dataset. A physical PASS requires hashed raw calibration data and
+a hashed process-tomography JSON file. The calibration tool reads the raw CSV
+and derives the number of independent DEVICE samples, sample means and
+standard errors. YAML cannot supply or override those measured values.
 
-- raw measurement dataset and SHA-256 digest;
-- at least 100 independent calibration samples and a passing independent
-  reference-device check;
-- measured total per-photon efficiency, two-photon visibility, extra-pair
-  mean, phase-error mean and phase-error standard deviation, each with a
-  standard uncertainty;
-- a normalized 16×16 Choi process-tomography JSON file whose SHA-256 is
-  verified, with at least 500 bootstrap Choi reconstructions checked for
-  Hermiticity, unit trace, complete positivity and trace preservation;
-- at least 1,000 gate attempts and clean-herald success counts, audited
-  directly from the Choi-tomography input; the corrected Wilson lower bound
-  must be at least 1%;
-- evidence that the target gate architecture is integrated, that a
-  device-level gate test passed, and that the relevant photonic stack has
-  been qualified;
-- both Bonferroni-corrected one-sided 95% family-wise lower bounds at or above 99%.
+Use `experiments/quantum_gate/calibration_measurements_template.csv` for the
+calibration records. It must contain at least 100 unique DEVICE sample IDs,
+a separate REFERENCE-device record with a passing reference check, timezone-
+aware timestamps, and consistent device, wafer-lot, die, run, calibration and
+measurement-date fields. Each DEVICE row records chip temperature,
+wavelength, TE polarization, time-bin separation, total per-photon
+efficiency, two-photon visibility, extra-pair mean and phase-error mean/sigma.
+The parser validates the run/device provenance and derives means and
+standard errors directly from those rows.
 
-Scenario defaults and synthetic unit-test fixtures can validate software
-logic only. They cannot populate the evidence fields or pass the gate.
+The process-tomography JSON is based on
+`experiments/quantum_gate/process_tomography_template.json`. Its measured
+16×16 normalized Choi matrix and at least 10,000 bootstrap Choi matrices are
+checked for Hermiticity, unit trace, complete positivity and trace
+preservation. The Choi audit computes process fidelity, Haar-averaged gate
+fidelity and the Bonferroni-adjusted lower confidence bound. The JSON must
+carry a SHA-256 manifest for unmodified raw detector-count files; the
+qualification tool verifies that manifest and matches the Choi data to the
+same device, wafer lot, die, run, calibration and measurement conditions as
+the calibration CSV.
+
+The process-tomography JSON also carries the integer gate-attempt total and
+clean-herald count. At least 1,000 attempts are required, and the separately
+corrected Wilson lower bound for clean-herald probability must be at least
+1%. Both the model-derived 99% fidelity lower bound and the independent
+Choi-derived 99% fidelity lower bound must pass. Architecture integration,
+device-level gate testing and reference-stack qualification are additional
+mandatory gates.
+
+The calibration CSV template contains headers only. Synthetic Choi matrices
+are accepted only by hidden unit-test mode and can never create a physical
+PASS. Do not use synthetic measurements, fabricated process-tomography
+matrices or test fixtures as device evidence.
 
 ## Architecture boundary
 
@@ -114,7 +131,7 @@ Run (with an evidence-root directory when measured files are available):
 The configured relative paths and SHA-256 values are verified against the
 actual files; a hash-shaped string by itself cannot satisfy the evidence gate.
 The process-tomography JSON must include the normalized CZ Choi matrix, at
-least 500 bootstrap Choi matrices, heralded attempt/success counts, device/run
+least 10,000 bootstrap Choi matrices, heralded attempt/success counts, device/run
 metadata, and a SHA-256 manifest for the raw detector-count files. The
 qualification tool runs `tools/audit_cz_process_tomography.py` internally
 and uses its computed bootstrap lower bound instead of a manually entered
@@ -138,3 +155,14 @@ at least 1,000 CZ attempts, a recorded clean-herald count, and a one-sided
 Bonferroni-corrected Wilson lower confidence bound of at least 1% for the
 clean-herald success probability. A high conditional fidelity with near-zero
 heralded yield therefore fails the combined acceptance rule.
+
+
+### Bootstrap-tail resolution
+
+The family-wise one-sided 95% Bonferroni correction across seven reported
+quantities puts the process-tomography lower percentile at approximately
+0.714%. A minimum of 10,000 bootstrap Choi reconstructions gives about 71
+samples in that lower tail. The former 500-sample minimum yielded only about
+3–4 tail samples and was too coarse for this confidence gate. More bootstrap
+replicates reduce percentile Monte Carlo noise; they do not replace a valid
+reconstruction model or independent raw detector data.

@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = yaml.safe_load(
     (ROOT / "config" / "quantum_gate_fidelity.yaml").read_text(encoding="utf-8")
 )
+TEST_CONFIG = copy.deepcopy(CONFIG)
+TEST_CONFIG["process_tomography"]["minimum_bootstrap_samples"] = 500
 
 
 def choi_from_unitary(unitary: np.ndarray) -> np.ndarray:
@@ -76,6 +78,10 @@ def synthetic_payload(directory: Path, *, target_fidelity: float = 1.0) -> dict:
 
 
 class CZProcessTomographyAuditTests(unittest.TestCase):
+    def test_physical_config_uses_high_resolution_bootstrap_tail(self) -> None:
+        self.assertEqual(CONFIG["process_tomography"]["minimum_bootstrap_samples"], 10000)
+        self.assertEqual(CONFIG["gate"]["confidence_family_size"], 7)
+
     def test_ideal_cz_choi_has_unit_average_gate_fidelity(self) -> None:
         ideal = choi_from_unitary(
             np.diag([1.0, 1.0, 1.0, -1.0]).astype(complex)
@@ -114,7 +120,7 @@ class CZProcessTomographyAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             payload = synthetic_payload(Path(tmp))
             report = audit_dataset(
-                payload, Path(tmp), CONFIG, allow_synthetic=True
+                payload, Path(tmp), TEST_CONFIG, allow_synthetic=True
             )
         self.assertEqual(report["status"], "SYNTHETIC_TEST_ONLY_NOT_PHYSICAL")
         self.assertFalse(report["physical_process_tomography_pass"])
@@ -128,7 +134,7 @@ class CZProcessTomographyAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             payload = synthetic_payload(Path(tmp), target_fidelity=0.98)
             report = audit_dataset(
-                payload, Path(tmp), CONFIG, allow_synthetic=True
+                payload, Path(tmp), TEST_CONFIG, allow_synthetic=True
             )
         self.assertFalse(report["acceptance"]["fidelity_gate_pass"])
         self.assertFalse(report["physical_process_tomography_pass"])
@@ -137,28 +143,28 @@ class CZProcessTomographyAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             payload = synthetic_payload(Path(tmp))
             with self.assertRaises(ValueError):
-                audit_dataset(payload, Path(tmp), CONFIG)
+                audit_dataset(payload, Path(tmp), TEST_CONFIG)
 
     def test_raw_manifest_hash_mismatch_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             payload = synthetic_payload(Path(tmp))
             payload["raw_data_manifest"][0]["sha256"] = "0" * 64
             with self.assertRaises(ValueError):
-                audit_dataset(payload, Path(tmp), CONFIG, allow_synthetic=True)
+                audit_dataset(payload, Path(tmp), TEST_CONFIG, allow_synthetic=True)
 
     def test_raw_manifest_path_traversal_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             payload = synthetic_payload(Path(tmp))
             payload["raw_data_manifest"][0]["path"] = "../outside.csv"
             with self.assertRaises(ValueError):
-                audit_dataset(payload, Path(tmp), CONFIG, allow_synthetic=True)
+                audit_dataset(payload, Path(tmp), TEST_CONFIG, allow_synthetic=True)
 
     def test_wrong_polarization_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             payload = synthetic_payload(Path(tmp))
             payload["polarization"] = "TM"
             with self.assertRaises(ValueError):
-                audit_dataset(payload, Path(tmp), CONFIG, allow_synthetic=True)
+                audit_dataset(payload, Path(tmp), TEST_CONFIG, allow_synthetic=True)
 
     def test_bootstrap_sample_count_is_enforced(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -167,14 +173,14 @@ class CZProcessTomographyAuditTests(unittest.TestCase):
                 "bootstrap_process_choi_samples"
             ][:499]
             with self.assertRaises(ValueError):
-                audit_dataset(payload, Path(tmp), CONFIG, allow_synthetic=True)
+                audit_dataset(payload, Path(tmp), TEST_CONFIG, allow_synthetic=True)
 
     def test_low_success_rate_fails_even_when_fidelity_is_perfect(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             payload = synthetic_payload(Path(tmp))
             payload["clean_herald_successes"] = 5
             report = audit_dataset(
-                payload, Path(tmp), CONFIG, allow_synthetic=True
+                payload, Path(tmp), TEST_CONFIG, allow_synthetic=True
             )
         self.assertTrue(report["acceptance"]["fidelity_gate_pass"])
         self.assertFalse(report["acceptance"]["clean_herald_success_gate_pass"])
@@ -185,7 +191,7 @@ class CZProcessTomographyAuditTests(unittest.TestCase):
             payload = synthetic_payload(Path(tmp))
             payload["clean_herald_successes"] = 10001
             with self.assertRaises(ValueError):
-                audit_dataset(payload, Path(tmp), CONFIG, allow_synthetic=True)
+                audit_dataset(payload, Path(tmp), TEST_CONFIG, allow_synthetic=True)
 
     def test_wilson_lower_bound_is_below_observed_rate(self) -> None:
         lower = wilson_lower_bound(5000, 10000, 2.5)
