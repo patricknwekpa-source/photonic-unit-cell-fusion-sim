@@ -179,29 +179,50 @@ plan:
       interaction_lengths_um: null
       interaction_length_selection: "Derived from qualified finite 3-D full-wave simulation before mask layout."
       full_wave_model:
-        status: "NOT_IMPLEMENTED_NOT_RUN"
+        status: "PROTOTYPE_IMPLEMENTED_NOT_QUALIFIED"
         solver_class: "3D_FULL_VECTOR_MAXWELL"
         model_dimension: 3
         geometry: "Finite straight bus and finite curved ring/coupler geometry with physical input/output ports."
         wavelength_band_nm: [1500.0, 1600.0]
-        material_dispersion_source: "PINNED_PDK_OR_FOUNDRY_SUPPLIED_DATA_REQUIRED"
+        material_dispersion_source: "PINNED_PDK_AT_1550_PLUS_EXTERNAL_SILICON_ASSUMPTION; NONDISPERSIVE_PROTOTYPE_ONLY"
+        implementation:
+          status: "FINITE_3D_FDTD_SINGLE_MESH_PROTOTYPE_NOT_QUALIFIED"
+          solver: "MEEP"
+          formulation: "3D_YEE_FDTD"
+          script: "tools/simulate_sin300_3d_curved_coupler.py"
+          configuration: "config/sin300_3d_curved_coupler_fdtd.yaml"
+          report: "results/sin300_3d_curved_coupler_fdtd.json"
+          prototype_wavelength_nm: 1550.0
+          default_resolution_pixels_per_um: 8
+          complete_multiport_s_matrix: false
+          mesh_converged: false
+          pml_and_domain_converged: false
+          foundry_materials_supplied: false
         required_outputs:
           - "complex_scattering_parameters"
           - "through_power_fraction"
           - "cross_power_fraction"
           - "phase_response"
           - "excess_loss_db"
+        prototype_outputs:
+          - "S11_bus_reflection"
+          - "S21_bus_through"
+          - "S21_curved_guide_cross"
+          - "complex_phase_at_1550nm"
+          - "fundamental_mode_power_fractions"
         required_convergence_checks:
           - "mesh_refinement"
           - "open_boundary_domain_convergence"
           - "port_mode_normalization"
           - "power_balance"
         qualification_note: >-
-          This is a solver acceptance specification, not a completed simulation.
-          Do not populate coupling rates or interaction lengths from the local
-          supermode screen. Record solver version, mesh/domain studies, boundary
-          conditions, port normalization and raw complex S-parameters when a
-          genuine finite 3-D Maxwell solution is available.
+          A finite 3-D Meep FDTD prototype now exists and produces a partial
+          one-input/two-output modal S-parameter subset at 1550 nm. It uses one
+          mesh, a non-dispersive material approximation, and an external
+          literature substrate index. This is not a qualified solver result.
+          Do not populate coupling rates or interaction lengths until the
+          multi-resolution and PML/domain convergence studies, full port
+          accounting, foundry material review, and independent validation pass.
       measure:
         - "through_power_fraction"
         - "cross_power_fraction"

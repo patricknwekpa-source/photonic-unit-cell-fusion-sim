@@ -1,4 +1,4 @@
-.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze measurement-readiness gate-process-audit
+.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze measurement-readiness curved-coupler-3d gate-process-audit
 
 verify:
 	python verify.py
@@ -56,3 +56,9 @@ measurement-readiness:
 gate-process-audit:
 	@test -n "$(PROCESS_TOMOGRAPHY_INPUT)" || (echo "Set PROCESS_TOMOGRAPHY_INPUT to a measured process-tomography JSON file."; exit 2)
 	python tools/audit_cz_process_tomography.py --input "$(PROCESS_TOMOGRAPHY_INPUT)"
+
+
+# Run the finite 3-D Meep FDTD curved-coupler prototype with the system Meep Python binding.
+curved-coupler-3d:
+	/usr/bin/python3 tools/simulate_sin300_3d_curved_coupler.py
+	/usr/bin/python3 -m unittest discover -s tests -p "test_sin300_3d_curved_coupler.py" -v

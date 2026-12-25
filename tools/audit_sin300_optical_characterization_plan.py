@@ -247,25 +247,38 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "Directional-coupler DOE must use the pinned cross-section, a positive increasing edge-gap sweep and required observables.",
     )
     full_wave = couplers.get("full_wave_model", {})
+    implementation = full_wave.get("implementation", {})
+    implementation_script = ROOT / str(implementation.get("script", ""))
+    implementation_config = ROOT / str(implementation.get("configuration", ""))
     check(
         "coupler_full_wave_model_specification",
-        full_wave.get("status") == "NOT_IMPLEMENTED_NOT_RUN"
+        full_wave.get("status") == "PROTOTYPE_IMPLEMENTED_NOT_QUALIFIED"
         and full_wave.get("solver_class") == "3D_FULL_VECTOR_MAXWELL"
         and int(full_wave.get("model_dimension", 0)) == 3
         and "finite" in full_wave.get("geometry", "").lower()
         and "curved" in full_wave.get("geometry", "").lower()
-        and full_wave.get("material_dispersion_source") == "PINNED_PDK_OR_FOUNDRY_SUPPLIED_DATA_REQUIRED"
+        and "PINNED_PDK_AT_1550" in full_wave.get("material_dispersion_source", "")
         and {"complex_scattering_parameters", "through_power_fraction", "cross_power_fraction", "phase_response", "excess_loss_db"} <= set(full_wave.get("required_outputs", []))
-        and {"mesh_refinement", "open_boundary_domain_convergence", "port_mode_normalization", "power_balance"} <= set(full_wave.get("required_convergence_checks", [])),
-        "The finite 3-D Maxwell model must have explicit outputs and convergence checks and remain honestly marked not implemented/not run.",
+        and {"mesh_refinement", "open_boundary_domain_convergence", "port_mode_normalization", "power_balance"} <= set(full_wave.get("required_convergence_checks", []))
+        and implementation.get("status") == "FINITE_3D_FDTD_SINGLE_MESH_PROTOTYPE_NOT_QUALIFIED"
+        and implementation.get("solver") == "MEEP"
+        and implementation.get("formulation") == "3D_YEE_FDTD"
+        and implementation_script.is_file()
+        and implementation_config.is_file()
+        and implementation.get("complete_multiport_s_matrix") is False
+        and implementation.get("mesh_converged") is False
+        and implementation.get("pml_and_domain_converged") is False,
+        "A real 3-D FDTD prototype must be present but remain explicitly unqualified until full convergence and material review.",
     )
     check(
         "coupler_blocked_until_full_wave",
         couplers.get("interaction_lengths_um") is None
         and "full-wave" in couplers.get("interaction_length_selection", "").lower()
         and "full-wave" in couplers.get("mask_gate", "").lower()
-        and full_wave.get("status") == "NOT_IMPLEMENTED_NOT_RUN",
-        "Coupler interaction lengths and mask generation must remain blocked until a qualified finite 3-D full-wave result exists.",
+        and full_wave.get("status") == "PROTOTYPE_IMPLEMENTED_NOT_QUALIFIED"
+        and implementation.get("mesh_converged") is False
+        and implementation.get("pml_and_domain_converged") is False,
+        "Coupler interaction lengths and mask generation must remain blocked until the finite 3-D model is qualified and reviewed.",
     )
 
     measurement = plan["measurement_protocol"]
@@ -346,6 +359,8 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "structure_count": len(structures),
         "directional_coupler_candidate_edge_gaps_um": coupler_gaps,
         "finite_3d_coupler_model_status": full_wave.get("status"),
+        "finite_3d_coupler_prototype_script": implementation.get("script"),
+        "finite_3d_coupler_prototype_converged": implementation.get("mesh_converged"),
         "directional_coupler_interaction_lengths_um": couplers.get("interaction_lengths_um"),
         "measurement_template": str(TEMPLATE_PATH.relative_to(ROOT)),
         "test_coupon_candidate_master": layout.get("master"),
