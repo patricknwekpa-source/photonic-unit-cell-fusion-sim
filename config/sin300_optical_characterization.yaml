@@ -130,7 +130,7 @@ plan:
         - "cross_power_fraction"
         - "phase_response"
         - "excess_loss_db"
-      mask_gate: "Do not generate coupler geometry or use local-supermode screening values as measured/model-qualified coupling parameters."
+      mask_gate: "Do not generate coupler geometry until a full-wave finite-coupler simulation and foundry review are complete; local-supermode screening values are not qualified coupling parameters."
 
   measurement_protocol:
     wavelength_band_nm: [1500.0, 1600.0]
