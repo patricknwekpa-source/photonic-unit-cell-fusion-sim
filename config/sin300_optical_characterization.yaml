@@ -193,7 +193,7 @@ plan:
           configuration: "config/sin300_3d_curved_coupler_fdtd.yaml"
           report: "results/sin300_3d_curved_coupler_fdtd.json"
           prototype_wavelength_nm: 1550.0
-          default_resolution_pixels_per_um: 12
+          default_resolution_pixels_per_um: 8
           complete_multiport_s_matrix: false
           mesh_converged: false
           pml_and_domain_converged: false
