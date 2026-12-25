@@ -26,7 +26,7 @@ The public MPW #14 reference target is 0.6 dB/cm for TE strip waveguide loss. It
 
 Use the official `SiN300_1550nm_TE_strip_GC` cell without redrawing its teeth. The GDS and YAML source hashes are pinned in `config/sin300_optical_characterization.yaml`. The on-chip port is `o1`, TE00 at 1550 nm on `strip_1550nm`; the vertical fibre port is `vertical_1`, specified for SMF-28.
 
-The pinned YAML reports a **13.7° coupling angle in the cladding**. A separate architecture note contains a 19–20° fibre-angle value. These may use different angle conventions, so the test layout must not choose one by assumption. Confirm the external fibre-stage angle and array pitch with CORNERSTONE before generating GDS.
+The pinned YAML reports a **13.7° coupling angle in the cladding**. A separate architecture note contains a 19–20° fibre-angle value. These may use different angle conventions, so the test layout must not choose one by assumption. Confirm the external fibre-stage angle and selected array pitch with CORNERSTONE before any package-aligned layout; the current candidate remains for individual probing.
 
 ## Coupler and ring structures are intentionally not yet mask geometry
 
