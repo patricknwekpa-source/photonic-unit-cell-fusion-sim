@@ -47,7 +47,7 @@ scenario-derived constraints, not measured specifications.
 
 **The physical 99% gate is currently BLOCKED.** It requires a hashed raw calibration
 CSV whose values and standard errors are derived from at least 100 unique
-device samples, plus a Choi process-tomography JSON file with 500 bootstrap
+device samples, plus a Choi process-tomography JSON file with 10,000 bootstrap
 matrices and a hash manifest for raw detector counts. Both the model-based
 and Choi-based family-wise lower fidelity bounds must reach 99%, and the
 clean-herald Wilson lower bound must reach 1% from at least 1,000 attempts.
@@ -59,7 +59,7 @@ project's NOT FABRICATION READY status.
 Run `python tools/qualify_quantum_gate_fidelity.py`. The report is written
 to `results/quantum_gate_fidelity_qualification.json`. Its process-tomography
 input is independently checked using a normalized 16×16 Choi matrix and at
-least 500 bootstrap reconstructions; use `make gate-process-audit
+least 10,000 bootstrap reconstructions; use `make gate-process-audit
 PROCESS_TOMOGRAPHY_INPUT=path/to/process_tomography.json` to run that audit
 standalone. See
 `docs/qualification/QUANTUM_GATE_FIDELITY_99_PERCENT_GATE.md` for the

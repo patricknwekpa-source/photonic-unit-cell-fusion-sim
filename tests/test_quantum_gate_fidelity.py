@@ -28,6 +28,9 @@ CONFIG = yaml.safe_load(
 
 
 class QuantumGateFidelityQualificationTests(unittest.TestCase):
+    def test_process_tomography_bootstrap_requirement_is_10000(self) -> None:
+        self.assertEqual(CONFIG["process_tomography"]["minimum_bootstrap_samples"], 10000)
+
     def test_ideal_cz_channel_has_unit_average_gate_fidelity(self) -> None:
         result = average_gate_fidelity_from_channel(1.0, 0.0, 0.0)
         self.assertAlmostEqual(

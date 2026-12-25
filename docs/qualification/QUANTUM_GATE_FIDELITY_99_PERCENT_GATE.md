@@ -91,7 +91,7 @@ standard errors directly from those rows.
 
 The process-tomography JSON is based on
 `experiments/quantum_gate/process_tomography_template.json`. Its measured
-16×16 normalized Choi matrix and at least 500 bootstrap Choi matrices are
+16×16 normalized Choi matrix and at least 10,000 bootstrap Choi matrices are
 checked for Hermiticity, unit trace, complete positivity and trace
 preservation. The Choi audit computes process fidelity, Haar-averaged gate
 fidelity and the Bonferroni-adjusted lower confidence bound. The JSON must
@@ -155,3 +155,14 @@ at least 1,000 CZ attempts, a recorded clean-herald count, and a one-sided
 Bonferroni-corrected Wilson lower confidence bound of at least 1% for the
 clean-herald success probability. A high conditional fidelity with near-zero
 heralded yield therefore fails the combined acceptance rule.
+
+
+### Bootstrap-tail resolution
+
+The family-wise one-sided 95% Bonferroni correction across seven reported
+quantities puts the process-tomography lower percentile at approximately
+0.714%. A minimum of 10,000 bootstrap Choi reconstructions gives about 71
+samples in that lower tail. The former 500-sample minimum yielded only about
+3–4 tail samples and was too coarse for this confidence gate. More bootstrap
+replicates reduce percentile Monte Carlo noise; they do not replace a valid
+reconstruction model or independent raw detector data.

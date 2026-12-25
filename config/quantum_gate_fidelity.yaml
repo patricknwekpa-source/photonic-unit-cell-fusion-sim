@@ -64,7 +64,7 @@ architecture_integration:
 process_tomography:
   schema_version: "1.0"
   choi_convention: "NORMALIZED_CHO_OUTPUT_TENSOR_REFERENCE_V1"
-  minimum_bootstrap_samples: 500
+  minimum_bootstrap_samples: 10000
   choi_tolerances:
     hermitian: 1.0e-8
     trace: 1.0e-8
