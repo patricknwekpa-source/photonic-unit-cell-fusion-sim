@@ -44,12 +44,12 @@ model:
     pml_thickness_um: 1.0
     cell_size_x_um: 30.0
     cell_size_y_um: 9.5
-    cell_size_z_um: 8.4
+    cell_size_z_um: 12.0
     wavelength_nm: 1550.0
     source_bandwidth_fraction: 0.05
     source_mode_band: 1
     mode_monitor_span_y_um: 2.2
-    mode_monitor_span_z_um: 6.0
+    mode_monitor_span_z_um: 7.8
     input_monitor_x_um: -10.5
     source_x_um: -12.5
     output_monitor_x_um: 12.5
