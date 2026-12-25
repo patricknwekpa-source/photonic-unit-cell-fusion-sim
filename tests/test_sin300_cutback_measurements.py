@@ -66,6 +66,13 @@ class Sin300CutbackMeasurementAnalysisTests(unittest.TestCase):
         self.assertIn("both grating couplers", fit["intercept_interpretation"])
         self.assertFalse(report["physical_measurement_provenance_verified"])
 
+    def test_polarization_case_is_normalized_before_grouping(self) -> None:
+        rows = self.make_dataset()
+        rows[0]["polarization"] = "te"
+        report = analyze_rows(rows, self.plan)
+        self.assertEqual(report["group_count"], 1)
+        self.assertEqual(report["status"], "CUTBACK_ANALYSIS_COMPLETE")
+
     def test_groups_runs_separately(self) -> None:
         rows = self.make_dataset("run-A") + self.make_dataset("run-B")
         report = analyze_rows(rows, self.plan)

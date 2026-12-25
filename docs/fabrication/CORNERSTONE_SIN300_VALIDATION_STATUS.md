@@ -102,3 +102,37 @@ No fabricated-device measurements or synthetic example results are committed.
 The analyzer's unit tests use deterministic synthetic fixtures solely to test
 the regression implementation.
 
+
+
+## Paired-bend optical test-coupon candidate
+
+A separate bend-loss candidate has been generated after the cutback coupon.
+The candidate contains 24 individual-probe paths: radii 30, 50, 80 and
+120 µm; 90-degree and 180-degree bend classes; and three repeats for every
+radius/angle pair. Each route contains two bends, with the output optical
+grating returned to the same 180-degree orientation used by the cutback
+structures. The official grating component is re-fetched and SHA-verified
+against the pinned CORNERSTONE PDK before being instantiated unchanged.
+
+The 90-degree route uses two quarter-circle arcs connected by 450 µm of
+straight guide. The 180-degree route uses two semicircular arcs connected by
+1,000 µm of straight guide. The analyzer uses the true sampled centreline
+length rather than the endpoint separation. The row pitch is a layout value
+only and is not a declared fibre-array pitch. The external fibre angle,
+package alignment and array pitch remain unset.
+
+A separate analyzer now extracts excess loss per bend by subtracting the
+matched cutback fit evaluated at each bend path's actual length, then dividing
+by the two bends in that path. Bend and cutback datasets must match on
+run/die/wafer, wavelength, polarization, temperature and calibration
+reference. Device IDs and geometry metadata are checked against the generated
+GDS manifest. Regression tests use synthetic fixtures only; no physical
+measurement data are committed.
+
+The generator, geometry auditor, analysis tool, unit tests and public-PDK
+pre-DRC step are integrated into CI. These are not full CORNERSTONE DRC or
+foundry approval. Ring-resonator and directional-coupler sweep geometry
+remains blocked on full-wave finite-coupler modelling and foundry review.
+
+Release remains **NOT FABRICATION READY**. The final composite mask is not
+generated or released.

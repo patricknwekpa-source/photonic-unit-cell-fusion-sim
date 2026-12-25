@@ -158,7 +158,7 @@ def analyze_rows(rows: Iterable[dict[str, str]], plan: dict[str, Any]) -> dict[s
             "die_id": _nonempty(raw_row, "die_id", row_number),
             "measurement_date_utc": _nonempty(raw_row, "measurement_date_utc", row_number),
             "wavelength_nm": _finite_number(raw_row, "wavelength_nm", row_number),
-            "polarization": _nonempty(raw_row, "polarization", row_number),
+            "polarization": _nonempty(raw_row, "polarization", row_number).upper(),
             "chip_temperature_c": _finite_number(raw_row, "chip_temperature_c", row_number),
             "input_power_dbm": _finite_number(raw_row, "input_power_dbm", row_number),
             "output_power_dbm": _finite_number(raw_row, "output_power_dbm", row_number),

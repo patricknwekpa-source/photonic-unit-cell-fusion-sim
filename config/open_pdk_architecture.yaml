@@ -253,9 +253,9 @@ heater_reference_coupon:
   fabrication_ready: false
 
 
-# Phase 2 optical characterization plan. Specification only; no test mask GDS yet.
+# Phase 2 optical characterization plan with separate cutback and paired-bend test-coupon candidates.
 optical_characterization_plan:
-  status: "SPECIFICATION_ONLY_NOT_MASKED"
+  status: "SPECIFICATION_WITH_SEPARATE_TEST_COUPON_CANDIDATES"
   configuration: "config/sin300_optical_characterization.yaml"
   documentation: "docs/measurement/CORNERSTONE_SIN300_OPTICAL_CHARACTERIZATION_PLAN.md"
   measurement_template: "experiments/optical_test_structures/measurement_template.csv"
@@ -264,8 +264,9 @@ optical_characterization_plan:
   final_composite_mask_generated: false
   fabrication_ready: false
   release_note: >-
-    Cutback and reference measurements are specified. Ring and directional
-    coupler gap/interaction-length geometries remain blocked until full-wave
+    Separate cutback and paired-bend test-coupon GDS candidates are
+    generated for individual probing. Ring and directional-coupler
+    gap/interaction-length geometries remain blocked until full-wave
     finite-coupler modelling and foundry review are completed.
 
   test_coupon_candidate:

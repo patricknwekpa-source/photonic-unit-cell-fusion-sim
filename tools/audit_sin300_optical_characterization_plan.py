@@ -94,6 +94,7 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
             structure.get("status") in {
                 "SPECIFICATION_ONLY_NOT_MASKED",
                 "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED",
+                "CANDIDATE_LAYOUT_GENERATED_REVIEW_PENDING",
             },
             "Every structure must remain a plan/design sweep until its geometry is separately reviewed.",
         )
@@ -126,6 +127,42 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         and all(x >= float(optical["minimum_bend_radius_um"]) for x in radii)
         and float(optical["recommended_bend_radius_um"]) in radii,
         "Bend test radii must respect the PDK minimum reference and include its recommended radius.",
+    )
+
+    bend_layout = bends.get("candidate_layout", {})
+    bend_generator = ROOT / str(bend_layout.get("generator", ""))
+    bend_auditor = ROOT / str(bend_layout.get("auditor", ""))
+    bend_tests = ROOT / str(bend_layout.get("tests", ""))
+    bend_configs = bend_layout.get("path_configurations", {})
+    check(
+        "bend_coupon_candidate_contract",
+        bend_layout.get("status") == "CANDIDATE_GDS_NOT_PACKAGE_ALIGNED_OR_FOUNDRY_APPROVED"
+        and int(bend_layout.get("planned_device_count", 0)) == len(radii) * len(bends["bend_angles_deg"]) * int(bends["repeats_per_radius_angle"])
+        and int(bend_layout.get("planned_grating_coupler_count", 0)) == 2 * int(bend_layout.get("planned_device_count", 0))
+        and bend_layout.get("package_aligned") is False
+        and bend_layout.get("fabrication_ready") is False
+        and bend_layout.get("device_row_pitch_is_fibre_array_pitch") is False
+        and bend_layout.get("fibre_array_pitch_assumed") is False
+        and bend_layout.get("external_fibre_stage_angle_deg") is None
+        and bend_configs.get("90", {}).get("bend_count") == 2
+        and bend_configs.get("180", {}).get("bend_count") == 2
+        and bend_configs.get("90", {}).get("output_gc_rotation_deg") == 180.0
+        and bend_configs.get("180", {}).get("output_gc_rotation_deg") == 180.0
+        and bend_generator.is_file() and bend_auditor.is_file() and bend_tests.is_file(),
+        "The paired-bend candidate must have a three-repeat radius/angle matrix, matched cutback grating orientations, scripts/tests and unset packaging parameters.",
+    )
+    bend_analysis = plan.get("bend_measurement_analysis", {})
+    bend_analysis_script = ROOT / str(bend_analysis.get("analyzer", ""))
+    bend_analysis_tests = ROOT / str(bend_analysis.get("tests", ""))
+    check(
+        "bend_measurement_analysis_contract",
+        bend_analysis.get("status") == "ANALYZER_IMPLEMENTED_AWAITS_PHYSICAL_BEND_AND_CUTBACK_DATA"
+        and bend_analysis.get("accepted_data_class") == "USER_SUPPLIED_MEASUREMENT_CSV"
+        and bend_analysis.get("requires_matched_cutback_reference") is True
+        and bend_analysis.get("physical_measurement_provenance_independently_verified") is False
+        and bend_analysis.get("fabricated_or_measured_data_committed") is False
+        and bend_analysis_script.is_file() and bend_analysis_tests.is_file(),
+        "Bend-loss analysis must require matched user-supplied cutback data and remain unauthenticated/unmeasured.",
     )
 
     gc = plan["official_grating_coupler"]
@@ -229,6 +266,10 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "waveguide_cutback_lengths_mm": lengths,
         "cutback_repeats_per_length": int(cutback["repeats_per_length"]),
         "bend_test_radii_um": radii,
+        "bend_coupon_candidate_master": bend_layout.get("master"),
+        "bend_coupon_candidate_planned_devices": int(bend_layout.get("planned_device_count", 0)),
+        "bend_measurement_analyzer": bend_analysis.get("analyzer"),
+        "bend_measurement_data_available": False,
         "structure_count": len(structures),
         "measurement_template": str(TEMPLATE_PATH.relative_to(ROOT)),
         "test_coupon_candidate_master": layout.get("master"),
@@ -241,7 +282,8 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
             "Review the generated cutback coupon geometry, optical port placement and probing access.",
             "Confirm the external fibre-stage angle and intended fibre-array/package configuration before packaging.",
             "Complete full-wave finite curved-coupler modelling before selecting ring/coupler gaps and interaction lengths.",
-            "Run public pre-DRC and obtain foundry review for the generated test coupon.",
+            "Run public pre-DRC and obtain foundry review for the generated cutback and paired-bend coupons.",
+            "Collect matched cutback and paired-bend spectra before extracting excess bend loss.",
         ],
         "interpretation": (
             "Specification contract only. A separate optical test-coupon GDS candidate exists, "

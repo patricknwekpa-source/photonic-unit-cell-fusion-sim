@@ -131,3 +131,65 @@ data and are not experimental results.
 - Obtain foundry review; the public pre-DRC is not the final foundry DRC.
 
 **Release status remains NOT FABRICATION READY.** This deliverable is a test-design specification, not a fabricated test coupon, measured device, full DRC pass or foundry approval.
+
+
+## Paired-bend characterization coupon candidate
+
+A second, separate GDS candidate now covers the planned 90-degree and
+180-degree bend sweeps. It contains four centreline radii (30, 50, 80 and
+120 µm), two bend-angle classes and three repeats per radius/angle: 24 paths
+and 48 instances of the unchanged official grating coupler.
+
+Each route contains **two** bends of the selected angle and opposite routing
+sense. The 90-degree structures use two quarter-circle arcs connected by a
+450 µm straight section. The 180-degree structures use two semicircular arcs
+connected by a 1,000 µm straight section. Both routes start and finish with
+the same +x waveguide tangent, so the input grating is at 0 degrees and the
+output grating is at 180 degrees, matching the cutback coupon's grating
+orientation pair. The generated centreline is sampled at 0.25-degree angular
+increments, snapped to the 1 nm grid and audited against the configured
+radii. The measured waveguide path length is recorded per device; it is not
+approximated by the end-to-end distance.
+
+The layout uses two separated device columns and individual two-fibre probing.
+The 1,150 µm row separation is only a device-layout separation; it is not a
+fibre-array pitch. The external fibre-stage angle, array pitch and package
+configuration remain unset. The official GC GDS/YAML hashes and port contract
+are rechecked before generation.
+
+The candidate and audit files are:
+
+- tools/generate_sin300_bend_test_coupon.py
+- tools/audit_sin300_bend_test_coupon.py
+- tests/test_sin300_bend_test_coupon.py
+- gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_SIN300_BEND_LOSS_COUPON.gds
+- gds/open_pdk_sin300/sin300_bend_loss_coupon_manifest.json
+
+### Bend-loss data reduction
+
+Run the new analyzer with a measured bend CSV and a separate cutback CSV
+collected in the same measurement context:
+
+    python tools/analyze_sin300_bend_measurements.py --input path/to/measured_bends.csv --cutback-reference path/to/measured_cutback.csv
+
+or:
+
+    make bend-analyze BEND_MEASUREMENTS=path/to/measured_bends.csv CUTBACK_MEASUREMENTS=path/to/measured_cutback.csv
+
+For each bend device, the analyzer predicts the straight-path insertion loss
+from the matched cutback regression at the **actual generated centreline
+length**. It subtracts this baseline from measured bend-path insertion loss
+and divides the excess by the two bends in that route. It requires matching
+run, wafer/lot, die, wavelength, TE polarization, chip temperature and
+calibration reference. It also verifies device ID, bend radius, angle, bend
+count, path configuration and path length against the audited GDS manifest.
+
+Negative excess-loss estimates are retained rather than clipped. They should
+trigger review of fit uncertainty, calibration and device-to-device grating
+variation, not be replaced with zero. This analysis is based on user-supplied
+physical measurements; provenance is not independently authenticated, and
+unit-test fixtures are synthetic software tests only.
+
+The bend GDS audit and public-PDK pre-DRC remain geometry checks only. The
+coupon is not fabricated, measured, package-aligned or foundry-approved.
+**Release remains NOT FABRICATION READY.**

@@ -49,6 +49,22 @@ class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
         self.assertIsNone(couplers["interaction_lengths_um"])
         self.assertIn("full-wave", couplers["mask_gate"].lower())
 
+    def test_bend_coupon_candidate_is_complete_but_not_fabrication_ready(self) -> None:
+        report = validate_plan(self.process, self.plan)
+        bend = self.plan["structures"]["bend_loss"]
+        layout = bend["candidate_layout"]
+        self.assertEqual(report["bend_coupon_candidate_planned_devices"], 24)
+        self.assertEqual(layout["planned_grating_coupler_count"], 48)
+        self.assertEqual(bend["centerline_radii_um"], [30.0, 50.0, 80.0, 120.0])
+        self.assertFalse(layout["package_aligned"])
+        self.assertFalse(layout["fabrication_ready"])
+        self.assertIsNone(layout["external_fibre_stage_angle_deg"])
+
+    def test_bend_analyzer_requires_matched_cutback_reference(self) -> None:
+        analysis = self.plan["bend_measurement_analysis"]
+        self.assertTrue(analysis["requires_matched_cutback_reference"])
+        self.assertFalse(analysis["fabricated_or_measured_data_committed"])
+
     def test_test_coupon_candidate_remains_individual_probe_only(self) -> None:
         layout = self.plan["candidate_layout"]
         self.assertEqual(layout["planned_device_count"], 20)

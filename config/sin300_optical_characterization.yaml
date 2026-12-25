@@ -92,20 +92,65 @@ plan:
         fibre_array_pitch: "CONFIRM_WITH_FOUNDRY_AND_TEST_SETUP"
 
     bend_loss:
-      status: "SPECIFICATION_ONLY_NOT_MASKED"
-      purpose: "Measure excess loss of process-compatible bends against a straight reference."
+      status: "CANDIDATE_LAYOUT_GENERATED_REVIEW_PENDING"
+      purpose: "Measure paired-bend excess loss against a matched straight cutback regression."
       centerline_radii_um: [30.0, 50.0, 80.0, 120.0]
       bend_angles_deg: [90.0, 180.0]
       waveguide_width_um: 1.2
+      repeats_per_radius_angle: 3
       measure:
         - "excess_loss_db_per_bend"
+        - "repeatability_std_db"
         - "polarization_dependence_db"
       geometry_gate:
         minimum_reference_radius_um: 30.0
         recommended_reference_radius_um: 80.0
         verify_actual_centerline_radius: true
         verify_transition_loss_separately: true
-
+        both_grating_orientations_match_cutback_reference: true
+      candidate_layout:
+        status: "CANDIDATE_GDS_NOT_PACKAGE_ALIGNED_OR_FOUNDRY_APPROVED"
+        generator: "tools/generate_sin300_bend_test_coupon.py"
+        auditor: "tools/audit_sin300_bend_test_coupon.py"
+        tests: "tests/test_sin300_bend_test_coupon.py"
+        master: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_SIN300_BEND_LOSS_COUPON.gds"
+        layer_203_export: "gds/open_pdk_sin300/layer_203_sin300_bend_loss_candidate.gds"
+        layer_204_export: "gds/open_pdk_sin300/layer_204_sin300_bend_loss_candidate.gds"
+        manifest: "gds/open_pdk_sin300/sin300_bend_loss_coupon_manifest.json"
+        audit_report: "gds/open_pdk_sin300/sin300_bend_loss_coupon_audit.json"
+        first_device_row_y_um: 500.0
+        device_row_pitch_um: 1150.0
+        device_row_pitch_is_fibre_array_pitch: false
+        fibre_array_pitch_assumed: false
+        external_fibre_stage_angle_deg: null
+        input_grating_port_x_um_by_angle_deg:
+          "90": 1800.0
+          "180": 8000.0
+        path_configurations:
+          "90":
+            path_configuration: "TWO_OPPOSED_QUARTER_CIRCLE_S_BEND"
+            bend_count: 2
+            straight_between_bends_um: 450.0
+            turn_angles_deg: [90.0, -90.0]
+            output_gc_rotation_deg: 180.0
+          "180":
+            path_configuration: "TWO_SEQUENTIAL_SEMICIRCULAR_SERPENTINE_BENDS"
+            bend_count: 2
+            straight_between_bends_um: 1000.0
+            turn_angles_deg: [180.0, 180.0]
+            output_gc_rotation_deg: 180.0
+        planned_device_count: 24
+        planned_grating_coupler_count: 48
+        package_aligned: false
+        fabrication_ready: false
+        probe_method: "INDIVIDUAL_TWO_FIBRE_ALIGNMENT_PER_DEVICE"
+        release_note: >-
+          Each structure contains two equal-radius bends of the selected turn
+          angle, three repeats per radius/angle and two official grating
+          couplers. Both input/output optical ports retain the same 0/180
+          degree grating orientation as the straight cutback coupon. The
+          device-row pitch is not a fibre-array pitch; external fibre angle
+          and package alignment remain unset.
     ring_resonator:
       status: "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED"
       purpose: "Measure resonance, intrinsic loss and external coupling for an isolated reference ring."
@@ -220,3 +265,18 @@ plan:
     reference_target_db_per_cm: 0.6
     reference_target_is_guarantee: false
     physical_measurement_provenance_independently_verified: false
+
+
+  bend_measurement_analysis:
+    status: "ANALYZER_IMPLEMENTED_AWAITS_PHYSICAL_BEND_AND_CUTBACK_DATA"
+    analyzer: "tools/analyze_sin300_bend_measurements.py"
+    tests: "tests/test_sin300_bend_measurements.py"
+    input_template: "experiments/optical_test_structures/measurement_template.csv"
+    output_report: "results/sin300_bend_measurement_analysis.json"
+    accepted_data_class: "USER_SUPPLIED_MEASUREMENT_CSV"
+    requires_matched_cutback_reference: true
+    matched_group_fields: [run_id, wafer_or_lot_id, die_id, wavelength_nm, polarization, chip_temperature_c, calibration_reference]
+    excess_loss_model: "(bend_insertion_loss - cutback_intercept - alpha_times_actual_path_length) / bend_count"
+    physical_measurement_provenance_independently_verified: false
+    fabricated_or_measured_data_committed: false
+    fabrication_ready: false
