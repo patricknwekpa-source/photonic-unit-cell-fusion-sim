@@ -1,0 +1,55 @@
+# Reproducible convergence study plan for the finite 3-D SiN300 coupler.
+# These are required runs, not claimed results. The plan is intentionally unexecuted.
+study:
+  schema_version: 1
+  id: "CORNERSTONE_SIN300_3D_COUPLER_CONVERGENCE_R1"
+  status: "PLAN_ONLY_NOT_EXECUTED"
+  fabrication_ready: false
+  base_model_config: "config/sin300_3d_curved_coupler_fdtd.yaml"
+
+  metrics:
+    complex_s_parameters:
+      - "S11_bus_reflection"
+      - "S21_bus_through"
+      - "S21_curved_guide_cross"
+      - "S21_straight_reference"
+    power_fractions:
+      - "bus_reflection"
+      - "bus_through"
+      - "curved_guide_cross"
+      - "straight_reference_bus_through"
+      - "straight_reference_flux_transmission"
+
+  tolerances:
+    complex_absolute: 0.01
+    complex_relative: 0.02
+    phase_degrees: 2.0
+    phase_comparison_floor: 0.05
+    power_absolute: 0.01
+
+  sweeps:
+    mesh_resolution_pixels_per_um: [20, 25, 30, 35]
+
+    # Increasing PML thickness while moving the cell edge outward by the same
+    # amount keeps the physical non-PML region unchanged on each side.
+    pml_resolution_pixels_per_um: 30
+    pml_thickness_um: [1.0, 1.5, 2.0]
+    pml_preserve_inner_domain: true
+
+    # One-axis-at-a-time domain expansions separate boundary sensitivities.
+    # A final simultaneous expansion checks the combined domain effect.
+    domain_resolution_pixels_per_um: 30
+    domain_pml_thickness_um: 1.0
+    domain_cell_sizes_um:
+      x_expanded: [54.0, 13.5, 16.0]
+      y_expanded: [50.0, 15.5, 16.0]
+      z_expanded: [50.0, 13.5, 18.0]
+      xyz_expanded: [54.0, 15.5, 18.0]
+
+  interpretation:
+    - "Only adjacent mesh refinements are compared in the mesh sweep."
+    - "PML cases are compared adjacently with the non-PML interior domain held fixed."
+    - "Each expanded-domain case is compared with the same-resolution base domain."
+    - "All four complex S parameters and all listed modal/flux powers are compared."
+    - "A completed numerical sweep does not validate material dispersion, foundry inputs, or agreement with an independent solver."
+    - "The coupler must not be promoted into the circuit model by this study alone."
