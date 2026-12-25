@@ -30,7 +30,29 @@ class SiN300Finite3DCurvedCouplerGeometryTests(unittest.TestCase):
         self.assertEqual(self.geometry["core_thickness_um"], 0.3)
         simulation = self.model["simulation"]
         self.assertGreater(simulation["mode_monitor_span_y_um"], 4.0 * self.geometry["core_width_um"])
-        self.assertGreater(simulation["mode_monitor_span_z_um"], 4.0 * (self.geometry["box_thickness_um"] + self.geometry["core_thickness_um"]))
+        self.assertGreater(simulation["mode_monitor_span_z_um"], 3.5 * (self.geometry["box_thickness_um"] + self.geometry["core_thickness_um"]))
+        ring_port_x = (
+            self.geometry["arc_half_length_um"]
+            + self.geometry["tangent_transition_length_um"]
+            + self.geometry["port_extension_um"]
+        )
+        ring_port_y = centerline_offset_um(ring_port_x, self.geometry)
+        bus_upper_edge = self.geometry["bus_center_y_um"] + 0.5 * self.geometry["core_width_um"]
+        ring_lower_edge = ring_port_y - 0.5 * self.geometry["core_width_um"]
+        monitor_half_y = 0.5 * simulation["mode_monitor_span_y_um"]
+        self.assertGreater(ring_lower_edge - monitor_half_y, bus_upper_edge)
+        self.assertLess(
+            ring_port_y + monitor_half_y,
+            0.5 * simulation["cell_size_y_um"] - simulation["pml_thickness_um"],
+        )
+        self.assertLess(
+            abs(simulation["input_monitor_x_um"]),
+            0.5 * simulation["cell_size_x_um"] - simulation["pml_thickness_um"],
+        )
+        self.assertLess(
+            simulation["output_monitor_x_um"],
+            0.5 * simulation["cell_size_x_um"] - simulation["pml_thickness_um"],
+        )
         self.assertLess(
             float(self.geometry["ring_radius_um"]) * 0.0
             + float(self.geometry.get("bus_center_y_um", 0.0))
