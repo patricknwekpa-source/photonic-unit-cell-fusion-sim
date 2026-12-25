@@ -390,6 +390,14 @@ def run(
     if abs(incident) < 1e-12:
         raise RuntimeError("Reference input mode coefficient is too small to normalize the FDTD result.")
 
+    reference_input_flux = float(reference["flux"]["input_net_flux"])
+    reference_output_flux = float(reference["flux"]["bus_output_net_flux"])
+    reference_flux_transmission = (
+        reference_output_flux / reference_input_flux
+        if abs(reference_input_flux) > 1e-15
+        else float("nan")
+    )
+
     s11 = device["input_backward"] / incident
     s21_bus = device["bus_output_forward"] / incident
     s21_ring = device["ring_output_forward"] / incident
@@ -402,6 +410,7 @@ def run(
     checks = {
         "reference_input_mode_nonzero": bool(abs(incident) >= 1e-12),
         "reference_straight_bus_guided_power_finite": bool(math.isfinite(abs(reference_bus) ** 2)),
+        "reference_straight_bus_flux_ratio_finite": bool(math.isfinite(reference_flux_transmission)),
         "complex_coefficients_finite": all(
             math.isfinite(v)
             for value in (s11, s21_bus, s21_ring)
@@ -472,6 +481,7 @@ def run(
             "curved_guide_cross": float(cross_power),
             "unaccounted_modal_power": float(unaccounted),
             "straight_reference_bus_through": float(abs(reference_bus) ** 2),
+            "straight_reference_flux_transmission": float(reference_flux_transmission),
             "interpretation": (
                 "Modal power in the monitored fundamental modes only. The residual includes radiation, "
                 "higher-order modes, substrate leakage and numerical imbalance; it is not a measured loss."
