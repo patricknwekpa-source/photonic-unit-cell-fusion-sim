@@ -38,7 +38,6 @@ measurement_evidence:
   source_class: "NONE"
   measurement_dataset_path: null
   measurement_dataset_sha256: null
-  independent_measurement_samples: 0
   independent_reference_check_passed: false
   device_id: null
   wafer_lot: null
@@ -50,18 +49,6 @@ measurement_evidence:
   wavelength_nm: null
   polarization: "TE"
   time_bin_separation_s: 2.0e-9
-  measured_values:
-    total_per_photon_efficiency: null
-    two_photon_visibility: null
-    extra_pair_mean_per_source: null
-    phase_error_mean_rad: null
-    phase_error_sigma_rad: null
-  standard_uncertainties:
-    total_per_photon_efficiency: null
-    two_photon_visibility: null
-    extra_pair_mean_per_source: null
-    phase_error_mean_rad: null
-    phase_error_sigma_rad: null
   process_tomography_input_path: null
   process_tomography_input_sha256: null
 
