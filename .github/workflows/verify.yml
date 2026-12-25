@@ -173,6 +173,19 @@ jobs:
             --scope optical
       - name: Test CORNERSTONE pre-DRC marker parser
         run: python -m unittest discover -s tests -p "test_sin300_cornerstone_pre_drc.py" -v
+      - name: Upload CORNERSTONE pre-DRC reports for diagnosis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-cornerstone-pre-drc-reports
+          path: |
+            results/sin300_cornerstone_pre_drc.lyrdb
+            results/sin300_cornerstone_pre_drc_summary.json
+            results/sin300_optical_test_coupon_pre_drc.lyrdb
+            results/sin300_optical_test_coupon_pre_drc_summary.json
+            results/sin300_bend_test_coupon_pre_drc.lyrdb
+            results/sin300_bend_test_coupon_pre_drc_summary.json
+          if-no-files-found: warn
       - name: Upload SiN300 optical candidate GDS
         uses: actions/upload-artifact@v4
         with:

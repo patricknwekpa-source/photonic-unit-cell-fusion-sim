@@ -153,6 +153,14 @@ def main() -> int:
         f"(rule violations={result['rule_violation_count']}, "
         f"warnings={result['warning_count']})"
     )
+    if result["rule_violations"]:
+        print("CORNERSTONE pre-DRC rule marker details:")
+        for marker in result["rule_violations"]:
+            print(f"  {marker['category']}: {marker['detail']}")
+    if result["warnings"]:
+        print("CORNERSTONE pre-DRC warning marker details:")
+        for marker in result["warnings"]:
+            print(f"  {marker['category']}: {marker['detail']}")
     if result["rule_violation_count"]:
         return 2
     if result["warning_count"]:
