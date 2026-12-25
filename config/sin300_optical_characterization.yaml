@@ -1,0 +1,168 @@
+# SiN300 optical characterization plan.
+# This is a measurement/design specification only. It creates no mask geometry.
+plan:
+  schema_version: 1
+  id: "CORNERSTONE_SIN300_OPTICAL_CHARACTERIZATION_R0"
+  status: "SPECIFICATION_ONLY_NOT_MASKED"
+  fabrication_ready: false
+  mask_geometry_generated: false
+
+  process_reference:
+    foundry: "CORNERSTONE"
+    platform: "SiN300"
+    pdk_commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+    wavelength_nm: 1550
+    polarization: "TE"
+    cross_section: "strip_1550nm"
+    waveguide_width_um: 1.2
+    core_thickness_nm: 300
+    manufacturing_grid_nm: 1
+    user_cell_area_mm: [11.47, 15.45]
+    layers:
+      waveguide: [203, 0]
+      grating_features: [204, 0]
+      floorplan: [99, 0]
+      labels: [100, 0]
+
+  performance_reference:
+    strip_waveguide_te_loss_target_db_per_cm: 0.6
+    target_source: "CORNERSTONE MPW #14 quality-assessment test-structure reference"
+    target_is_guarantee: false
+
+  official_grating_coupler:
+    cell_name: "SiN300_1550nm_TE_strip_GC"
+    gds_path: "SiN300/components/SiN300_1550nm_TE_strip_GC.gds"
+    gds_git_blob_sha: "0be67914a4907d61f5765d9fce91ec383782cd35"
+    yaml_path: "SiN300/components/SiN300_1550nm_TE_strip_GC.yaml"
+    yaml_git_blob_sha: "1670da633f32c875691099163861a6dc0067bc3a"
+    optical_port: "o1"
+    optical_port_cross_section: "strip_1550nm"
+    optical_mode: "TE00"
+    fibre_port: "vertical_1"
+    fibre_type: "SMF-28"
+    fibre_wavelength_nm: 1550
+    coupling_angle_cladding_deg: 13.7
+    geometry_policy: "Instantiate the pinned foundry GDS unchanged; do not redraw the grating."
+    alignment_note: >-
+      The YAML value is the coupling angle in the cladding. Confirm the external
+      fibre-stage angle and reference convention with CORNERSTONE; do not
+      substitute the separate 19-20 degree value in the architecture notes
+      without resolving the angle definition.
+
+  structures:
+    waveguide_cutback:
+      status: "SPECIFICATION_ONLY_NOT_MASKED"
+      purpose: "Estimate propagation loss from insertion-loss versus physical waveguide length."
+      waveguide_width_um: 1.2
+      straight_lengths_mm: [0.5, 1.0, 2.0, 4.0, 8.0]
+      repeats_per_length: 3
+      grating_couplers_per_path: 2
+      measurement:
+        observable: "fiber_to_fiber_insertion_loss_db"
+        fit_model: "IL_total_dB = intercept_dB + alpha_dB_per_cm * length_cm"
+        primary_outputs:
+          - "propagation_loss_db_per_cm"
+          - "fit_intercept_db"
+          - "fit_r_squared"
+          - "fit_residuals_db"
+        interpretation: >-
+          The intercept contains both grating-coupler losses and fixed transition
+          losses. Divide it into per-coupler loss only if symmetry and reference
+          calibration support that interpretation.
+      geometry_gate:
+        routing: "PENDING_DETAILED_GDS_AND_FIBRE_ACCESS_REVIEW"
+        length_verification: "AUDIT_CENTERLINE_ARCLENGTH_AFTER_ROUTING"
+        fibre_array_compatibility: "NOT_ASSUMED"
+
+    grating_coupler_repeatability:
+      status: "SPECIFICATION_ONLY_NOT_MASKED"
+      purpose: "Measure device-to-device coupling and alignment variation of the official grating component."
+      repeated_devices: 5
+      source_component: "official_grating_coupler"
+      measure:
+        - "peak_insertion_loss_db"
+        - "peak_wavelength_nm"
+        - "polarization_sensitivity_db"
+        - "alignment_sensitivity_db"
+      geometry_gate:
+        source_gds_must_be_hash_verified: true
+        no_grating_redraw: true
+        fibre_array_pitch: "CONFIRM_WITH_FOUNDRY_AND_TEST_SETUP"
+
+    bend_loss:
+      status: "SPECIFICATION_ONLY_NOT_MASKED"
+      purpose: "Measure excess loss of process-compatible bends against a straight reference."
+      centerline_radii_um: [30.0, 50.0, 80.0, 120.0]
+      bend_angles_deg: [90.0, 180.0]
+      waveguide_width_um: 1.2
+      measure:
+        - "excess_loss_db_per_bend"
+        - "polarization_dependence_db"
+      geometry_gate:
+        minimum_reference_radius_um: 30.0
+        recommended_reference_radius_um: 80.0
+        verify_actual_centerline_radius: true
+        verify_transition_loss_separately: true
+
+    ring_resonator:
+      status: "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED"
+      purpose: "Measure resonance, intrinsic loss and external coupling for an isolated reference ring."
+      radius_um: 80.0
+      waveguide_width_um: 1.2
+      candidate_bus_gap_sweep_um: [0.5, 0.75, 1.0, 1.5, 2.0]
+      measure:
+        - "resonance_wavelength_nm"
+        - "free_spectral_range_ghz"
+        - "loaded_quality_factor"
+        - "intrinsic_quality_factor"
+        - "external_quality_factor"
+        - "extinction_ratio_db"
+      mask_gate: "Do not select the bus gap until the full-wave finite-coupler model and foundry review are complete."
+
+    directional_coupler:
+      status: "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED"
+      purpose: "Measure wavelength-dependent power transfer and benchmark the finite-coupler model."
+      candidate_edge_gap_sweep_um: [0.5, 0.75, 1.0, 1.5, 2.0]
+      interaction_lengths_um: null
+      interaction_length_selection: "Derived from full-wave simulation before mask layout."
+      measure:
+        - "through_power_fraction"
+        - "cross_power_fraction"
+        - "phase_response"
+        - "excess_loss_db"
+      mask_gate: "Do not generate coupler geometry or use local-supermode screening values as measured/model-qualified coupling parameters."
+
+  measurement_protocol:
+    wavelength_band_nm: [1500.0, 1600.0]
+    nominal_wavelength_nm: 1550.0
+    polarization: "TE"
+    record_chip_temperature: true
+    record_fibre_alignment: true
+    record_input_power: true
+    calibrate_fibre_to_fibre_reference: true
+    minimum_repeats_per_cutback_length: 3
+    save_raw_spectra: true
+    preserve_uncalibrated_data: true
+    required_metadata:
+      - "run_id"
+      - "device_id"
+      - "die_id"
+      - "wafer_or_lot_id"
+      - "measurement_date_utc"
+      - "wavelength_nm"
+      - "polarization"
+      - "chip_temperature_c"
+      - "input_power_dbm"
+      - "output_power_dbm"
+      - "fibre_alignment"
+      - "raw_spectrum_file"
+      - "calibration_reference"
+      - "operator_notes"
+
+  release_gates:
+    - "Review the cutback fibre access and routing geometry before GDS generation."
+    - "Confirm the official grating-coupler fibre array pitch and external angle convention with CORNERSTONE."
+    - "Run a full-wave finite curved-coupler model before selecting ring and directional-coupler gaps/lengths."
+    - "Check candidate test geometries against the pinned MPW #14 rules and public pre-DRC."
+    - "Keep predicted, simulated and measured data in separate fields."
+    - "Keep fabrication_ready false until full foundry review and physical measurements are obtained."
