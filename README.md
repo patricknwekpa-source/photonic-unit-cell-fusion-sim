@@ -58,7 +58,11 @@ cross-check is not a physical gate-fidelity result and does not change the
 project's NOT FABRICATION READY status.
 
 Run `python tools/qualify_quantum_gate_fidelity.py`. The report is written
-to `results/quantum_gate_fidelity_qualification.json`. See
+to `results/quantum_gate_fidelity_qualification.json`. Its process-tomography
+input is independently checked using a normalized 16×16 Choi matrix and at
+least 500 bootstrap reconstructions; use `make gate-process-audit
+PROCESS_TOMOGRAPHY_INPUT=path/to/process_tomography.json` to run that audit
+standalone. See
 `docs/qualification/QUANTUM_GATE_FIDELITY_99_PERCENT_GATE.md` for the
 metric, channel assumptions, evidence contract and limitations.
 

@@ -82,10 +82,12 @@ measurement dataset. A physical PASS requires all of the following:
 - measured total per-photon efficiency, two-photon visibility, extra-pair
   mean, phase-error mean and phase-error standard deviation, each with a
   standard uncertainty;
-- separate process-tomography data, SHA-256 digest, estimated average gate
-  fidelity and uncertainty;
-- at least 1,000 gate attempts and clean-herald success counts; the corrected
-  Wilson lower bound must be at least 1%;
+- a normalized 16×16 Choi process-tomography JSON file whose SHA-256 is
+  verified, with at least 500 bootstrap Choi reconstructions checked for
+  Hermiticity, unit trace, complete positivity and trace preservation;
+- at least 1,000 gate attempts and clean-herald success counts, audited
+  directly from the Choi-tomography input; the corrected Wilson lower bound
+  must be at least 1%;
 - evidence that the target gate architecture is integrated, that a
   device-level gate test passed, and that the relevant photonic stack has
   been qualified;
@@ -111,6 +113,12 @@ Run (with an evidence-root directory when measured files are available):
 
 The configured relative paths and SHA-256 values are verified against the
 actual files; a hash-shaped string by itself cannot satisfy the evidence gate.
+The process-tomography JSON must include the normalized CZ Choi matrix, at
+least 500 bootstrap Choi matrices, heralded attempt/success counts, device/run
+metadata, and a SHA-256 manifest for the raw detector-count files. The
+qualification tool runs `tools/audit_cz_process_tomography.py` internally
+and uses its computed bootstrap lower bound instead of a manually entered
+fidelity percentage.
 
 Then run:
 

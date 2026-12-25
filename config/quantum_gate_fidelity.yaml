@@ -50,8 +50,6 @@ measurement_evidence:
   wavelength_nm: null
   polarization: "TE"
   time_bin_separation_s: 2.0e-9
-  total_gate_attempts: null
-  clean_herald_successes: null
   measured_values:
     total_per_photon_efficiency: null
     two_photon_visibility: null
@@ -64,10 +62,8 @@ measurement_evidence:
     extra_pair_mean_per_source: null
     phase_error_mean_rad: null
     phase_error_sigma_rad: null
-  process_tomography_dataset_path: null
-  process_tomography_dataset_sha256: null
-  process_tomography_average_gate_fidelity: null
-  process_tomography_standard_uncertainty: null
+  process_tomography_input_path: null
+  process_tomography_input_sha256: null
 
 architecture_integration:
   integration_status: "NOT_INTEGRATED_IN_ACTIVE_SIN300_CROW"
@@ -77,3 +73,13 @@ architecture_integration:
     The active CORNERSTONE SiN300 demonstrator is a passive eight-ring CROW
     with quasi-static thermal trimming. It is not a demonstrated time-bin CZ
     gate or a validated fast electro-optic gate stack.
+
+process_tomography:
+  schema_version: "1.0"
+  choi_convention: "NORMALIZED_CHO_OUTPUT_TENSOR_REFERENCE_V1"
+  minimum_bootstrap_samples: 500
+  choi_tolerances:
+    hermitian: 1.0e-8
+    trace: 1.0e-8
+    complete_positivity: 1.0e-8
+    trace_preserving: 1.0e-5

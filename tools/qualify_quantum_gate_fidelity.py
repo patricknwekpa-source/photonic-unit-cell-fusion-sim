@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import math
+import sys
 from datetime import datetime
 from pathlib import Path
 from statistics import NormalDist
@@ -27,6 +28,8 @@ import numpy as np
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 CONFIG_PATH = ROOT / "config" / "quantum_gate_fidelity.yaml"
 DEFAULT_OUTPUT = ROOT / "results" / "quantum_gate_fidelity_qualification.json"
 PAULI = (
@@ -380,17 +383,6 @@ def evidence_completeness(
     except (TypeError, ValueError):
         missing.append("time_bin_separation_s must be 2.0 ns within 20 ps")
 
-    attempts = evidence.get("total_gate_attempts")
-    successes = evidence.get("clean_herald_successes")
-    if isinstance(attempts, bool) or not isinstance(attempts, int):
-        missing.append("total_gate_attempts must be an integer count")
-    elif attempts < 1000:
-        missing.append("at least 1000 CZ attempts are required for the herald-success gate")
-    if isinstance(successes, bool) or not isinstance(successes, int):
-        missing.append("clean_herald_successes must be an integer count")
-    elif isinstance(attempts, int) and not isinstance(attempts, bool) and not 0 <= successes <= attempts:
-        missing.append("clean_herald_successes must be between zero and total_gate_attempts")
-
     measured = evidence.get("measured_values", {})
     uncertainties = evidence.get("standard_uncertainties", {})
     for key in (
@@ -418,28 +410,13 @@ def evidence_completeness(
 
     tomography_ok, tomography_hash = _verify_dataset_file(
         evidence_root,
-        evidence.get("process_tomography_dataset_path"),
-        evidence.get("process_tomography_dataset_sha256"),
+        evidence.get("process_tomography_input_path"),
+        evidence.get("process_tomography_input_sha256"),
     )
     if not tomography_ok:
-        missing.append("the raw process-tomography dataset file is missing or its SHA-256 does not match")
+        missing.append("the process-tomography JSON is missing or its SHA-256 does not match")
     elif tomography_hash:
-        verified_hashes["process_tomography_dataset_sha256"] = tomography_hash
-    try:
-        tomography_fidelity = _finite(
-            evidence.get("process_tomography_average_gate_fidelity"),
-            "process_tomography_average_gate_fidelity",
-        )
-        tomography_uncertainty = _finite(
-            evidence.get("process_tomography_standard_uncertainty"),
-            "process_tomography_standard_uncertainty",
-        )
-        if not 0.0 <= tomography_fidelity <= 1.0 or tomography_uncertainty < 0.0:
-            raise ValueError
-    except (TypeError, ValueError):
-        missing.append(
-            "independent process-tomography fidelity and non-negative uncertainty are required"
-        )
+        verified_hashes["process_tomography_input_sha256"] = tomography_hash
 
     if architecture.get("integration_status") != "VERIFIED":
         missing.append("gate architecture integration has not been independently verified")
@@ -616,6 +593,7 @@ def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> d
     process_tomography_lower_bound = None
     heralded_success_lower_bound = None
     measured_record: dict[str, Any] | None = None
+    process_tomography_report: dict[str, Any] | None = None
     if evidence_complete:
         measured = evidence["measured_values"]
         uncertainties = evidence["standard_uncertainties"]
@@ -631,26 +609,41 @@ def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> d
             confidence_z=z,
             fusion_stages=stages,
         )
-        process_tomography_lower_bound = max(
-            0.0,
-            float(evidence["process_tomography_average_gate_fidelity"])
-            - z * float(evidence["process_tomography_standard_uncertainty"]),
-        )
-        heralded_success_lower_bound = wilson_lower_bound(
-            int(evidence["clean_herald_successes"]),
-            int(evidence["total_gate_attempts"]),
-            z,
-        )
-        measured_record = {
-            "model_conditional_average_fidelity_lower_bound": model_lower_bound,
-            "process_tomography_average_fidelity_lower_bound": process_tomography_lower_bound,
-            "clean_herald_success_probability_lower_bound": heralded_success_lower_bound,
-            "clean_herald_success_probability_point_estimate": (
-                int(evidence["clean_herald_successes"]) / int(evidence["total_gate_attempts"])
-            ),
-            "confidence_z": z,
-            "verified_dataset_sha256": verified_hashes,
-        }
+        tomography_path = (evidence_root / str(evidence["process_tomography_input_path"])).resolve()
+        try:
+            from tools.audit_cz_process_tomography import audit_dataset
+
+            tomography_payload = json.loads(tomography_path.read_text(encoding="utf-8"))
+            process_tomography_report = audit_dataset(
+                tomography_payload,
+                tomography_path.parent,
+                config,
+                allow_synthetic=False,
+            )
+            for field in ("device_id", "wafer_lot", "die_id", "measurement_run_id", "calibration_id"):
+                if tomography_payload.get(field) != evidence.get(field):
+                    raise ValueError(f"Calibration and process-tomography provenance mismatch: {field}.")
+            process_tomography_lower_bound = float(
+                process_tomography_report["acceptance"]["average_gate_fidelity_lower_confidence_bound"]
+            )
+            heralded_success_lower_bound = float(
+                process_tomography_report["acceptance"]["clean_herald_success_probability_lower_confidence_bound"]
+            )
+            measured_record = {
+                "model_conditional_average_fidelity_lower_bound": model_lower_bound,
+                "process_tomography_average_fidelity_lower_bound": process_tomography_lower_bound,
+                "clean_herald_success_probability_lower_bound": heralded_success_lower_bound,
+                "clean_herald_success_probability_point_estimate": process_tomography_report["acceptance"]["clean_herald_success_probability_point_estimate"],
+                "confidence_z": z,
+                "verified_dataset_sha256": verified_hashes,
+            }
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+            evidence_complete = False
+            missing.append(f"Independent Choi process-tomography audit failed: {exc}")
+            process_tomography_report = None
+            process_tomography_lower_bound = None
+            heralded_success_lower_bound = None
+            measured_record = None
 
     status = decide_gate(
         target,
@@ -718,6 +711,7 @@ def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> d
             "verified_raw_dataset_sha256": verified_hashes,
             "raw_data_hashes_verified": evidence_complete,
             "physical_gate_data_committed": bool(evidence_complete),
+            "independent_choi_process_tomography_audit": process_tomography_report,
         },
         "architecture_integration": architecture,
         "acceptance": {

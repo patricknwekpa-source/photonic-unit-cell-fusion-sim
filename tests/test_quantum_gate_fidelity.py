@@ -207,6 +207,9 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
         self.assertIsNone(
             report["measurement_evidence"]["measured_confidence_bounds"]
         )
+        self.assertIsNone(
+            report["measurement_evidence"]["independent_choi_process_tomography_audit"]
+        )
 
     def test_invalid_visibility_and_pair_mean_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
