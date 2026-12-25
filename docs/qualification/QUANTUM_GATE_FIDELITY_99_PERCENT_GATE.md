@@ -131,7 +131,7 @@ Run (with an evidence-root directory when measured files are available):
 The configured relative paths and SHA-256 values are verified against the
 actual files; a hash-shaped string by itself cannot satisfy the evidence gate.
 The process-tomography JSON must include the normalized CZ Choi matrix, at
-least 500 bootstrap Choi matrices, heralded attempt/success counts, device/run
+least 10,000 bootstrap Choi matrices, heralded attempt/success counts, device/run
 metadata, and a SHA-256 manifest for the raw detector-count files. The
 qualification tool runs `tools/audit_cz_process_tomography.py` internally
 and uses its computed bootstrap lower bound instead of a manually entered
