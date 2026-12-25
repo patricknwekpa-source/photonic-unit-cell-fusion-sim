@@ -20,7 +20,7 @@ import hashlib
 import json
 import math
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from statistics import NormalDist
 from typing import Any
@@ -490,6 +490,52 @@ def _parse_calibration_csv(
     }
 
 
+def validate_process_tomography_matches_calibration(
+    tomography_payload: dict[str, Any],
+    calibration_metadata: dict[str, str],
+    calibration_numeric_metadata: dict[str, float],
+) -> None:
+    """Require the Choi run to match the exact calibration device and operating point."""
+    identity_fields = (
+        "device_id", "wafer_lot", "die_id", "measurement_run_id",
+        "calibration_id", "polarization",
+    )
+    for field in identity_fields:
+        expected = calibration_metadata.get(field)
+        actual = tomography_payload.get(field)
+        if actual != expected:
+            raise ValueError(
+                f"Calibration and process-tomography provenance mismatch: {field}."
+            )
+
+    def parse_aware(value: Any, label: str) -> datetime:
+        try:
+            parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError(f"{label} must be an ISO-8601 timestamp.") from exc
+        if parsed.tzinfo is None:
+            raise ValueError(f"{label} must include a timezone offset.")
+        return parsed.astimezone(timezone.utc)
+
+    expected_date = parse_aware(calibration_metadata.get("measurement_date"), "Calibration measurement_date")
+    actual_date = parse_aware(tomography_payload.get("measurement_date"), "Process-tomography measurement_date")
+    if actual_date != expected_date:
+        raise ValueError("Calibration and process tomography must use the same measurement timestamp.")
+
+    tolerances = {
+        "chip_temperature_k": 0.25,
+        "wavelength_nm": 0.02,
+        "time_bin_separation_s": 1.0e-12,
+    }
+    for field, tolerance in tolerances.items():
+        expected = _finite(calibration_numeric_metadata[field], f"calibration.{field}")
+        actual = _finite(tomography_payload.get(field), f"process_tomography.{field}")
+        if abs(actual - expected) > tolerance:
+            raise ValueError(
+                f"Calibration and process tomography {field} differ by more than {tolerance:g}."
+            )
+
+
 def evidence_completeness(
     evidence: dict[str, Any],
     architecture: dict[str, Any],
@@ -765,9 +811,11 @@ def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> d
                 config,
                 allow_synthetic=False,
             )
-            for field in ("device_id", "wafer_lot", "die_id", "measurement_run_id", "calibration_id"):
-                if tomography_payload.get(field) != evidence.get(field):
-                    raise ValueError(f"Calibration and process-tomography provenance mismatch: {field}.")
+            validate_process_tomography_matches_calibration(
+                tomography_payload,
+                verified_evidence["metadata"],
+                verified_evidence["numeric_metadata"],
+            )
             process_tomography_lower_bound = float(
                 process_tomography_report["acceptance"]["average_gate_fidelity_lower_confidence_bound"]
             )

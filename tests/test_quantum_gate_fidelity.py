@@ -14,6 +14,7 @@ from tools.qualify_quantum_gate_fidelity import (
     confidence_lower_bound,
     decide_gate,
     evidence_completeness,
+    validate_process_tomography_matches_calibration,
     qualify_scenario,
     required_stage_parameter,
     simultaneous_one_sided_z,
@@ -273,6 +274,46 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
             "architecture": architecture,
             "calibration_path": calibration_path,
         }
+
+    def test_process_tomography_must_match_calibration_operating_point(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self._write_calibration_fixture(Path(directory))
+            payload = {
+                **fixture["metadata"],
+                "chip_temperature_k": 300.1,
+                "wavelength_nm": 1550.01,
+                "polarization": "TE",
+                "time_bin_separation_s": 2.0e-9,
+            }
+            validate_process_tomography_matches_calibration(
+                payload,
+                fixture["metadata"],
+                {
+                    "chip_temperature_k": 300.0,
+                    "wavelength_nm": 1550.0,
+                    "time_bin_separation_s": 2.0e-9,
+                },
+            )
+            for field, wrong_value in (
+                ("chip_temperature_k", 301.0),
+                ("wavelength_nm", 1550.1),
+                ("time_bin_separation_s", 2.1e-9),
+                ("polarization", "TM"),
+                ("device_id", "OTHER-DUT"),
+                ("measurement_date", "2026-12-25T11:00:00Z"),
+            ):
+                bad_payload = {**payload, field: wrong_value}
+                with self.subTest(field=field):
+                    with self.assertRaises(ValueError):
+                        validate_process_tomography_matches_calibration(
+                            bad_payload,
+                            fixture["metadata"],
+                            {
+                                "chip_temperature_k": 300.0,
+                                "wavelength_nm": 1550.0,
+                                "time_bin_separation_s": 2.0e-9,
+                            },
+                        )
 
     def test_raw_calibration_file_derives_means_and_standard_errors(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
