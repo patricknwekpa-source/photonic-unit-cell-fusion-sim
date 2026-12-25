@@ -12,3 +12,8 @@ Current project summary: [Technical_Note_2026-12-17.pdf](Technical_Note_2026-12-
 - [Tabletop fusion measurement](../experiments/bench_fusion/MEASUREMENT_PROTOCOL.md)
 - [Independent replication workflow](replication/REPLICATION_WORKFLOW.md)
 - [Literature calibration plan](calibration/CALIBRATION_PLAN.md)
+
+
+## Quantum-gate fidelity acceptance
+
+- [99% CZ gate-fidelity acceptance and design budget](calibration/QUANTUM_GATE_99_FIDELITY_GATE.md)

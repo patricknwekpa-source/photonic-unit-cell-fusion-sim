@@ -36,3 +36,17 @@ Outputs:
   and SPDC extra-pair mean.
 - `assets/type1_fusion_fidelity_vs_loss.png`: conditional CZ fidelity and
   clean-herald success probability versus per-photon loss.
+
+
+## 99% CZ-equivalent fidelity budget
+
+The current reference scenario (`V=0.98`, `mu=0.01` per source) yields
+about 94.18% conditional two-fusion CZ fidelity proxy under the model above.
+The project target is 99.0%. The proxy can reach >=99% only in a more demanding
+parameter region; for `mu=0.001`, it requires visibility >=0.99531. An
+illustrative `V=0.999, mu=0.001` setting yields about 99.55%, but it is a
+model scenario, not measured performance.
+
+Generate the trade-space with `python tools/quantum_gate_fidelity_budget.py`.
+Physical pass/fail must use measured process tomography, not this analytic
+proxy. See `docs/calibration/QUANTUM_GATE_99_FIDELITY_GATE.md`.

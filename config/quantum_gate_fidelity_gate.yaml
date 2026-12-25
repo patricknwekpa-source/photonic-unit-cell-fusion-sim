@@ -1,0 +1,68 @@
+gate:
+  name: "HERALDED_TWO_QUBIT_CZ"
+  target_metric: "HAAR_AVERAGED_TWO_QUBIT_AVERAGE_GATE_FIDELITY"
+  nominal_wavelength_nm: 1550.0
+
+acceptance:
+  average_gate_fidelity_target: 0.99
+  confidence_level: 0.95
+  heralded_success_probability_minimum: 0.01
+  minimum_total_attempts: 1000
+  minimum_bootstrap_samples: 500
+  nominal_wavelength_nm: 1550.0
+  wavelength_tolerance_nm: 1.0
+  expected_polarization: "TE"
+  nominal_time_bin_separation_s: 2.0e-9
+  time_bin_separation_tolerance_s: 2.0e-11
+  choi_trace_tolerance: 1.0e-8
+  choi_hermitian_tolerance: 1.0e-8
+  choi_complete_positivity_tolerance: 1.0e-8
+  choi_trace_preserving_tolerance: 1.0e-5
+  one_sided_confidence_rule: "BOOTSTRAP_PERCENTILE_FOR_FIDELITY_AND_WILSON_FOR_SUCCESS"
+
+process_tomography:
+  schema_version: "1.0"
+  choi_convention: "NORMALIZED_CHO_OUTPUT_TENSOR_REFERENCE_V1"
+  qubit_count: 2
+  hilbert_space_dimension: 4
+  choi_matrix_dimension: 16
+  output_reference_order: "OUTPUT_SYSTEM_TENSOR_REFERENCE_INPUT"
+  basis_order: ["EE", "EL", "LE", "LL"]
+  required_provenance:
+    - "device_id"
+    - "wafer_lot"
+    - "die_id"
+    - "measurement_run_id"
+    - "calibration_id"
+    - "measurement_date"
+    - "chip_temperature_k"
+    - "polarization"
+    - "time_bin_separation_s"
+    - "raw_data_manifest"
+
+type1_fusion_proxy:
+  description: "Existing analytic two-fusion CZ-equivalent screening proxy; not process tomography."
+  formula: "(0.25 + 0.75 * visibility * exp(-2 * extra_pair_mean_per_source))^2"
+  reference_scenario:
+    per_photon_total_efficiency: 0.6018
+    visibility: 0.98
+    extra_pair_mean_per_source: 0.01
+  illustrative_99_percent_scenario:
+    per_photon_total_efficiency: 0.6018
+    visibility: 0.999
+    extra_pair_mean_per_source: 0.001
+  extra_pair_mean_budget_points: [0.0, 0.0005, 0.001, 0.002, 0.003]
+
+xpm_parity_readout:
+  ancilla_amplitude_abs: 12.0
+  readout_error_target: 0.01
+
+engineering_status:
+  measured_process_tomography_present: false
+  physical_gate_fidelity_verified: false
+  active_sin300_process_has_monolithic_tfln: false
+  fabrication_ready: false
+  note: >-
+    The configured 99% threshold is an acceptance requirement, not a claim
+    that the current CROW or XPM model achieves that fidelity. Hardware must
+    pass measured process tomography and a separate heralded-success gate.

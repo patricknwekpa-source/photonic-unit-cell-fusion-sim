@@ -10,6 +10,20 @@ The active design branch targets CORNERSTONE's public SiN300 process at 1550 nm.
 
 This is not the original bonded-TFLN/RF architecture. The SiN300 process has no monolithic TFLN film or fast electro-optic RF modulator. Its intended tuning is quasi-static thermal trimming; fast time-bin modulation would require an external electro-optic component.
 
+## 99% quantum-gate fidelity target
+
+The repository now defines a **99.0% average CZ gate-fidelity acceptance target** with a one-sided 95% confidence requirement and a separate minimum heralded-success-probability gate. This is a target, not a measured result.
+
+The current models do not demonstrate a 99% physical gate:
+- The existing Type-I fusion screening proxy gives about 94.18% at its reference inputs (visibility 0.98 and extra-pair mean 0.01 per source).
+- A 99%+ proxy scenario is shown only as a design budget; for example visibility 0.999 and extra-pair mean 0.001 gives about 99.55% in that simplified formula.
+- The existing TFLN XPM parity-readout scenario remains phase-limited by more than six orders of magnitude.
+- The active CORNERSTONE SiN300 architecture is passive and has no monolithic TFLN or fast electro-optic modulator. It is not currently an integrated time-bin CZ gate.
+
+Physical acceptance requires measured process tomography. Use `tools/audit_cz_process_tomography.py` with a provenance-linked normalized Choi matrix, at least 500 bootstrap reconstructions, SHA-256-verified raw counts, and measured heralded success counts. Synthetic test fixtures can never pass the physical gate. See `docs/calibration/QUANTUM_GATE_99_FIDELITY_GATE.md`.
+
+Run `make gate-budget` for the deterministic design budget and software checks. Run `make gate-process-audit PROCESS_TOMOGRAPHY_JSON=path/to/measured_process.json` only after real device data are available.
+
 ## Current engineering status
 
 - **Optical layout:** eight R=80 µm, 1.2 µm-wide SiN ring candidates and official 1550 nm grating-coupler geometry. Ring-to-ring and bus-to-ring gaps are 0.5 µm and remain optically uncalibrated.

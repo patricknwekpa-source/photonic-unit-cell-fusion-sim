@@ -20,15 +20,15 @@ project:
   time_bin_separation_s: 2.0e-9
   speed_of_light_m_s: 299792458.0
   acceptance_targets:
-    source: "Not extracted or independently verified from the dossier."
+    source: "Project-defined 99% CZ average-fidelity acceptance target; not extracted from a device or independently demonstrated."
     mode_effective_index: null
     mode_confinement: null
     propagation_loss_db_per_m: null
     group_index: null
     beta2_ps2_per_km: null
-    gate_average_fidelity: null
+    gate_average_fidelity: 0.99
     coupler_power_transfer: null
-    note: "Null means no verified acceptance limit; do not claim a target pass."
+    note: "The 0.99 gate value is a project acceptance threshold only. It is not achieved hardware performance and cannot pass without measured process tomography."
   missing_design_inputs:
     cross_section_file: null
     gds_file: null

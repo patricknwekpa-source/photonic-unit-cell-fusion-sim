@@ -1,5 +1,6 @@
 # baseline_params.yaml  --  CROW CZ test, single source of truth
 # Replace starred values with your own fitted numbers before publishing.
+# Project-defined CZ average-fidelity acceptance target: 99%; not currently achieved.
 wavelength_m: 1550.47e-9          # signal
 pump_wavelength_m: 775.0e-9
 tau_el_s: 2.000e-9                # time-bin separation
@@ -24,5 +25,5 @@ jitter_radius_pct: 0.05           # 1 nm on 20 um ring
 jitter_width_pct: 0.5
 pass_fail:
   dphi_min_rad: 0.01
-  cz_fidelity_min: 0.95
+  cz_fidelity_min: 0.99
   success_prob_min: 0.01

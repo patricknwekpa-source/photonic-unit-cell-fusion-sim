@@ -31,6 +31,12 @@ jobs:
         run: python -m unittest discover -s tests -p "test_sin300_pdk_layer_contract.py" -v
       - name: Physics and gate checks
         run: python verify.py
+      - name: Generate 99% CZ gate-fidelity design budget
+        run: python tools/quantum_gate_fidelity_budget.py
+      - name: Test 99% CZ gate-fidelity budget and process-tomography gate
+        run: |
+          python -m unittest discover -s tests -p "test_quantum_gate_fidelity_budget.py" -v
+          python -m unittest discover -s tests -p "test_cz_process_tomography_gate.py" -v
       - name: GDS geometry audit
         run: python tools/gds_audit.py
       - name: Generate CORNERSTONE SiN300 optical candidate GDS
@@ -230,6 +236,7 @@ jobs:
             gds/open_pdk_sin300/sin300_bend_loss_coupon_audit.json
             results/sin300_bend_test_coupon_pre_drc.lyrdb
             results/sin300_bend_test_coupon_pre_drc_summary.json
+            results/quantum_gate_99_fidelity_budget.json
           if-no-files-found: error
 
   full_vector_optical_fem:

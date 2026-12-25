@@ -1,4 +1,4 @@
-.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze
+.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze gate-budget gate-process-audit
 
 verify:
 	python verify.py
@@ -45,3 +45,14 @@ optical-bend-coupon:
 bend-analyze:
 	@test -n "$(BEND_MEASUREMENTS)" -a -n "$(CUTBACK_MEASUREMENTS)" || (echo "Set BEND_MEASUREMENTS and CUTBACK_MEASUREMENTS to user-supplied measurement CSV files."; exit 2)
 	python tools/analyze_sin300_bend_measurements.py --input "$(BEND_MEASUREMENTS)" --cutback-reference "$(CUTBACK_MEASUREMENTS)"
+
+# Reproduce the 99% CZ design budget and measured-process acceptance workflow.
+gate-budget:
+	python tools/quantum_gate_fidelity_budget.py
+	python -m unittest discover -s tests -p "test_quantum_gate_fidelity_budget.py" -v
+	python -m unittest discover -s tests -p "test_cz_process_tomography_gate.py" -v
+
+# Example: make gate-process-audit PROCESS_TOMOGRAPHY_JSON=experiments/quantum_gate/measured_process.json
+gate-process-audit:
+	@test -n "$(PROCESS_TOMOGRAPHY_JSON)" || (echo "Set PROCESS_TOMOGRAPHY_JSON to a real, provenance-linked process-tomography JSON dataset."; exit 2)
+	python tools/audit_cz_process_tomography.py --input "$(PROCESS_TOMOGRAPHY_JSON)"

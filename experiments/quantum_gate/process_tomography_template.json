@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "data_class": "MEASURED_PHYSICAL_DEVICE",
+  "gate_name": "CZ",
+  "choi_convention": "NORMALIZED_CHO_OUTPUT_TENSOR_REFERENCE_V1",
+  "device_id": null,
+  "wafer_lot": null,
+  "die_id": null,
+  "measurement_run_id": null,
+  "calibration_id": null,
+  "measurement_date": null,
+  "chip_temperature_k": null,
+  "polarization": "TE",
+  "time_bin_separation_s": 2.0e-9,
+  "wavelength_nm": 1550.0,
+  "total_attempts": null,
+  "heralded_successes": null,
+  "process_choi": {
+    "real": null,
+    "imag": null
+  },
+  "bootstrap_process_choi_samples": [],
+  "raw_data_manifest": [
+    {
+      "path": "raw_process_tomography_counts.csv",
+      "sha256": null,
+      "description": "Original unmodified detector counts and preparation/measurement settings."
+    }
+  ],
+  "_instructions": [
+    "Replace every null value using a real device measurement; do not fill this template with model or synthetic values.",
+    "process_choi and each bootstrap sample must be 16x16 real/imag arrays under the documented normalized Choi convention.",
+    "Include at least 500 bootstrap process matrices reconstructed from the raw counts.",
+    "Record an ISO-8601 timezone-aware measurement_date, chip_temperature_k, TE polarization and time_bin_separation_s.",
+    "Keep raw measurement files adjacent to this JSON and record their exact SHA-256 hashes.",
+    "Run: python tools/audit_cz_process_tomography.py --input path/to/process_tomography.json"
+  ]
+}

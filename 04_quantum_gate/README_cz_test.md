@@ -47,3 +47,29 @@ micromamba install -y -c conda-forge pymeep      # for 3D FDTD of the CROW unit 
 - required for 1% readout error: 0.15 rad  (2.8e6x larger)
 - Q needed at this gamma: 1.9e11
 - parity fidelity at 5.3e-8 rad: 0.500 (no information)
+
+
+## 99% acceptance gate (added)
+
+The project-defined two-qubit CZ acceptance target is now 0.99 average gate
+fidelity. The original scenario is **not** a pass: the dossier-derived XPM
+phase is about 5.28e-8 rad, while the 1% coherent-ancilla Helstrom readout
+error target requires about 0.1499 rad for |alpha|=12. This is a phase shortfall
+of approximately 2.84e6.
+
+A physical gate pass now requires a measured 16x16 normalized Choi process
+matrix, at least 500 bootstrap reconstructions, a one-sided 95% bootstrap
+fidelity lower bound >=0.99, a one-sided 95% Wilson heralded-success lower
+bound >=0.01, and SHA-256-verified raw measurement files.
+
+Use the template
+`experiments/quantum_gate/process_tomography_template.json` and run:
+
+```bash
+python tools/audit_cz_process_tomography.py --input path/to/measured_process.json
+```
+
+Software tests use synthetic channels only. Their output is explicitly marked
+as synthetic and can never set the physical gate pass flag. Full acceptance
+criteria and Choi convention are documented in
+`docs/calibration/QUANTUM_GATE_99_FIDELITY_GATE.md`.
