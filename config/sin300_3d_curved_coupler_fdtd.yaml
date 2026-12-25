@@ -42,7 +42,7 @@ model:
     resolution_pixels_per_um: 8
     courant_factor: 0.5
     pml_thickness_um: 1.0
-    cell_size_x_um: 46.0
+    cell_size_x_um: 50.0
     cell_size_y_um: 13.5
     cell_size_z_um: 16.0
     wavelength_nm: 1550.0
@@ -51,7 +51,7 @@ model:
     mode_monitor_span_y_um: 4.6
     mode_monitor_span_z_um: 12.8
     input_monitor_x_um: -18.5
-    source_x_um: -20.5
+    source_x_um: -22.5
     output_monitor_x_um: 18.5
     decay_interval_time_units: 10.0
     decay_threshold: 1.0e-7
