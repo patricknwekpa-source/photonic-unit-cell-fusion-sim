@@ -30,7 +30,12 @@ class SiN300Finite3DCurvedCouplerGeometryTests(unittest.TestCase):
         self.assertEqual(self.geometry["core_thickness_um"], 0.3)
         simulation = self.model["simulation"]
         self.assertGreater(simulation["mode_monitor_span_y_um"], 3.5 * self.geometry["core_width_um"])
-        self.assertGreater(simulation["mode_monitor_span_z_um"], 3.5 * (self.geometry["box_thickness_um"] + self.geometry["core_thickness_um"]))
+        mode_z_min = self.geometry["core_center_z_um"] - 0.5 * simulation["mode_monitor_span_z_um"]
+        mode_z_max = self.geometry["core_center_z_um"] + 0.5 * simulation["mode_monitor_span_z_um"]
+        substrate_top = self.geometry["core_center_z_um"] - 0.5 * self.geometry["core_thickness_um"] - self.geometry["box_thickness_um"]
+        top_oxide = self.geometry["core_center_z_um"] + 0.5 * self.geometry["core_thickness_um"] + self.geometry["top_cladding_thickness_um"]
+        self.assertGreater(mode_z_min, substrate_top, "MPB port supercell must not cut through the silicon substrate.")
+        self.assertGreaterEqual(mode_z_max - top_oxide, 0.75, "MPB port supercell needs upper-cladding padding.")
         ring_port_x = (
             self.geometry["arc_half_length_um"]
             + self.geometry["tangent_transition_length_um"]
@@ -142,6 +147,9 @@ class SiN300Finite3DCurvedCouplerReportTests(unittest.TestCase):
     def test_reference_normalization_records_geometry_and_cross_check(self) -> None:
         normalization = self.report["ports"]["reference_normalization"]
         self.assertGreaterEqual(normalization["source_to_input_monitor_distance_um"], 3.5)
+        self.assertTrue(normalization["mpb_mode_cross_section_excludes_silicon_substrate"])
+        self.assertTrue(normalization["full_fdtd_geometry_includes_silicon_substrate"])
+        self.assertGreater(normalization["modal_cross_section_z_min_um"], -3.0)
         self.assertAlmostEqual(normalization["input_to_output_monitor_distance_um"], 37.0, places=8)
         self.assertAlmostEqual(
             normalization["fundamental_mode_power_transmission"],
