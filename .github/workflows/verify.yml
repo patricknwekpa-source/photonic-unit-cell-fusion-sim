@@ -39,6 +39,10 @@ jobs:
         run: python tools/audit_sin300_layer203_candidate.py
       - name: Test CORNERSTONE SiN300 optical candidate GDS
         run: python -m unittest discover -s tests -p "test_sin300_optical_candidate.py" -v
+      - name: Audit SiN300 optical characterization plan
+        run: python tools/audit_sin300_optical_characterization_plan.py
+      - name: Test SiN300 optical characterization plan
+        run: python -m unittest discover -s tests -p "test_sin300_optical_characterization_plan.py" -v
       - name: Generate official CORNERSTONE SiN300 heater-reference coupon
         run: python tools/generate_sin300_heater_test_coupon.py
       - name: Audit CORNERSTONE SiN300 heater-reference coupon
@@ -85,6 +89,7 @@ jobs:
           python tools/cornerstone_mpw14_audit.py
           python tools/generate_sin300_layer203_candidate.py
           python tools/audit_sin300_layer203_candidate.py
+          python tools/audit_sin300_optical_characterization_plan.py
           python tools/generate_sin300_heater_test_coupon.py
           python tools/audit_sin300_heater_test_coupon.py
           python tools/generate_sin300_ring_heater_candidate.py
@@ -145,6 +150,8 @@ jobs:
             results/sin300_cornerstone_pre_drc.lyrdb
             results/sin300_cornerstone_pre_drc_summary.json
             results/sin300_pdk_layer_contract_audit.json
+            results/sin300_optical_characterization_plan_audit.json
+            experiments/optical_test_structures/measurement_template.csv
           if-no-files-found: error
 
   full_vector_optical_fem:
