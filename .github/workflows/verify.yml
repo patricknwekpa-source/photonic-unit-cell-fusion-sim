@@ -49,6 +49,8 @@ jobs:
         run: python tools/audit_sin300_optical_test_coupon.py
       - name: Test SiN300 optical test-coupon candidate
         run: python -m unittest discover -s tests -p "test_sin300_optical_test_coupon.py" -v
+      - name: Test SiN300 measured cutback analysis
+        run: python -m unittest discover -s tests -p "test_sin300_cutback_measurements.py" -v
       - name: Generate official CORNERSTONE SiN300 heater-reference coupon
         run: python tools/generate_sin300_heater_test_coupon.py
       - name: Audit CORNERSTONE SiN300 heater-reference coupon
