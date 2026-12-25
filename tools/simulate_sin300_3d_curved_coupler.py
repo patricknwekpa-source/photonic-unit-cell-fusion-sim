@@ -155,7 +155,7 @@ def validate_inputs(materials: dict[str, Any], model: dict[str, Any]) -> None:
         raise ValueError("3-D model does not match the pinned SiN300 geometry/material contract.")
 
 
-def _profile_vertices(geometry: dict[str, Any], x_limit: float, samples: int, meep: Any) -> list[Any]:
+def _profile_vertices(geometry: dict[str, Any], x_limit: float, samples: int, meep: Any, z_bottom_um: float) -> list[Any]:
     """Build the extruded curved guide polygon with offsets along its local normal."""
     width = float(geometry["core_width_um"])
     x_values = np.linspace(-x_limit, x_limit, int(samples))
@@ -168,8 +168,8 @@ def _profile_vertices(geometry: dict[str, Any], x_limit: float, samples: int, me
         norm = math.sqrt(1.0 + slope**2)
         normal_x = -slope / norm
         normal_y = 1.0 / norm
-        upper.append(meep.Vector3(x + 0.5 * width * normal_x, y + 0.5 * width * normal_y, 0))
-        lower.append(meep.Vector3(x - 0.5 * width * normal_x, y - 0.5 * width * normal_y, 0))
+        upper.append(meep.Vector3(x + 0.5 * width * normal_x, y + 0.5 * width * normal_y, z_bottom_um))
+        lower.append(meep.Vector3(x - 0.5 * width * normal_x, y - 0.5 * width * normal_y, z_bottom_um))
     return upper + list(reversed(lower))
 
 
@@ -261,6 +261,7 @@ def _run_case(
             0.5 * cell_x,
             int(geometry_cfg["boundary_sampling_points"]),
             meep,
+            core_z - 0.5 * core_height,
         )
         curved_guide = meep.Prism(
             vertices=vertices,
