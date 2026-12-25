@@ -141,7 +141,8 @@ jobs:
         run: |
           python tools/audit_sin300_cornerstone_pre_drc.py \
             --report results/sin300_optical_test_coupon_pre_drc.lyrdb \
-            --output results/sin300_optical_test_coupon_pre_drc_summary.json
+            --output results/sin300_optical_test_coupon_pre_drc_summary.json \
+            --scope optical
       - name: Test CORNERSTONE pre-DRC marker parser
         run: python -m unittest discover -s tests -p "test_sin300_cornerstone_pre_drc.py" -v
       - name: Upload SiN300 optical candidate GDS
