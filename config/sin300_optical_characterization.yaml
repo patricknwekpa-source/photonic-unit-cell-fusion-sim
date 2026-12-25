@@ -1,11 +1,12 @@
 # SiN300 optical characterization plan.
-# This is a measurement/design specification only. It creates no mask geometry.
+# This is a measurement specification with a separate optical test-coupon GDS candidate; no final composite mask is released.
 plan:
   schema_version: 1
   id: "CORNERSTONE_SIN300_OPTICAL_CHARACTERIZATION_R0"
-  status: "SPECIFICATION_ONLY_NOT_MASKED"
+  status: "SPECIFICATION_WITH_TEST_COUPON_GDS_CANDIDATE"
   fabrication_ready: false
-  mask_geometry_generated: false
+  mask_geometry_generated: true
+  final_composite_mask_generated: false
 
   process_reference:
     foundry: "CORNERSTONE"
