@@ -203,3 +203,20 @@ plan:
       device-row spacing is not a fibre-array pitch. Different cutback lengths
       put output gratings at different x coordinates, so the candidate requires
       individual two-fibre probing and is not a fixed-array package layout.
+
+
+  measurement_analysis:
+    status: "ANALYZER_IMPLEMENTED_AWAITS_PHYSICAL_MEASUREMENT_DATA"
+    analyzer: "tools/analyze_sin300_cutback_measurements.py"
+    tests: "tests/test_sin300_cutback_measurements.py"
+    input_template: "experiments/optical_test_structures/measurement_template.csv"
+    output_report: "results/sin300_cutback_measurement_analysis.json"
+    accepted_data_class: "USER_SUPPLIED_MEASUREMENT_CSV"
+    fabricated_or_measured_data_committed: false
+    fit_model: "IL_total_dB = intercept_dB + propagation_loss_dB_per_cm * length_cm"
+    minimum_unique_lengths_for_fit: 4
+    required_repeats_per_length: 3
+    intercept_interpretation: "Both grating couplers plus fixed transitions; not single-grating loss."
+    reference_target_db_per_cm: 0.6
+    reference_target_is_guarantee: false
+    physical_measurement_provenance_independently_verified: false
