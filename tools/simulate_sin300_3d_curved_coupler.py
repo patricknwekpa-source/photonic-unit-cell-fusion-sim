@@ -170,7 +170,8 @@ def _profile_vertices(geometry: dict[str, Any], x_limit: float, samples: int, me
         normal_y = 1.0 / norm
         upper.append(meep.Vector3(x + 0.5 * width * normal_x, y + 0.5 * width * normal_y, z_bottom_um))
         lower.append(meep.Vector3(x - 0.5 * width * normal_x, y - 0.5 * width * normal_y, z_bottom_um))
-    return upper + list(reversed(lower))
+    # Counter-clockwise winding is required for a consistently oriented prism.
+    return lower + list(reversed(upper))
 
 
 def _complex_pair(value: complex) -> dict[str, float]:
