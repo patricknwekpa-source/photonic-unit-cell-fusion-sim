@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import Any
 
 import gdstk
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon as ShapelyPolygon
+from shapely.ops import unary_union
 
 try:
     from tools.generate_sin300_bend_test_coupon import (
@@ -112,18 +113,22 @@ def audit() -> dict[str, Any]:
     if gc_counts != {"203/0": 1, "204/0": 30}:
         raise AssertionError(f"Official grating polygon contract changed: {gc_counts}.")
 
+    # GDSII writers may fracture long, high-vertex waveguide polygons into
+    # multiple legal polygons. Reconstruct layer 203 before checking device
+    # geometry; polygon count is not equivalent to device count.
+    layer203_shapes = []
+    for polygon in specs[(203, 0)]:
+        shape = ShapelyPolygon(polygon.points)
+        if not shape.is_valid:
+            shape = shape.buffer(0)
+        if shape.is_empty or shape.area <= 0.0:
+            raise AssertionError("Layer 203 contains an empty or degenerate polygon.")
+        layer203_shapes.append(shape)
+    layer203_union = unary_union(layer203_shapes)
+    if layer203_union.is_empty or not layer203_union.is_valid:
+        raise AssertionError("Could not reconstruct valid layer-203 waveguide geometry.")
+
     by_key: dict[tuple[float, float], list[dict[str, Any]]] = {}
-    waveguide_polygons = [
-        polygon for polygon in specs[(203, 0)]
-        if max(
-            polygon.bounding_box()[1][0] - polygon.bounding_box()[0][0],
-            polygon.bounding_box()[1][1] - polygon.bounding_box()[0][1],
-        ) > 400.0
-    ]
-    if len(waveguide_polygons) != len(devices):
-        raise AssertionError(
-            f"Expected {len(devices)} isolated bend waveguide polygons; found {len(waveguide_polygons)}."
-        )
 
     for device in devices:
         angle = float(device["bend_angle_deg"])
@@ -171,15 +176,14 @@ def audit() -> dict[str, Any]:
             raise AssertionError(f"{device['device_id']}: waveguide polygon is degenerate.")
         if any(not math.isclose(float(a), float(b), rel_tol=0, abs_tol=GRID_UM) for a, b in zip(expected_bounds, device["waveguide_bbox_um"])):
             raise AssertionError(f"{device['device_id']}: waveguide polygon bounds differ from its centerline.")
-        found = [
-            polygon for polygon in waveguide_polygons
-            if all(
-                math.isclose(float(a), float(b), rel_tol=0, abs_tol=GRID_UM)
-                for a, b in zip(polygon.bounding_box()[0] + polygon.bounding_box()[1], expected_bounds)
+        expected_shape = ShapelyPolygon(expected_polygon.points)
+        reconstructed = layer203_union.buffer(GRID_UM * 2.0)
+        missing_area = expected_shape.difference(reconstructed).area
+        if not reconstructed.covers(expected_shape) or missing_area > 1e-6:
+            raise AssertionError(
+                f"{device['device_id']}: fractured layer-203 polygons do not reconstruct "
+                f"the expected waveguide (uncovered area={missing_area:.6g} um^2)."
             )
-        ]
-        if len(found) != 1:
-            raise AssertionError(f"{device['device_id']}: serialized waveguide polygon does not match its centerline bounds.")
         if float(device["waveguide_centerline_length_mm"]) < 0.5:
             raise AssertionError(f"{device['device_id']}: bend path is shorter than the cutback reference interval.")
 
@@ -189,11 +193,16 @@ def audit() -> dict[str, Any]:
             if len(group) != repeats or sorted(int(d["repeat_index"]) for d in group) != list(range(1, repeats + 1)):
                 raise AssertionError(f"Expected {repeats} repeats for {angle:g} degree / {radius:g} µm.")
 
+    minimum_layer203_polygons = 3 * len(devices)  # one guide plus two GC core polygons per device
     expected_counts = {
-        "layer_203_0": 3 * len(devices),
+        "layer_203_0": int(manifest["polygon_counts"]["layer_203_0"]),
         "layer_204_0": 30 * 2 * len(devices),
         "layer_99_0": 1,
     }
+    if expected_counts["layer_203_0"] < minimum_layer203_polygons:
+        raise AssertionError(
+            f"Layer 203 has fewer than the {minimum_layer203_polygons} required guide/GC polygons."
+        )
     if manifest["polygon_counts"] != expected_counts:
         raise AssertionError(f"Unexpected polygon counts: {manifest['polygon_counts']}.")
     if len(specs[(203, 0)]) != expected_counts["layer_203_0"] or len(specs[(204, 0)]) != expected_counts["layer_204_0"]:
@@ -218,6 +227,10 @@ def audit() -> dict[str, Any]:
             raise AssertionError(f"{path.name}: expected one exported top cell.")
         if {(polygon.layer, polygon.datatype) for polygon in tops[0].polygons} != {layer}:
             raise AssertionError(f"{path.name}: exported layer content is incorrect.")
+        if layer == (203, 0) and len(tops[0].polygons) != expected_counts["layer_203_0"]:
+            raise AssertionError(f"{path.name}: fractured polygon count differs from the manifest.")
+        if layer == (204, 0) and len(tops[0].polygons) != expected_counts["layer_204_0"]:
+            raise AssertionError(f"{path.name}: grating feature count differs from the manifest.")
         require_grid(tops[0].polygons)
 
     checksums = {
@@ -240,6 +253,7 @@ def audit() -> dict[str, Any]:
         "repeats_per_radius_angle": repeats,
         "bend_count_per_path": 2,
         "polygon_counts": expected_counts,
+        "minimum_layer_203_polygon_count": minimum_layer203_polygons,
         "device_row_pitch_um": row_pitch,
         "device_row_pitch_is_fibre_array_pitch": False,
         "checksums": checksums,

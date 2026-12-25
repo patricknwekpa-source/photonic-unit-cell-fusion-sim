@@ -28,10 +28,10 @@ class Sin300BendLossCouponTests(unittest.TestCase):
         self.assertFalse(self.report["fabrication_ready"])
 
     def test_layer_polygon_counts(self) -> None:
-        self.assertEqual(
-            self.report["polygon_counts"],
-            {"layer_203_0": 72, "layer_204_0": 1440, "layer_99_0": 1},
-        )
+        self.assertGreaterEqual(self.report["polygon_counts"]["layer_203_0"], 72)
+        self.assertEqual(self.report["minimum_layer_203_polygon_count"], 72)
+        self.assertEqual(self.report["polygon_counts"]["layer_204_0"], 1440)
+        self.assertEqual(self.report["polygon_counts"]["layer_99_0"], 1)
 
 
 if __name__ == "__main__":
