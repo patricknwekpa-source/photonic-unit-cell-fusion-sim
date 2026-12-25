@@ -43,7 +43,7 @@ REPORT_FILE = OUT_DIR / "sin300_optical_test_coupon_audit.json"
 
 
 def git_blob_sha(data: bytes) -> str:
-    return hashlib.sha1(f"blob {len(data)}\\0".encode("ascii") + data).hexdigest()
+    return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
 
 
 def fetch_verified(path: str, expected_sha: str, destination: Path) -> tuple[bytes, dict[str, Any]]:
