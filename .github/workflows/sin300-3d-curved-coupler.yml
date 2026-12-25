@@ -1,0 +1,55 @@
+name: SiN300 finite 3-D curved-coupler FDTD
+
+on:
+  pull_request:
+    paths:
+      - "config/sin300_3d_curved_coupler_fdtd.yaml"
+      - "config/sin300_material_properties.yaml"
+      - "tools/simulate_sin300_3d_curved_coupler.py"
+      - "tests/test_sin300_3d_curved_coupler.py"
+      - ".github/workflows/sin300-3d-curved-coupler.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/sin300_3d_curved_coupler_fdtd.yaml"
+      - "config/sin300_material_properties.yaml"
+      - "tools/simulate_sin300_3d_curved_coupler.py"
+      - "tests/test_sin300_3d_curved_coupler.py"
+      - ".github/workflows/sin300-3d-curved-coupler.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finite_3d_fdtd:
+    name: Finite 3-D SiN300 coupler FDTD
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Meep and YAML support
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-meep python3-yaml
+      - name: Verify Meep and MPB Python bindings
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import meep as mp
+          import yaml
+          print("Meep version:", getattr(mp, "__version__", "not exposed"))
+          print("Three-dimensional cell API:", hasattr(mp, "Prism"))
+          print("Eigenmode source API:", hasattr(mp, "EigenModeSource"))
+          print("Mode decomposition API:", hasattr(mp.Simulation, "get_eigenmode_coefficients"))
+          PY
+      - name: Run finite 3-D curved bus-to-ring-segment FDTD
+        run: /usr/bin/python3 tools/simulate_sin300_3d_curved_coupler.py
+      - name: Test finite 3-D curved-coupler geometry and modal results
+        run: /usr/bin/python3 -m unittest discover -s tests -p "test_sin300_3d_curved_coupler.py" -v
+      - name: Upload 3-D FDTD report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-finite-3d-curved-coupler-fdtd
+          path: results/sin300_3d_curved_coupler_fdtd.json
+          if-no-files-found: warn
