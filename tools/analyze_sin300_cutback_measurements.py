@@ -169,6 +169,20 @@ def analyze_rows(rows: Iterable[dict[str, str]], plan: dict[str, Any]) -> dict[s
             "waveguide_length_mm": _finite_number(raw_row, "waveguide_length_mm", row_number),
             "insertion_loss_db": _finite_number(raw_row, "insertion_loss_db", row_number),
         }
+        wavelength_low, wavelength_high = (
+            float(value) for value in plan["measurement_protocol"]["wavelength_band_nm"]
+        )
+        if not wavelength_low <= parsed["wavelength_nm"] <= wavelength_high:
+            raise ValueError(
+                f"CSV row {row_number}: wavelength {parsed['wavelength_nm']:g} nm is outside "
+                f"the planned {wavelength_low:g}-{wavelength_high:g} nm measurement band."
+            )
+        expected_polarization = str(plan["measurement_protocol"]["polarization"]).upper()
+        if parsed["polarization"].upper() != expected_polarization:
+            raise ValueError(
+                f"CSV row {row_number}: polarization {parsed['polarization']!r} does not match "
+                f"the planned {expected_polarization} measurement."
+            )
         if parsed["waveguide_length_mm"] <= 0.0:
             raise ValueError(f"CSV row {row_number}: waveguide_length_mm must be positive.")
         if not any(
@@ -237,8 +251,19 @@ def analyze_rows(rows: Iterable[dict[str, str]], plan: dict[str, Any]) -> dict[s
             "flags": flags,
         })
 
+    if any(result["status"] == "INSUFFICIENT_LENGTH_POINTS" for result in results):
+        overall_status = "CUTBACK_ANALYSIS_INCOMPLETE"
+    elif any(result["status"] == "CUTBACK_FIT_WITH_REPEAT_GAPS" for result in results):
+        overall_status = "CUTBACK_ANALYSIS_COMPLETE_WITH_REPLICATE_GAPS"
+    else:
+        overall_status = "CUTBACK_ANALYSIS_COMPLETE"
+
     return {
-        "status": "CUTBACK_ANALYSIS_COMPLETE" if all(r["status"] != "INSUFFICIENT_LENGTH_POINTS" for r in results) else "CUTBACK_ANALYSIS_INCOMPLETE",
+        "status": overall_status,
+        "quality_assessment_reference_db_per_cm": float(
+            plan["performance_reference"]["strip_waveguide_te_loss_target_db_per_cm"]
+        ),
+        "quality_assessment_reference_is_guarantee": False,
         "source_data_class": "USER_SUPPLIED_MEASUREMENT_CSV",
         "physical_measurement_provenance_verified": False,
         "source_row_count": source_row_count,
