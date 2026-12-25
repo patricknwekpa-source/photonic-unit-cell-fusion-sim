@@ -58,8 +58,11 @@ class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
         couplers = self.plan["structures"]["directional_coupler"]
         self.assertIsNone(couplers["interaction_lengths_um"])
         self.assertIn("full-wave", couplers["mask_gate"].lower())
-        self.assertEqual(couplers["full_wave_model"]["status"], "NOT_IMPLEMENTED_NOT_RUN")
+        self.assertEqual(couplers["full_wave_model"]["status"], "PROTOTYPE_IMPLEMENTED_NOT_QUALIFIED")
         self.assertEqual(couplers["full_wave_model"]["model_dimension"], 3)
+        self.assertEqual(couplers["full_wave_model"]["implementation"]["solver"], "MEEP")
+        self.assertFalse(couplers["full_wave_model"]["implementation"]["mesh_converged"])
+        self.assertFalse(couplers["full_wave_model"]["implementation"]["complete_multiport_s_matrix"])
 
     def test_validator_rejects_non_monotonic_coupler_gap_sweep(self) -> None:
         changed = copy.deepcopy(self.plan)
