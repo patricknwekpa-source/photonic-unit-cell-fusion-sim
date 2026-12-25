@@ -82,3 +82,23 @@ service lists cutback and ring-resonator loss measurements among its
 characterization capabilities.
 
 Release remains **NOT FABRICATION READY**.
+
+
+## Cutback measurement analysis implementation
+
+A user-supplied-data analyzer has been added at
+`tools/analyze_sin300_cutback_measurements.py`. It groups cutback records by
+run/die/wafer, wavelength, polarization, temperature and calibration reference,
+then fits insertion loss versus the measured centreline length to estimate
+propagation loss in dB/cm. It reports the combined two-grating/fixed-transition
+intercept, fit quality, slope uncertainty, residuals and repeatability by
+length. A fit with fewer than the planned repeats is labelled as having
+replicate gaps; insufficient unique lengths are separately marked incomplete.
+
+The 0.6 dB/cm MPW #14 reference is carried as a non-guaranteed quality target,
+not a pass/fail criterion. The analyzer accepts only a supplied measurement
+CSV and explicitly marks physical measurement provenance as unauthenticated.
+No fabricated-device measurements or synthetic example results are committed.
+The analyzer's unit tests use deterministic synthetic fixtures solely to test
+the regression implementation.
+
