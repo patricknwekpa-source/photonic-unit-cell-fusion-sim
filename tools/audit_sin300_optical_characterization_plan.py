@@ -14,6 +14,35 @@ from typing import Any
 
 import yaml
 
+
+class UniqueKeySafeLoader(yaml.SafeLoader):
+    """Safe YAML loader that rejects duplicate mapping keys."""
+
+
+def _construct_unique_mapping(loader: UniqueKeySafeLoader, node: yaml.MappingNode, deep: bool = False) -> dict[str, Any]:
+    mapping: dict[str, Any] = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        try:
+            duplicate = key in mapping
+        except TypeError as exc:
+            raise ValueError("YAML mapping keys must be hashable.") from exc
+        if duplicate:
+            raise ValueError(f"Duplicate YAML key: {key!r}")
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
+
+
+UniqueKeySafeLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    _construct_unique_mapping,
+)
+
+
+def load_yaml_text(contents: str) -> Any:
+    """Load YAML while rejecting duplicate keys instead of silently overriding them."""
+    return yaml.load(contents, Loader=UniqueKeySafeLoader)
+
 ROOT = Path(__file__).resolve().parents[1]
 PROCESS_PATH = ROOT / "config" / "open_pdk_target.yaml"
 PLAN_PATH = ROOT / "config" / "sin300_optical_characterization.yaml"
@@ -30,8 +59,8 @@ REQUIRED_STRUCTURES = {
 
 
 def load_inputs() -> tuple[dict[str, Any], dict[str, Any]]:
-    process = yaml.safe_load(PROCESS_PATH.read_text(encoding="utf-8"))
-    plan_doc = yaml.safe_load(PLAN_PATH.read_text(encoding="utf-8"))
+    process = load_yaml_text(PROCESS_PATH.read_text(encoding="utf-8"))
+    plan_doc = load_yaml_text(PLAN_PATH.read_text(encoding="utf-8"))
     if not isinstance(process, dict) or not isinstance(plan_doc, dict):
         raise ValueError("Process and characterization configuration must be YAML mappings.")
     if not isinstance(plan_doc.get("plan"), dict):
@@ -189,13 +218,54 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "The grating repeatability plan must include multiple identical reference devices.",
     )
 
+    ring = structures["ring_resonator"]
+    ring_gaps = [float(value) for value in ring.get("candidate_bus_gap_sweep_um", [])]
+    check(
+        "ring_resonator_sweep_contract",
+        ring.get("status") == "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED"
+        and math.isclose(float(ring.get("radius_um", 0.0)), float(optical["recommended_bend_radius_um"]), rel_tol=0, abs_tol=1e-9)
+        and math.isclose(float(ring.get("waveguide_width_um", 0.0)), float(optical["nominal_waveguide_width_um"]), rel_tol=0, abs_tol=1e-9)
+        and len(ring_gaps) >= 4
+        and all(value > 0 for value in ring_gaps)
+        and ring_gaps == sorted(set(ring_gaps))
+        and {"loaded_quality_factor", "intrinsic_quality_factor", "external_quality_factor", "free_spectral_range_ghz"} <= set(ring.get("measure", []))
+        and "full-wave" in ring.get("mask_gate", "").lower(),
+        "Ring DOE must use the pinned cross-section/reference radius, a positive increasing gap sweep, required observables, and remain unmasked pending full-wave modelling.",
+    )
+
     couplers = structures["directional_coupler"]
+    coupler_gaps = [float(value) for value in couplers.get("candidate_edge_gap_sweep_um", [])]
+    check(
+        "directional_coupler_sweep_contract",
+        couplers.get("status") == "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED"
+        and math.isclose(float(couplers.get("waveguide_width_um", 0.0)), float(optical["nominal_waveguide_width_um"]), rel_tol=0, abs_tol=1e-9)
+        and couplers.get("cross_section") == optical["cross_section_name"]
+        and len(coupler_gaps) >= 4
+        and all(value > 0 for value in coupler_gaps)
+        and coupler_gaps == sorted(set(coupler_gaps))
+        and {"through_power_fraction", "cross_power_fraction", "phase_response", "excess_loss_db"} <= set(couplers.get("measure", [])),
+        "Directional-coupler DOE must use the pinned cross-section, a positive increasing edge-gap sweep and required observables.",
+    )
+    full_wave = couplers.get("full_wave_model", {})
+    check(
+        "coupler_full_wave_model_specification",
+        full_wave.get("status") == "NOT_IMPLEMENTED_NOT_RUN"
+        and full_wave.get("solver_class") == "3D_FULL_VECTOR_MAXWELL"
+        and int(full_wave.get("model_dimension", 0)) == 3
+        and "finite" in full_wave.get("geometry", "").lower()
+        and "curved" in full_wave.get("geometry", "").lower()
+        and full_wave.get("material_dispersion_source") == "PINNED_PDK_OR_FOUNDRY_SUPPLIED_DATA_REQUIRED"
+        and {"complex_scattering_parameters", "through_power_fraction", "cross_power_fraction", "phase_response", "excess_loss_db"} <= set(full_wave.get("required_outputs", []))
+        and {"mesh_refinement", "open_boundary_domain_convergence", "port_mode_normalization", "power_balance"} <= set(full_wave.get("required_convergence_checks", [])),
+        "The finite 3-D Maxwell model must have explicit outputs and convergence checks and remain honestly marked not implemented/not run.",
+    )
     check(
         "coupler_blocked_until_full_wave",
-        couplers["interaction_lengths_um"] is None
-        and "full-wave" in couplers["interaction_length_selection"].lower()
-        and "full-wave" in couplers["mask_gate"].lower(),
-        "Coupler interaction lengths and mask generation must remain blocked pending full-wave modelling.",
+        couplers.get("interaction_lengths_um") is None
+        and "full-wave" in couplers.get("interaction_length_selection", "").lower()
+        and "full-wave" in couplers.get("mask_gate", "").lower()
+        and full_wave.get("status") == "NOT_IMPLEMENTED_NOT_RUN",
+        "Coupler interaction lengths and mask generation must remain blocked until a qualified finite 3-D full-wave result exists.",
     )
 
     measurement = plan["measurement_protocol"]
@@ -274,6 +344,9 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "bend_measurement_analyzer": bend_analysis.get("analyzer"),
         "bend_measurement_data_available": False,
         "structure_count": len(structures),
+        "directional_coupler_candidate_edge_gaps_um": coupler_gaps,
+        "finite_3d_coupler_model_status": full_wave.get("status"),
+        "directional_coupler_interaction_lengths_um": couplers.get("interaction_lengths_um"),
         "measurement_template": str(TEMPLATE_PATH.relative_to(ROOT)),
         "test_coupon_candidate_master": layout.get("master"),
         "test_coupon_candidate_planned": True,

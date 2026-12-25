@@ -44,10 +44,39 @@ class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
             "experiments/optical_test_structures/measurement_template.csv",
         )
 
+    def test_ring_resonator_gap_sweep_is_audited_and_not_released(self) -> None:
+        ring = self.plan["structures"]["ring_resonator"]
+        self.assertEqual(ring["candidate_bus_gap_sweep_um"], [0.5, 0.75, 1.0, 1.5, 2.0])
+        self.assertEqual(ring["status"], "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED")
+        self.assertIn("full-wave", ring["mask_gate"].lower())
+        changed = copy.deepcopy(self.plan)
+        changed["structures"]["ring_resonator"]["candidate_bus_gap_sweep_um"] = [0.5, 1.0, 0.75]
+        with self.assertRaises(ValueError):
+            validate_plan(self.process, changed)
+
     def test_coupler_mask_generation_stays_blocked(self) -> None:
         couplers = self.plan["structures"]["directional_coupler"]
         self.assertIsNone(couplers["interaction_lengths_um"])
         self.assertIn("full-wave", couplers["mask_gate"].lower())
+        self.assertEqual(couplers["full_wave_model"]["status"], "NOT_IMPLEMENTED_NOT_RUN")
+        self.assertEqual(couplers["full_wave_model"]["model_dimension"], 3)
+
+    def test_validator_rejects_non_monotonic_coupler_gap_sweep(self) -> None:
+        changed = copy.deepcopy(self.plan)
+        changed["structures"]["directional_coupler"]["candidate_edge_gap_sweep_um"] = [0.5, 1.0, 0.75]
+        with self.assertRaises(ValueError):
+            validate_plan(self.process, changed)
+
+    def test_validator_rejects_missing_full_wave_convergence_requirement(self) -> None:
+        changed = copy.deepcopy(self.plan)
+        changed["structures"]["directional_coupler"]["full_wave_model"]["required_convergence_checks"].remove("power_balance")
+        with self.assertRaises(ValueError):
+            validate_plan(self.process, changed)
+
+    def test_yaml_loader_rejects_duplicate_mapping_keys(self) -> None:
+        from tools.audit_sin300_optical_characterization_plan import load_yaml_text
+        with self.assertRaisesRegex(ValueError, "Duplicate YAML key"):
+            load_yaml_text("plan:\n  mask_gate: first\n  mask_gate: second\n")
 
     def test_bend_coupon_candidate_is_complete_but_not_fabrication_ready(self) -> None:
         report = validate_plan(self.process, self.plan)
