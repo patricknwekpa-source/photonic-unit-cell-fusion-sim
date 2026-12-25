@@ -178,6 +178,21 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "The CSV template must contain all required device, environment, power, alignment and provenance fields.",
     )
 
+    layout = plan.get("candidate_layout", {})
+    check(
+        "test_coupon_candidate_contract",
+        layout.get("status") == "CANDIDATE_LAYOUT_NOT_PACKAGE_ALIGNED"
+        and int(layout.get("planned_device_count", 0)) == 20
+        and int(layout.get("planned_grating_coupler_count", 0)) == 40
+        and float(layout.get("grating_reference_path_length_mm", -1)) == 0.5
+        and float(layout.get("device_row_pitch_um", 0)) >= 10.0
+        and layout.get("device_row_pitch_is_fibre_array_pitch") is False
+        and layout.get("fibre_array_pitch_assumed") is False
+        and layout.get("external_fibre_stage_angle_deg") is None
+        and layout.get("package_aligned") is False,
+        "The coupon must preserve 20 individually probed paths and leave unconfirmed package parameters unset.",
+    )
+
     check(
         "fabrication_gate_closed",
         plan["fabrication_ready"] is False
@@ -199,6 +214,9 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "bend_test_radii_um": radii,
         "structure_count": len(structures),
         "measurement_template": str(TEMPLATE_PATH.relative_to(ROOT)),
+        "test_coupon_candidate_master": layout.get("master"),
+        "test_coupon_candidate_planned": True,
+        "test_coupon_package_aligned": False,
         "checks": checks,
         "open_geometry_gates": [
             "Confirm the foundry's fibre-array pitch and external angle convention.",
