@@ -31,7 +31,7 @@ class SiN300Finite3DCurvedCouplerGeometryTests(unittest.TestCase):
 
     def test_nominal_edge_gap_is_preserved_at_tangency(self) -> None:
         offset = centerline_offset_um(0.0, self.geometry)
-        edge_gap = offset - self.geometry["core_width_um"]
+        edge_gap = offset - self.geometry["bus_center_y_um"] - self.geometry["core_width_um"]
         self.assertAlmostEqual(edge_gap, self.geometry["bus_ring_edge_gap_um"], places=9)
 
     def test_local_curvature_matches_the_requested_ring_radius(self) -> None:
@@ -49,8 +49,13 @@ class SiN300Finite3DCurvedCouplerGeometryTests(unittest.TestCase):
         self.assertAlmostEqual(centerline_slope(end + 1.0, self.geometry), 0.0, places=8)
         self.assertGreater(centerline_offset_um(end, self.geometry), centerline_offset_um(0.0, self.geometry))
 
+    def test_finite_box_and_top_cladding_are_specified(self) -> None:
+        self.assertEqual(self.geometry["box_thickness_um"], 3.0)
+        self.assertEqual(self.geometry["top_cladding_thickness_um"], 2.0)
+        self.assertFalse(self.model["substrate"]["pdk_supplied"])
+
     def test_profile_does_not_cross_the_bus(self) -> None:
-        base = self.geometry["core_width_um"] + self.geometry["bus_ring_edge_gap_um"]
+        base = self.geometry["bus_center_y_um"] + self.geometry["core_width_um"] + self.geometry["bus_ring_edge_gap_um"]
         for x_um in [i * 0.25 for i in range(0, 80)]:
             self.assertGreaterEqual(centerline_offset_um(x_um, self.geometry), base)
         self.assertTrue(math.isfinite(centerline_offset_um(0.0, self.geometry)))
