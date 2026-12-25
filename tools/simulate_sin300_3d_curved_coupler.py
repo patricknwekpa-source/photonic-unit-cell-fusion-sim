@@ -379,6 +379,10 @@ def run(
         ) from exc
 
     sim_cfg = model["simulation"]
+    geometry_cfg = model["geometry"]
+    monitor_z = float(sim_cfg["mode_monitor_span_z_um"])
+    core_height = float(geometry_cfg["core_thickness_um"])
+    box = float(geometry_cfg["box_thickness_um"])
     actual_resolution = int(resolution or sim_cfg["resolution_pixels_per_um"])
     if actual_resolution < 8:
         raise ValueError("Resolution must be at least 8 pixels per micrometre for the prototype.")
