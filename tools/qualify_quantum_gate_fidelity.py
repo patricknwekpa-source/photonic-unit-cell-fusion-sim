@@ -18,6 +18,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+from statistics import NormalDist
 from typing import Any
 
 import numpy as np
@@ -399,6 +400,20 @@ def confidence_lower_bound(
     )["conditional_average_gate_fidelity"]
 
 
+def simultaneous_one_sided_z(
+    confidence_level: float,
+    family_size: int,
+) -> float:
+    """Bonferroni-corrected one-sided normal z for family-wise coverage."""
+    level = _finite(confidence_level, "confidence_level")
+    if not 0.0 < level < 1.0:
+        raise ValueError("confidence_level must be strictly between 0 and 1.")
+    if family_size < 1:
+        raise ValueError("family_size must be a positive integer.")
+    per_comparison_tail = (1.0 - level) / family_size
+    return float(NormalDist().inv_cdf(1.0 - per_comparison_tail))
+
+
 def decide_gate(
     target_fidelity: float,
     numerical_reference_passed: bool,
@@ -470,7 +485,9 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
     architecture = config.get("architecture_integration", {})
     target = float(gate["required_conditional_average_gate_fidelity"])
     stages = int(gate["fusion_stages"])
-    z = float(gate["confidence_z"])
+    confidence_level = float(gate["confidence_level"])
+    confidence_family_size = int(gate["confidence_family_size"])
+    z = simultaneous_one_sided_z(confidence_level, confidence_family_size)
     minimum_samples = int(gate["minimum_independent_measurement_samples"])
 
     scenario_metrics = qualify_scenario(
@@ -550,6 +567,20 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
             "Photon loss/erasure is reported separately as clean-herald success."
         ),
         "channel_assumption": gate["channel_assumption"],
+        "confidence_policy": {
+            "family_wise_confidence_level_one_sided": confidence_level,
+            "bonferroni_family_size": confidence_family_size,
+            "one_sided_z": z,
+            "family_members": [
+                "total_per_photon_efficiency",
+                "two_photon_visibility",
+                "extra_pair_mean_per_source",
+                "phase_error_mean_rad",
+                "phase_error_sigma_rad",
+                "process_tomography_average_gate_fidelity",
+            ],
+            "method": "Bonferroni-corrected one-sided normal lower bounds; no covariance credit is taken.",
+        },
         "numerical_model_verification": numerical,
         "scenario_only_screen": {
             "source_class": scenario.get("source_class", "UNVERIFIED_SCENARIO"),

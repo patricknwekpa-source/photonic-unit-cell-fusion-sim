@@ -12,6 +12,7 @@ from tools.qualify_quantum_gate_fidelity import (
     decide_gate,
     qualify_scenario,
     required_stage_parameter,
+    simultaneous_one_sided_z,
     verify_numerical_reference,
 )
 
@@ -103,6 +104,13 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
             0.99, phase_mean_rad=0.0, phase_sigma_rad=0.5
         )
         self.assertIsNone(required)
+
+    def test_confidence_z_is_bonferroni_corrected_for_six_estimates(self) -> None:
+        z = simultaneous_one_sided_z(0.95, 6)
+        self.assertAlmostEqual(z, 2.3939797998, places=9)
+        self.assertGreater(z, 1.96)
+        with self.assertRaises(ValueError):
+            simultaneous_one_sided_z(0.95, 0)
 
     def test_confidence_bound_is_conservative(self) -> None:
         uncertainties = {

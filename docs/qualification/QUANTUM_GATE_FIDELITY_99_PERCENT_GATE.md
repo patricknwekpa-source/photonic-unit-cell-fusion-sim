@@ -16,10 +16,11 @@ The gate has two independent sides:
    phase error. The reference comparison and trace-preservation error must
    each be no greater than 2e-12. This validates the implementation of the
    declared channel, not the physics assumptions used to populate it.
-2. **Physical gate acceptance.** The conservative 1.96-standard-uncertainty
-   lower bound from calibrated visibility, SPDC extra-pair statistics and
-   phase-noise measurements **and** the independent process-tomography lower
-   bound must both be at least 0.9900. The measurement data must be hashed,
+2. **Physical gate acceptance.** The conservative one-sided 95% family-wise lower bound from calibrated
+   visibility, SPDC extra-pair statistics and phase-noise measurements
+   **and** the independent process-tomography lower bound must both be at
+   least 0.9900. A Bonferroni correction is applied across five model inputs
+   and the process-tomography result (six estimates total). The measurement data must be hashed,
    independently checked and linked to a gate architecture that has passed
    device-level integration review.
 
@@ -84,7 +85,7 @@ measurement dataset. A physical PASS requires all of the following:
 - evidence that the target gate architecture is integrated, that a
   device-level gate test passed, and that the relevant photonic stack has
   been qualified;
-- both conservative 1.96-sigma lower bounds at or above 99%.
+- both Bonferroni-corrected one-sided 95% family-wise lower bounds at or above 99%.
 
 Scenario defaults and synthetic unit-test fixtures can validate software
 logic only. They cannot populate the evidence fields or pass the gate.

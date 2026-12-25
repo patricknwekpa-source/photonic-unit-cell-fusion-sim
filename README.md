@@ -47,8 +47,9 @@ scenario-derived constraints, not measured specifications.
 
 **The physical 99% gate is currently BLOCKED.** It requires calibrated raw
 measurement data with uncertainty, at least 100 independent samples, an
-independent reference check, process tomography whose 1.96-sigma lower
-fidelity bound also reaches 99%, and verified device-level gate integration.
+independent reference check, process tomography whose Bonferroni-corrected
+one-sided 95% family-wise lower fidelity bound also reaches 99%, and verified
+device-level gate integration.
 The active SiN300 eight-ring CROW is passive with quasi-static thermal
 trimming; it is not a demonstrated time-bin CZ gate. The numerical-model
 cross-check is not a physical gate-fidelity result and does not change the
