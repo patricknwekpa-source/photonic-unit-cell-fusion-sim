@@ -1,0 +1,46 @@
+# Finite 3-D SiN300 curved-coupler FDTD prototype
+
+**Status:** executable 3-D Maxwell prototype; single-mesh numerical qualification pending; not fabrication-ready.
+
+This stage adds a three-dimensional finite-difference time-domain (FDTD) calculation using Meep. It is deliberately separate from the existing FEMWELL calculations: those are 2-D full-vector cross-sectional eigenmode screens and are not relabelled as 3-D.
+
+## Model geometry and ports
+
+The model contains a straight 1.2 µm bus and a finite 1.2 µm SiN curved guide. The curved-guide centreline follows the exact circular sagitta at its centre, with the specified 80 µm local radius. A quintic C2 transition then flattens the guide into a straight output lead. This provides parallel bus and curved-guide output ports for modal decomposition while retaining the target local curvature in the coupling region.
+
+The 300 nm SiN core is extruded in the vertical direction. The stack includes the 3 µm oxide BOX and a finite silicon substrate region that continues into the absorbing boundary. The remaining simulation background is SiO2 top cladding. SiN and SiO2 indices are taken from the pinned material table in `config/sin300_material_properties.yaml`.
+
+The substrate index of 3.47772 at 1550 nm is a separate literature input based on the Tropf Sellmeier parameterization, as tabulated by ndispers; it is **not** supplied by the CORNERSTONE PDK. The current prototype treats all three materials as real, lossless and non-dispersive at 1550 nm. Replace the substrate constant with foundry-supplied data before qualification.
+
+## Solver outputs
+
+The solver launches the fundamental bus mode using Meep's eigenmode source and computes modal coefficients at the input, bus output and curved-guide output ports. A separate straight-bus reference run normalizes the input amplitude. The report records complex S11 bus reflection and S21 amplitudes for bus-through and curved-guide-cross channels, together with their phases and modal power fractions.
+
+This is a partial one-input/two-output S-parameter extraction. It is not a complete multiport scattering matrix. The residual modal power includes radiation, higher-order modes, substrate leakage and numerical imbalance; it is not a measured propagation or insertion loss.
+
+## Reproducible run
+
+The dedicated workflow uses Ubuntu 22.04's `python3-meep` package and runs with the system Python that owns those bindings:
+
+```bash
+sudo apt-get install python3-meep python3-yaml
+/usr/bin/python3 tools/simulate_sin300_3d_curved_coupler.py
+/usr/bin/python3 -m unittest discover -s tests -p "test_sin300_3d_curved_coupler.py" -v
+```
+
+The report is written to `results/sin300_3d_curved_coupler_fdtd.json`. It records the exact mesh resolution and run scope.
+
+## Qualification still required
+
+The initial 12 px/µm model is an executable solver prototype, not an accuracy claim. The core thickness is represented by only a few grid cells at this resolution. The qualification plan requires a resolution sweep of 20, 25, 30 and 35 px/µm, convergence of the complex S parameters, PML and domain convergence, modal power normalization, energy accounting including radiation/reflection, review of the material inputs, and comparison with an independent solver or measurements.
+
+The prototype does not yet simulate a complete ring, multiple rings, heaters, surface roughness, metal absorption, fabrication bias or process variation. No coupling rate or interaction length is promoted into the eight-ring circuit model from this first run.
+
+**Release status remains NOT FABRICATION READY.** No physical measurement or foundry approval is implied.
+
+## References
+
+- Meep's Python interface and modal decomposition documentation: https://meep.readthedocs.io/en/stable/Python_User_Interface/
+- Meep mode-decomposition theory and power normalization: https://meep.readthedocs.io/en/stable/Mode_Decomposition/
+- Silicon refractive-index Sellmeier data at 1550 nm: https://ndispers.readthedocs.io/en/latest/materials/silicon/
+- Sellmeier source DOI: https://doi.org/10.1364/AO.23.004477
