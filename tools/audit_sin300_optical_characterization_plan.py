@@ -6,6 +6,7 @@ generate or approve GDS geometry.
 """
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PROCESS_PATH = ROOT / "config" / "open_pdk_target.yaml"
 PLAN_PATH = ROOT / "config" / "sin300_optical_characterization.yaml"
+TEMPLATE_PATH = ROOT / "experiments" / "optical_test_structures" / "measurement_template.csv"
 REPORT_PATH = ROOT / "results" / "sin300_optical_characterization_plan_audit.json"
 
 REQUIRED_STRUCTURES = {
@@ -116,8 +118,17 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "Cutback plan must specify slope, intercept, fit quality and residual outputs.",
     )
 
+    bends = structures["bend_loss"]
+    radii = [float(x) for x in bends["centerline_radii_um"]]
+    check(
+        "bend_radius_range",
+        bool(radii)
+        and all(x >= float(optical["minimum_bend_radius_um"]) for x in radii)
+        and float(optical["recommended_bend_radius_um"]) in radii,
+        "Bend test radii must respect the PDK minimum reference and include its recommended radius.",
+    )
+
     gc = plan["official_grating_coupler"]
-    source = process["source_files"] if "source_files" in process else {}
     check(
         "grating_source_pin",
         gc["gds_git_blob_sha"] == "0be67914a4907d61f5765d9fce91ec383782cd35"
@@ -147,6 +158,26 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         and "full-wave" in couplers["mask_gate"].lower(),
         "Coupler interaction lengths and mask generation must remain blocked pending full-wave modelling.",
     )
+
+    measurement = plan["measurement_protocol"]
+    check(
+        "measurement_reference",
+        float(measurement["nominal_wavelength_nm"]) == 1550.0
+        and measurement["polarization"] == "TE"
+        and measurement["save_raw_spectra"] is True,
+        "Measurement protocol must define the nominal TE reference and preserve raw spectra.",
+    )
+    if not TEMPLATE_PATH.is_file():
+        raise FileNotFoundError(f"Measurement template missing: {TEMPLATE_PATH}")
+    with TEMPLATE_PATH.open("r", newline="", encoding="utf-8") as stream:
+        template_headers = set(next(csv.reader(stream), []))
+    required_headers = set(measurement["required_metadata"])
+    check(
+        "measurement_template_metadata",
+        required_headers <= template_headers,
+        "The CSV template must contain all required device, environment, power, alignment and provenance fields.",
+    )
+
     check(
         "fabrication_gate_closed",
         plan["fabrication_ready"] is False
@@ -165,7 +196,9 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "reference_wavelength_nm": float(reference["wavelength_nm"]),
         "waveguide_cutback_lengths_mm": lengths,
         "cutback_repeats_per_length": int(cutback["repeats_per_length"]),
+        "bend_test_radii_um": radii,
         "structure_count": len(structures),
+        "measurement_template": str(TEMPLATE_PATH.relative_to(ROOT)),
         "checks": checks,
         "open_geometry_gates": [
             "Confirm the foundry's fibre-array pitch and external angle convention.",
