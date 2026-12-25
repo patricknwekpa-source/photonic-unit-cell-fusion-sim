@@ -1,4 +1,4 @@
-.PHONY: verify audit checks gds pdf experiments pdk-audit
+.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan
 
 verify:
 	python verify.py
@@ -20,3 +20,7 @@ experiments:
 
 pdk-audit:
 	bash tools/fetch_and_audit_sin300_pdk.sh
+
+optical-test-plan:
+	python tools/audit_sin300_optical_characterization_plan.py
+	python -m unittest discover -s tests -p "test_sin300_optical_characterization_plan.py" -v
