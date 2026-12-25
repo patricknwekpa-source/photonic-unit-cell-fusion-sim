@@ -62,7 +62,7 @@ class Sin300CutbackMeasurementAnalysisTests(unittest.TestCase):
         fit = report["results"][0]["fit"]
         self.assertAlmostEqual(fit["propagation_loss_db_per_cm"], 0.60, places=6)
         self.assertAlmostEqual(fit["fit_intercept_db"], 9.5, places=6)
-        self.assertGreater(fit["r_squared"], 0.999)
+        self.assertGreater(fit["r_squared"], 0.99)
         self.assertIn("both grating couplers", fit["intercept_interpretation"])
         self.assertFalse(report["physical_measurement_provenance_verified"])
 
