@@ -28,6 +28,24 @@ class SiN300Finite3DCurvedCouplerGeometryTests(unittest.TestCase):
         self.assertEqual(self.geometry["ring_radius_um"], 80.0)
         self.assertEqual(self.geometry["core_width_um"], 1.2)
         self.assertEqual(self.geometry["core_thickness_um"], 0.3)
+        simulation = self.model["simulation"]
+        self.assertGreater(simulation["mode_monitor_span_y_um"], 4.0 * self.geometry["core_width_um"])
+        self.assertGreater(simulation["mode_monitor_span_z_um"], 4.0 * (self.geometry["box_thickness_um"] + self.geometry["core_thickness_um"]))
+        self.assertLess(
+            float(self.geometry["ring_radius_um"]) * 0.0
+            + float(self.geometry.get("bus_center_y_um", 0.0))
+            + self.geometry["core_width_um"]
+            + self.geometry["bus_ring_edge_gap_um"]
+            + self.geometry["ring_radius_um"]
+            - math.sqrt(self.geometry["ring_radius_um"] ** 2 - self.geometry["arc_half_length_um"] ** 2)
+            + self.geometry["tangent_transition_length_um"] * 0.1
+            + 0.5 * simulation["mode_monitor_span_y_um"],
+            0.5 * simulation["cell_size_y_um"] - simulation["pml_thickness_um"],
+        )
+        self.assertLess(
+            0.5 * simulation["mode_monitor_span_z_um"],
+            0.5 * simulation["cell_size_z_um"] - simulation["pml_thickness_um"],
+        )
 
     def test_nominal_edge_gap_is_preserved_at_tangency(self) -> None:
         offset = centerline_offset_um(0.0, self.geometry)
@@ -94,6 +112,7 @@ class SiN300Finite3DCurvedCouplerReportTests(unittest.TestCase):
         for name in ["bus_reflection", "bus_through", "curved_guide_cross", "straight_reference_bus_through"]:
             self.assertTrue(math.isfinite(power[name]))
         self.assertGreater(power["straight_reference_bus_through"], 0.1)
+        self.assertGreater(power["straight_reference_flux_transmission"], 0.1)
         self.assertLess(power["straight_reference_bus_through"], 2.0)
 
     def test_mesh_convergence_is_not_claimed(self) -> None:
