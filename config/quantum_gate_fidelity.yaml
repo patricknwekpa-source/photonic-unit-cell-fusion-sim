@@ -1,0 +1,57 @@
+gate:
+  name: "Two-fusion Type-I linear-optical CZ equivalent"
+  metric: "CONDITIONAL_TWO_QUBIT_AVERAGE_GATE_FIDELITY"
+  required_conditional_average_gate_fidelity: 0.99
+  confidence_z: 1.96
+  minimum_independent_measurement_samples: 100
+  fusion_stages: 2
+  channel_assumption: >-
+    Each fusion stage is approximated by a two-qubit depolarizing channel with
+    lambda_stage = visibility * exp(-2 * extra_pair_mean_per_source). Two
+    independent stages compose to lambda_total = lambda_stage^2. A
+    zero-mean/biased Gaussian controlled-phase error follows the depolarizing
+    channel. This is a phenomenological acceptance model, not a
+    detector-resolved Type-I fusion quantum-optics simulation.
+
+scenario:
+  source_class: "UNVERIFIED_LEGACY_SCENARIO_NOT_DEVICE_DATA"
+  chip_loss_db: 1.5
+  detector_efficiency: 0.85
+  two_photon_visibility: 0.98
+  extra_pair_mean_per_source: 0.01
+  phase_error_mean_rad: 0.0
+  phase_error_sigma_rad: 0.0
+  note: >-
+    Inherits the legacy Type-I fusion scenario visibility and SPDC mean.
+    Zero phase error is an explicitly optimistic placeholder. No value in
+    this block is a measured hardware result.
+
+measurement_evidence:
+  source_class: "NONE"
+  measurement_dataset_sha256: null
+  independent_measurement_samples: 0
+  independent_reference_check_passed: false
+  measured_values:
+    total_per_photon_efficiency: null
+    two_photon_visibility: null
+    extra_pair_mean_per_source: null
+    phase_error_mean_rad: null
+    phase_error_sigma_rad: null
+  standard_uncertainties:
+    total_per_photon_efficiency: null
+    two_photon_visibility: null
+    extra_pair_mean_per_source: null
+    phase_error_mean_rad: null
+    phase_error_sigma_rad: null
+  process_tomography_dataset_sha256: null
+  process_tomography_average_gate_fidelity: null
+  process_tomography_standard_uncertainty: null
+
+architecture_integration:
+  integration_status: "NOT_INTEGRATED_IN_ACTIVE_SIN300_CROW"
+  device_level_gate_test_passed: false
+  reference_stack_qualified: false
+  note: >-
+    The active CORNERSTONE SiN300 demonstrator is a passive eight-ring CROW
+    with quasi-static thermal trimming. It is not a demonstrated time-bin CZ
+    gate or a validated fast electro-optic gate stack.
