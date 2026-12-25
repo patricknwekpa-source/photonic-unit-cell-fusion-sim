@@ -45,13 +45,12 @@ visibility if extra-pair generation is negligible, or extra-pair mean no
 greater than about 0.003356 per source if visibility is perfect. These are
 scenario-derived constraints, not measured specifications.
 
-**The physical 99% gate is currently BLOCKED.** It requires calibrated raw
-measurement data with uncertainty, at least 100 independent samples, an
-independent reference check, process tomography whose Bonferroni-corrected
-one-sided 95% family-wise lower fidelity bound also reaches 99%, the
-one-sided Bonferroni-corrected Wilson lower bound on clean-herald success is
-at least 1%, and verified device-level gate integration. At least 1,000 CZ
-attempts and an observed clean-herald count are required.
+**The physical 99% gate is currently BLOCKED.** It requires a hashed raw calibration
+CSV whose values and standard errors are derived from at least 100 unique
+device samples, plus a Choi process-tomography JSON file with 500 bootstrap
+matrices and a hash manifest for raw detector counts. Both the model-based
+and Choi-based family-wise lower fidelity bounds must reach 99%, and the
+clean-herald Wilson lower bound must reach 1% from at least 1,000 attempts.
 The active SiN300 eight-ring CROW is passive with quasi-static thermal
 trimming; it is not a demonstrated time-bin CZ gate. The numerical-model
 cross-check is not a physical gate-fidelity result and does not change the

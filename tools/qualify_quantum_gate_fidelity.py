@@ -15,6 +15,7 @@ architecture-integration evidence are supplied.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -329,16 +330,181 @@ def _verify_dataset_file(
     return True, actual
 
 
+def _parse_calibration_csv(
+    path: Path,
+    evidence: dict[str, Any],
+    minimum_samples: int,
+) -> dict[str, Any]:
+    required = {
+        "sample_id", "timestamp_utc", "sample_role", "reference_check_passed",
+        "device_id", "wafer_lot", "die_id", "measurement_run_id",
+        "calibration_id", "measurement_date", "chip_temperature_k",
+        "wavelength_nm", "polarization", "time_bin_separation_s",
+        "total_per_photon_efficiency", "two_photon_visibility",
+        "extra_pair_mean_per_source", "phase_error_mean_rad",
+        "phase_error_sigma_rad",
+    }
+    with path.open("r", newline="", encoding="utf-8-sig") as stream:
+        reader = csv.DictReader(stream)
+        missing_columns = sorted(required - set(reader.fieldnames or []))
+        if missing_columns:
+            raise ValueError(
+                "Calibration CSV missing columns: " + ", ".join(missing_columns)
+            )
+        rows = list(reader)
+    if not rows:
+        raise ValueError("Calibration CSV contains no sample rows.")
+
+    seen_ids: set[str] = set()
+    for row in rows:
+        sample_id = row["sample_id"].strip()
+        if not sample_id or sample_id in seen_ids:
+            raise ValueError("Calibration sample IDs must be non-empty and unique.")
+        seen_ids.add(sample_id)
+        try:
+            timestamp = datetime.fromisoformat(
+                row["timestamp_utc"].strip().replace("Z", "+00:00")
+            )
+        except ValueError as exc:
+            raise ValueError("Calibration timestamps must be ISO-8601.") from exc
+        if timestamp.tzinfo is None:
+            raise ValueError("Calibration timestamps must include timezone offsets.")
+        role = row["sample_role"].strip().upper()
+        if role not in {"DEVICE", "REFERENCE"}:
+            raise ValueError(f"Unsupported calibration sample_role: {role!r}.")
+
+    device_rows = [
+        row for row in rows if row["sample_role"].strip().upper() == "DEVICE"
+    ]
+    reference_rows = [
+        row for row in rows if row["sample_role"].strip().upper() == "REFERENCE"
+    ]
+    if len(device_rows) < minimum_samples:
+        raise ValueError(
+            f"Found {len(device_rows)} DEVICE samples; at least {minimum_samples} are required."
+        )
+    if not reference_rows or not any(
+        row["reference_check_passed"].strip().lower() in {"true", "1", "yes", "pass"}
+        for row in reference_rows
+    ):
+        raise ValueError("A passing independent REFERENCE-device record is required.")
+
+    consistent_fields = (
+        "device_id", "wafer_lot", "die_id", "measurement_run_id",
+        "calibration_id", "measurement_date", "polarization",
+    )
+    metadata: dict[str, str] = {}
+    for field in consistent_fields:
+        values = {row[field].strip() for row in device_rows}
+        if len(values) != 1 or "" in values:
+            raise ValueError(f"Calibration {field} must be non-empty and consistent.")
+        metadata[field] = next(iter(values))
+        expected = evidence.get(field)
+        if not str(expected or "").strip() or str(expected).strip() != metadata[field]:
+            raise ValueError(f"Calibration {field} does not match the evidence manifest.")
+
+    reference_run_ids = {row["measurement_run_id"].strip() for row in reference_rows}
+    if reference_run_ids != {metadata["measurement_run_id"]}:
+        raise ValueError("Reference records must belong to the same measurement run.")
+    reference_device_ids = {row["device_id"].strip() for row in reference_rows}
+    if "" in reference_device_ids or metadata["device_id"] in reference_device_ids:
+        raise ValueError("Reference rows must identify a separate reference device.")
+    if metadata["polarization"] != "TE" or metadata["polarization"] != evidence.get("polarization"):
+        raise ValueError("Calibration polarization must match the configured TE basis.")
+    try:
+        measured_at = datetime.fromisoformat(
+            metadata["measurement_date"].replace("Z", "+00:00")
+        )
+    except ValueError as exc:
+        raise ValueError("measurement_date must be an ISO-8601 timestamp.") from exc
+    if measured_at.tzinfo is None:
+        raise ValueError("measurement_date must include a timezone offset.")
+
+    numeric_metadata_fields = (
+        "chip_temperature_k", "wavelength_nm", "time_bin_separation_s"
+    )
+    numeric_metadata: dict[str, float] = {}
+    tolerances = {
+        "chip_temperature_k": 0.25,
+        "wavelength_nm": 0.02,
+        "time_bin_separation_s": 1.0e-12,
+    }
+    for field in numeric_metadata_fields:
+        values = [_finite(row[field], f"calibration.{field}") for row in device_rows]
+        spread = max(values) - min(values)
+        if spread > tolerances[field]:
+            raise ValueError(f"Calibration {field} varies across the sample set.")
+        average = float(np.mean(values))
+        configured = _finite(evidence.get(field), f"measurement_evidence.{field}")
+        if abs(average - configured) > tolerances[field]:
+            raise ValueError(f"Calibration {field} does not match the evidence manifest.")
+        numeric_metadata[field] = average
+    if numeric_metadata["chip_temperature_k"] <= 0.0:
+        raise ValueError("Calibration chip temperature must be positive Kelvin.")
+    if abs(numeric_metadata["wavelength_nm"] - 1550.0) > 1.0:
+        raise ValueError("Calibration wavelength must be within 1 nm of 1550 nm.")
+    if abs(numeric_metadata["time_bin_separation_s"] - 2.0e-9) > 2.0e-11:
+        raise ValueError("Calibration time-bin separation must be 2.0 ns within 20 ps.")
+
+    fields = (
+        "total_per_photon_efficiency",
+        "two_photon_visibility",
+        "extra_pair_mean_per_source",
+        "phase_error_mean_rad",
+        "phase_error_sigma_rad",
+    )
+    samples: dict[str, list[float]] = {field: [] for field in fields}
+    for row in device_rows:
+        values = {
+            field: _finite(row[field], f"calibration.{field}")
+            for field in fields
+        }
+        if not 0.0 <= values["total_per_photon_efficiency"] <= 1.0:
+            raise ValueError("Per-photon efficiency must be in [0,1].")
+        if not 0.0 <= values["two_photon_visibility"] <= 1.0:
+            raise ValueError("Two-photon visibility must be in [0,1].")
+        if values["extra_pair_mean_per_source"] < 0.0:
+            raise ValueError("Extra-pair mean must be non-negative.")
+        if abs(values["phase_error_mean_rad"]) > math.pi:
+            raise ValueError("Phase-error mean must be within [-pi,pi].")
+        if values["phase_error_sigma_rad"] < 0.0:
+            raise ValueError("Phase-error sigma must be non-negative.")
+        for field, value in values.items():
+            samples[field].append(value)
+
+    measured_values = {
+        field: float(np.mean(values)) for field, values in samples.items()
+    }
+    standard_uncertainties = {
+        field: float(np.std(values, ddof=1) / math.sqrt(len(values)))
+        for field, values in samples.items()
+    }
+    return {
+        "independent_measurement_samples": len(device_rows),
+        "measured_values": measured_values,
+        "standard_uncertainties": standard_uncertainties,
+        "metadata": metadata,
+        "numeric_metadata": numeric_metadata,
+        "reference_check_passed": True,
+    }
+
+
 def evidence_completeness(
     evidence: dict[str, Any],
     architecture: dict[str, Any],
     minimum_samples: int,
     evidence_root: Path | None = None,
-) -> tuple[bool, list[str], dict[str, str]]:
+) -> tuple[bool, list[str], dict[str, Any]]:
     missing: list[str] = []
+    verified: dict[str, Any] = {
+        "verified_dataset_sha256": {},
+        "measured_values": None,
+        "standard_uncertainties": None,
+        "independent_measurement_samples": 0,
+    }
     if evidence.get("source_class") != "MEASURED_DEVICE_DATA":
         missing.append("source_class must be MEASURED_DEVICE_DATA")
-    verified_hashes: dict[str, str] = {}
+
     calibration_ok, calibration_hash = _verify_dataset_file(
         evidence_root,
         evidence.get("measurement_dataset_path"),
@@ -346,13 +512,17 @@ def evidence_completeness(
     )
     if not calibration_ok:
         missing.append("the raw calibration dataset file is missing or its SHA-256 does not match")
-    elif calibration_hash:
-        verified_hashes["measurement_dataset_sha256"] = calibration_hash
-    if int(evidence.get("independent_measurement_samples", 0)) < minimum_samples:
-        missing.append(f"at least {minimum_samples} independent measurement samples are required")
+    else:
+        verified["verified_dataset_sha256"]["measurement_dataset_sha256"] = calibration_hash
+        try:
+            calibration_path = (evidence_root / str(evidence["measurement_dataset_path"])).resolve()
+            calibration = _parse_calibration_csv(calibration_path, evidence, minimum_samples)
+            verified.update(calibration)
+        except (OSError, ValueError, csv.Error, TypeError, AttributeError) as exc:
+            missing.append(f"raw calibration CSV validation failed: {exc}")
+
     if evidence.get("independent_reference_check_passed") is not True:
         missing.append("an independent reference-device check must pass")
-
     for field in ("device_id", "wafer_lot", "die_id", "measurement_run_id", "calibration_id", "measurement_date"):
         if not str(evidence.get(field, "")).strip():
             missing.append(f"measurement provenance field {field} is required")
@@ -383,31 +553,6 @@ def evidence_completeness(
     except (TypeError, ValueError):
         missing.append("time_bin_separation_s must be 2.0 ns within 20 ps")
 
-    measured = evidence.get("measured_values", {})
-    uncertainties = evidence.get("standard_uncertainties", {})
-    for key in (
-        "total_per_photon_efficiency",
-        "two_photon_visibility",
-        "extra_pair_mean_per_source",
-        "phase_error_mean_rad",
-        "phase_error_sigma_rad",
-    ):
-        try:
-            value = _finite(measured.get(key), f"measured_values.{key}")
-            uncertainty = _finite(
-                uncertainties.get(key), f"standard_uncertainties.{key}"
-            )
-            if uncertainty < 0.0:
-                raise ValueError
-            if key in ("total_per_photon_efficiency", "two_photon_visibility") and not 0.0 <= value <= 1.0:
-                raise ValueError
-            if key in ("extra_pair_mean_per_source", "phase_error_sigma_rad") and value < 0.0:
-                raise ValueError
-        except (TypeError, ValueError):
-            missing.append(
-                f"measured value and non-negative standard uncertainty are required for {key}"
-            )
-
     tomography_ok, tomography_hash = _verify_dataset_file(
         evidence_root,
         evidence.get("process_tomography_input_path"),
@@ -416,7 +561,7 @@ def evidence_completeness(
     if not tomography_ok:
         missing.append("the process-tomography JSON is missing or its SHA-256 does not match")
     elif tomography_hash:
-        verified_hashes["process_tomography_input_sha256"] = tomography_hash
+        verified["verified_dataset_sha256"]["process_tomography_input_sha256"] = tomography_hash
 
     if architecture.get("integration_status") != "VERIFIED":
         missing.append("gate architecture integration has not been independently verified")
@@ -425,8 +570,7 @@ def evidence_completeness(
     if architecture.get("reference_stack_qualified") is not True:
         missing.append("the reference photonic stack is not qualified for this gate")
 
-    return not missing, missing, verified_hashes
-
+    return not missing, missing, verified
 
 def confidence_lower_bound(
     visibility: float,
@@ -585,7 +729,7 @@ def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> d
         float(scenario["phase_error_sigma_rad"]),
     )
     numerical = verify_numerical_reference()
-    evidence_complete, missing, verified_hashes = evidence_completeness(
+    evidence_complete, missing, verified_evidence = evidence_completeness(
         evidence, architecture, minimum_samples, evidence_root=evidence_root
     )
 
@@ -595,8 +739,8 @@ def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> d
     measured_record: dict[str, Any] | None = None
     process_tomography_report: dict[str, Any] | None = None
     if evidence_complete:
-        measured = evidence["measured_values"]
-        uncertainties = evidence["standard_uncertainties"]
+        measured = verified_evidence["measured_values"]
+        uncertainties = verified_evidence["standard_uncertainties"]
         model_lower_bound = confidence_lower_bound(
             visibility=float(measured["two_photon_visibility"]),
             extra_pair_mean=float(measured["extra_pair_mean_per_source"]),
@@ -635,7 +779,8 @@ def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> d
                 "clean_herald_success_probability_lower_bound": heralded_success_lower_bound,
                 "clean_herald_success_probability_point_estimate": process_tomography_report["acceptance"]["clean_herald_success_probability_point_estimate"],
                 "confidence_z": z,
-                "verified_dataset_sha256": verified_hashes,
+                "verified_dataset_sha256": verified_evidence["verified_dataset_sha256"],
+                "independent_measurement_samples": verified_evidence["independent_measurement_samples"],
             }
         except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
             evidence_complete = False
@@ -708,7 +853,12 @@ def build_report(config: dict[str, Any], evidence_root: Path | None = None) -> d
             "complete": evidence_complete,
             "missing_items": missing,
             "measured_confidence_bounds": measured_record,
-            "verified_raw_dataset_sha256": verified_hashes,
+            "verified_raw_dataset_sha256": verified_evidence["verified_dataset_sha256"],
+            "derived_calibration_statistics": {
+                "independent_measurement_samples": verified_evidence["independent_measurement_samples"],
+                "measured_values": verified_evidence["measured_values"],
+                "standard_uncertainties": verified_evidence["standard_uncertainties"],
+            },
             "raw_data_hashes_verified": evidence_complete,
             "physical_gate_data_committed": bool(evidence_complete),
             "independent_choi_process_tomography_audit": process_tomography_report,
