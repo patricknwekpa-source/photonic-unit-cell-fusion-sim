@@ -49,7 +49,8 @@ model:
     source_bandwidth_fraction: 0.05
     source_mode_band: 1
     mode_monitor_span_y_um: 4.6
-    mode_monitor_span_z_um: 12.8
+    # Keep the MPB port supercell inside the BOX/oxide; the full 3-D FDTD still includes Si.
+    mode_monitor_span_z_um: 6.0
     input_monitor_x_um: -18.5
     source_x_um: -22.5
     output_monitor_x_um: 18.5
