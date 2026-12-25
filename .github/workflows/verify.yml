@@ -96,6 +96,19 @@ jobs:
         run: python tools/cornerstone_mpw14_audit.py
       - name: Experiment analysis demo
         run: python experiments/bench_fusion/analyze_fusion_data.py experiments/bench_fusion/synthetic_demo.csv
+      - name: Run 99% quantum-gate fidelity qualification
+        run: python tools/qualify_quantum_gate_fidelity.py
+      - name: Test 99% quantum-gate fidelity qualification
+        run: python -m unittest discover -s tests -p "test_quantum_gate_fidelity.py" -v
+      - name: Test normalized-Choi CZ process-tomography audit
+        run: python -m unittest discover -s tests -p "test_cz_process_tomography.py" -v
+      - name: Upload 99% quantum-gate fidelity qualification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quantum-gate-fidelity-qualification
+          path: results/quantum_gate_fidelity_qualification.json
+          if-no-files-found: warn
       - name: Regenerate layout is deterministic
         run: |
           python tools/generate_gds_layout.py

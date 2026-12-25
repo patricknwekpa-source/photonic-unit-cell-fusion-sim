@@ -29,6 +29,43 @@ Generate and audit the candidate in this order: `python tools/generate_sin300_la
 
 The GitHub Actions workflow runs these checks, invokes the pinned public CORNERSTONE KLayout pre-DRC macro, audits its marker database, and uploads the generated GDS candidates and model reports as build artifacts. A separate CI job installs pinned FEMWELL, runs full-vector 2-D optical modes and the 2-D heater thermal cross-section, and uploads both JSON reports.
 
+## 99%+ quantum-gate fidelity qualification
+
+The separate Type-I linear-optical CZ-equivalent research model now has an
+explicit **99.0% conditional average-gate-fidelity acceptance target**. The
+new qualification tool checks the declared two-fusion Pauli-channel model
+against an independent Kraus-operator/Gauss-Hermite calculation, reports the
+clean-herald success probability separately from conditional fidelity, and
+computes the visibility/multi-pair design budget required to reach the target.
+
+The current legacy scenario (visibility 0.98 and extra-pair mean 0.01 per
+source) screens at about 94.21% in the new declared channel model, even with
+zero phase error. At zero phase noise, the model requires at least 99.331%
+visibility if extra-pair generation is negligible, or extra-pair mean no
+greater than about 0.003356 per source if visibility is perfect. These are
+scenario-derived constraints, not measured specifications.
+
+**The physical 99% gate is currently BLOCKED.** It requires calibrated raw
+measurement data with uncertainty, at least 100 independent samples, an
+independent reference check, process tomography whose Bonferroni-corrected
+one-sided 95% family-wise lower fidelity bound also reaches 99%, the
+one-sided Bonferroni-corrected Wilson lower bound on clean-herald success is
+at least 1%, and verified device-level gate integration. At least 1,000 CZ
+attempts and an observed clean-herald count are required.
+The active SiN300 eight-ring CROW is passive with quasi-static thermal
+trimming; it is not a demonstrated time-bin CZ gate. The numerical-model
+cross-check is not a physical gate-fidelity result and does not change the
+project's NOT FABRICATION READY status.
+
+Run `python tools/qualify_quantum_gate_fidelity.py`. The report is written
+to `results/quantum_gate_fidelity_qualification.json`. Its process-tomography
+input is independently checked using a normalized 16×16 Choi matrix and at
+least 500 bootstrap reconstructions; use `make gate-process-audit
+PROCESS_TOMOGRAPHY_INPUT=path/to/process_tomography.json` to run that audit
+standalone. See
+`docs/qualification/QUANTUM_GATE_FIDELITY_99_PERCENT_GATE.md` for the
+metric, channel assumptions, evidence contract and limitations.
+
 ## Key files
 
 - `config/open_pdk_target.yaml`: pinned CORNERSTONE SiN300 process stack and MPW #14 guidelines.
@@ -44,6 +81,7 @@ The GitHub Actions workflow runs these checks, invokes the pinned public CORNERS
 - `tools/femwell/run_sin300_thermal_cross_section.py`: FEMWELL 2-D heater/oxide/BOX/silicon thermal cross-section and full-vector thermo-optic perturbation (GPL-3.0-or-later).
 - `tools/analyze_sin300_thermal_line_source.py`: reduced 2-D layered thermal/crosstalk screen.
 - `tools/analyze_sin300_crow_supermodes.py`: extraction from actual supermode-frequency data and eight-ring coupled-mode matrix analysis.
+- `tools/qualify_quantum_gate_fidelity.py`: 99%+ conditional average-CZ-fidelity acceptance gate with independent Kraus reference, uncertainty budget and physical-evidence blockers.
 - `docs/fabrication/CORNERSTONE_SIN300_STEP5_RING_HEATERS_AND_CLADDING.md`: engineering assumptions, geometry and remaining qualification steps.
 - `docs/fabrication/CORNERSTONE_SIN300_STEP8_FULL_VECTOR_OPTICAL_FEM.md`: FEMWELL optical solver setup and its qualification boundary.
 - `docs/fabrication/CORNERSTONE_SIN300_STEP9_FEM_THERMAL_CROSS_SECTION.md`: heater thermal cross-section method and assumptions.
