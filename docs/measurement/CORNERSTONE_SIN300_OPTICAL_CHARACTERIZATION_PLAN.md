@@ -1,6 +1,6 @@
 # CORNERSTONE SiN300 optical characterization plan
 
-**Status:** specification only — no test-coupon mask geometry has been generated.
+**Status:** optical test-coupon GDS candidate plus measurement specification; not package-aligned, not measured, and not foundry-approved.
 
 This is the first Phase 2 testability deliverable for the eight-ring 1550 nm SiN300 CROW. It complements (rather than duplicates) the existing official heater-reference coupon in layers 39/0 and 41/0. The plan uses the pinned CORNERSTONE SiN300 MPW #14 process contract and the official hash-verified grating-coupler component.
 
