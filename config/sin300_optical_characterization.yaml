@@ -71,9 +71,9 @@ plan:
           losses. Divide it into per-coupler loss only if symmetry and reference
           calibration support that interpretation.
       geometry_gate:
-        routing: "PENDING_DETAILED_GDS_AND_FIBRE_ACCESS_REVIEW"
-        length_verification: "AUDIT_CENTERLINE_ARCLENGTH_AFTER_ROUTING"
-        fibre_array_compatibility: "NOT_ASSUMED"
+        routing: "STRAIGHT_GDS_CANDIDATE_GENERATED_REVIEW_PENDING"
+        length_verification: "PORT_TO_PORT_CENTERLINE_LENGTH_AUDITED_IN_GDS_CANDIDATE"
+        fibre_array_compatibility: "INDIVIDUAL_PROBE_ONLY_NOT_PACKAGE_ALIGNED"
 
     grating_coupler_repeatability:
       status: "SPECIFICATION_ONLY_NOT_MASKED"
@@ -162,10 +162,10 @@ plan:
       - "operator_notes"
 
   release_gates:
-    - "Review the cutback fibre access and routing geometry before GDS generation."
-    - "Confirm the official grating-coupler fibre array pitch and external angle convention with CORNERSTONE."
-    - "Run a full-wave finite curved-coupler model before selecting ring and directional-coupler gaps/lengths."
-    - "Check candidate test geometries against the pinned MPW #14 rules and public pre-DRC."
+    - "Review the generated cutback test-coupon GDS, port-to-port lengths, fibre access and labels."
+    - "Confirm the external fibre-stage angle and intended fibre-array/package configuration with CORNERSTONE before package-aligned layout."
+    - "Run the pinned public pre-DRC and obtain foundry review for the test coupon."
+    - "Complete a full-wave finite curved-coupler model before generating ring or directional-coupler sweep geometries."
     - "Keep predicted, simulated and measured data in separate fields."
     - "Keep fabrication_ready false until full foundry review and physical measurements are obtained."
 
