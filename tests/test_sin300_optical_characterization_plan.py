@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+import copy
+import unittest
+
+from tools.audit_sin300_optical_characterization_plan import load_inputs, validate_plan
+
+
+class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.process, cls.plan = load_inputs()
+
+    def test_reference_contract_matches_pdk(self) -> None:
+        report = validate_plan(self.process, self.plan)
+        self.assertEqual(report["status"], "OPTICAL_CHARACTERIZATION_PLAN_CONTRACT_PASS")
+        self.assertEqual(report["pdk_commit"], self.process["process"]["pdk_commit"])
+        self.assertEqual(report["reference_wavelength_nm"], 1550.0)
+
+    def test_cutback_is_increasing_and_repeated(self) -> None:
+        cutback = self.plan["structures"]["waveguide_cutback"]
+        lengths = cutback["straight_lengths_mm"]
+        self.assertEqual(lengths, sorted(set(lengths)))
+        self.assertGreaterEqual(cutback["repeats_per_length"], 3)
+
+    def test_official_grating_hashes_and_ports_are_pinned(self) -> None:
+        gc = self.plan["official_grating_coupler"]
+        self.assertEqual(gc["gds_git_blob_sha"], "0be67914a4907d61f5765d9fce91ec383782cd35")
+        self.assertEqual(gc["yaml_git_blob_sha"], "1670da633f32c875691099163861a6dc0067bc3a")
+        self.assertEqual(gc["optical_mode"], "TE00")
+        self.assertEqual(gc["coupling_angle_cladding_deg"], 13.7)
+
+    def test_coupler_mask_generation_stays_blocked(self) -> None:
+        couplers = self.plan["structures"]["directional_coupler"]
+        self.assertIsNone(couplers["interaction_lengths_um"])
+        self.assertIn("full-wave", couplers["mask_gate"].lower())
+
+    def test_specification_cannot_be_promoted_to_fabrication_ready(self) -> None:
+        report = validate_plan(self.process, self.plan)
+        self.assertFalse(report["fabrication_ready"])
+        self.assertFalse(report["mask_geometry_generated"])
+
+    def test_validator_rejects_pdk_mismatch(self) -> None:
+        changed = copy.deepcopy(self.plan)
+        changed["process_reference"]["pdk_commit"] = "not-the-pinned-commit"
+        with self.assertRaises(ValueError):
+            validate_plan(self.process, changed)
+
+    def test_validator_rejects_missing_cutback_repeatability(self) -> None:
+        changed = copy.deepcopy(self.plan)
+        changed["structures"]["waveguide_cutback"]["repeats_per_length"] = 1
+        with self.assertRaises(ValueError):
+            validate_plan(self.process, changed)
+
+    def test_validator_rejects_coupler_length_guess(self) -> None:
+        changed = copy.deepcopy(self.plan)
+        changed["structures"]["directional_coupler"]["interaction_lengths_um"] = [50, 100]
+        with self.assertRaises(ValueError):
+            validate_plan(self.process, changed)
+
+
+if __name__ == "__main__":
+    unittest.main()
