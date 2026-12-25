@@ -31,7 +31,7 @@ Screening risk flags: the reduced thermal model predicts about 40.9% mean adjace
 
 Therefore release remains NOT FABRICATION READY. A public pre-DRC pass and successful reduced-model CI do not replace process-specific simulation, measurement or foundry approval.
 
-## Phase 2 optical characterization plan — specification only
+## Phase 2 optical characterization plan — initial specification
 
 The repository now includes `config/sin300_optical_characterization.yaml`,
 `docs/measurement/CORNERSTONE_SIN300_OPTICAL_CHARACTERIZATION_PLAN.md` and a
@@ -51,11 +51,10 @@ field contains a 19–20° fibre-angle value. The external fibre-stage angle and
 array pitch must be confirmed with CORNERSTONE before layout; these values
 must not be silently treated as the same angle.
 
-This phase is **not a generated or fabricated test coupon**. No optical
-test-structure GDS geometry has been added. The audit checks the measurement
-specification against the PDK contract and verifies that data-provenance fields
-are present. The ring and directional-coupler mask geometries remain blocked
-until full-wave finite-coupler modelling, routing review and foundry review are
+At the initial specification stage, no optical test-coupon GDS had yet been
+generated. The following Phase 2 entry records the separate candidate added
+after this plan. The ring and directional-coupler sweep geometries remain
+blocked until full-wave finite-coupler modelling and foundry review are
 complete. `fabrication_ready` remains `false`.
 
 
