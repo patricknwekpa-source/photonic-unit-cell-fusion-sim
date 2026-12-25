@@ -30,7 +30,7 @@ The pinned YAML reports a **13.7° coupling angle in the cladding**. A separate 
 
 ## Coupler and ring structures are intentionally not yet mask geometry
 
-The proposed ring bus-gap and directional-coupler gap lists are design-of-experiment ranges only. The current curved-coupler calculation is an adiabatic local-supermode screen, not a finite curved-coupler Maxwell solution. Interaction lengths are therefore left unset. A full-wave finite-coupler result must guide the final test structures and the eight-ring circuit model.
+The proposed ring bus-gap and directional-coupler edge-gap lists are design-of-experiment ranges only. The current curved-coupler calculation is an adiabatic local-supermode screen, not a finite curved-coupler Maxwell solution. Interaction lengths are therefore left unset. The YAML audit now validates the coupler gap sweep and records a finite 3-D full-vector Maxwell solver acceptance specification: complex scattering parameters, through/cross power, phase and excess loss, with mesh, open-boundary-domain, port-normalization and power-balance convergence checks. This is a specification only; the solver is **not implemented or run**, and no coupling rate or interaction length is qualified. A converged finite-coupler result must guide the final test structures and the eight-ring circuit model.
 
 Likewise, the bend-radius list is a characterization proposal, not a foundry-approved waiver or mask release. Every candidate still needs the detailed centerline-radius, transition, spacing, floorplan and rule checks.
 
