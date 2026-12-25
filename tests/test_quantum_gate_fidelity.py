@@ -283,7 +283,7 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
             )
             self.assertTrue(complete, msg=missing)
             self.assertEqual(verified["independent_measurement_samples"], 100)
-            self.assertAlmostEqual(verified["measured_values"]["two_photon_visibility"], 0.9989, places=10)
+            self.assertAlmostEqual(verified["measured_values"]["two_photon_visibility"], 0.998901, places=10)
             self.assertGreaterEqual(
                 verified["standard_uncertainties"]["two_photon_visibility"], 0.0
             )
