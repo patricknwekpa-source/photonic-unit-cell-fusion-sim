@@ -43,6 +43,12 @@ jobs:
         run: python tools/audit_sin300_optical_characterization_plan.py
       - name: Test SiN300 optical characterization plan
         run: python -m unittest discover -s tests -p "test_sin300_optical_characterization_plan.py" -v
+      - name: Generate SiN300 optical cutback and grating-reference coupon
+        run: python tools/generate_sin300_optical_test_coupon.py
+      - name: Audit SiN300 optical test-coupon candidate GDS
+        run: python tools/audit_sin300_optical_test_coupon.py
+      - name: Test SiN300 optical test-coupon candidate
+        run: python -m unittest discover -s tests -p "test_sin300_optical_test_coupon.py" -v
       - name: Generate official CORNERSTONE SiN300 heater-reference coupon
         run: python tools/generate_sin300_heater_test_coupon.py
       - name: Audit CORNERSTONE SiN300 heater-reference coupon
@@ -90,6 +96,8 @@ jobs:
           python tools/generate_sin300_layer203_candidate.py
           python tools/audit_sin300_layer203_candidate.py
           python tools/audit_sin300_optical_characterization_plan.py
+          python tools/generate_sin300_optical_test_coupon.py
+          python tools/audit_sin300_optical_test_coupon.py
           python tools/generate_sin300_heater_test_coupon.py
           python tools/audit_sin300_heater_test_coupon.py
           python tools/generate_sin300_ring_heater_candidate.py
@@ -120,6 +128,20 @@ jobs:
           test -s "$REPORT_PATH"
       - name: Audit CORNERSTONE public-PDK pre-DRC marker database
         run: python tools/audit_sin300_cornerstone_pre_drc.py
+      - name: Run CORNERSTONE public-PDK pre-DRC on optical test-coupon candidate
+        run: |
+          REPORT_PATH="$GITHUB_WORKSPACE/results/sin300_optical_test_coupon_pre_drc.lyrdb"
+          INPUT_GDS="$GITHUB_WORKSPACE/gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_OPTICAL_TEST_COUPON.gds"
+          klayout -b \
+            -rd input="$INPUT_GDS" \
+            -rd report="$REPORT_PATH" \
+            -r /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
+          test -s "$REPORT_PATH"
+      - name: Audit optical test-coupon public-PDK pre-DRC markers
+        run: |
+          python tools/audit_sin300_cornerstone_pre_drc.py \
+            --report results/sin300_optical_test_coupon_pre_drc.lyrdb \
+            --output results/sin300_optical_test_coupon_pre_drc_summary.json
       - name: Test CORNERSTONE pre-DRC marker parser
         run: python -m unittest discover -s tests -p "test_sin300_cornerstone_pre_drc.py" -v
       - name: Upload SiN300 optical candidate GDS
@@ -152,6 +174,13 @@ jobs:
             results/sin300_pdk_layer_contract_audit.json
             results/sin300_optical_characterization_plan_audit.json
             experiments/optical_test_structures/measurement_template.csv
+            gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_OPTICAL_TEST_COUPON.gds
+            gds/open_pdk_sin300/layer_203_optical_test_coupon_candidate.gds
+            gds/open_pdk_sin300/layer_204_optical_test_coupon_candidate.gds
+            gds/open_pdk_sin300/sin300_optical_test_coupon_manifest.json
+            gds/open_pdk_sin300/sin300_optical_test_coupon_audit.json
+            results/sin300_optical_test_coupon_pre_drc.lyrdb
+            results/sin300_optical_test_coupon_pre_drc_summary.json
           if-no-files-found: error
 
   full_vector_optical_fem:
