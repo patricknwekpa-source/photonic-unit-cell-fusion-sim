@@ -381,7 +381,8 @@ def _parse_calibration_csv(
     ]
     if len(device_rows) < minimum_samples:
         raise ValueError(
-            f"Found {len(device_rows)} DEVICE samples; at least {minimum_samples} are required."
+            f"At least {minimum_samples} independent measurement samples are required; "
+            f"found {len(device_rows)} DEVICE rows."
         )
     if not reference_rows or not any(
         row["reference_check_passed"].strip().lower() in {"true", "1", "yes", "pass"}
