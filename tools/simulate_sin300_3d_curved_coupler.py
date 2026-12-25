@@ -141,6 +141,12 @@ def validate_inputs(materials: dict[str, Any], model: dict[str, Any]) -> None:
     provenance = materials["provenance"]
     geometry = model["geometry"]
     simulation = model["simulation"]
+    mode_z_min = float(geometry["core_center_z_um"]) - 0.5 * float(simulation["mode_monitor_span_z_um"])
+    mode_z_max = float(geometry["core_center_z_um"]) + 0.5 * float(simulation["mode_monitor_span_z_um"])
+    silicon_substrate_top = float(geometry["core_center_z_um"]) - 0.5 * float(geometry["core_thickness_um"]) - float(geometry["box_thickness_um"])
+    oxide_top = float(geometry["core_center_z_um"]) + 0.5 * float(geometry["core_thickness_um"]) + float(geometry["top_cladding_thickness_um"])
+    if mode_z_min <= silicon_substrate_top or mode_z_max <= oxide_top:
+        raise ValueError("MPB port supercell must exclude the high-index silicon substrate and extend above the top oxide.")
     checks = (
         model["pdk_commit"] == provenance["pdk_commit"],
         math.isclose(float(geometry["ring_radius_um"]), float(optical["cross_section"]["ring_radius_um"]), abs_tol=1e-9),
@@ -469,6 +475,10 @@ def run(
                 "raw_flux_transmission": float(reference_flux_transmission),
                 "fundamental_mode_power_transmission": float(abs(reference_bus) ** 2),
                 "fundamental_mode_capture_fraction_of_flux": float((abs(reference_bus) ** 2) / reference_flux_transmission) if reference_flux_transmission > 1e-15 else None,
+                "modal_cross_section_z_min_um": float(float(geometry_cfg["core_center_z_um"]) - 0.5 * monitor_z),
+                "modal_cross_section_z_max_um": float(float(geometry_cfg["core_center_z_um"]) + 0.5 * monitor_z),
+                "mpb_mode_cross_section_excludes_silicon_substrate": bool(float(geometry_cfg["core_center_z_um"]) - 0.5 * monitor_z > float(geometry_cfg["core_center_z_um"]) - 0.5 * core_height - box),
+                "full_fdtd_geometry_includes_silicon_substrate": True,
             },
             "complex_s_parameters_complete": False,
             "s_parameters": {
