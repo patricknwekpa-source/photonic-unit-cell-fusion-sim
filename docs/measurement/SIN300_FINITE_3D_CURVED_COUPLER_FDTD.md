@@ -6,7 +6,7 @@ This stage adds a three-dimensional finite-difference time-domain (FDTD) calcula
 
 ## Model geometry and ports
 
-The model contains a straight 1.2 µm bus and a finite 1.2 µm SiN curved guide. The curved-guide centreline follows the exact circular sagitta at its centre, with the specified 80 µm local radius. A quintic C2 transition then flattens the guide into a straight output lead. This provides parallel bus and curved-guide output ports for modal decomposition while retaining the target local curvature in the coupling region.
+The model contains a straight 1.2 µm bus and a finite 1.2 µm SiN curved guide. The curved-guide centreline follows the exact circular sagitta at its centre, with the specified 80 µm local radius. A quintic C2 transition then flattens the guide into a straight output lead. The arc half-length is extended so the bus-only and curved-guide-only port monitor windows are spatially disjoint at the input/output planes. This avoids projecting the two neighbouring waveguides onto the same truncated cross-section mode basis.
 
 The 300 nm SiN core is extruded in the vertical direction. The stack includes the 3 µm oxide BOX and a finite silicon substrate region that continues into the absorbing boundary. The vertical mode-monitor span includes the BOX and a finite part of the substrate while remaining outside the PML. The remaining simulation background above the explicit 2 µm oxide overcladding is air. SiN and SiO2 indices are taken from the pinned material table in `config/sin300_material_properties.yaml`.
 
@@ -32,7 +32,7 @@ The report is written to `results/sin300_3d_curved_coupler_fdtd.json`. It record
 
 ## Qualification still required
 
-The initial 8 px/µm model is an executable solver prototype, not an accuracy claim. The core thickness is represented by only a few grid cells at this resolution. The source and modal-monitor cross-section has been widened to provide several waveguide widths of transverse padding and include the BOX/substrate interface more fully; the port-mode reference transmission is now an explicit regression gate. The qualification plan requires a resolution sweep of 20, 25, 30 and 35 px/µm, convergence of the complex S parameters, PML and domain convergence, modal power normalization, energy accounting including radiation/reflection, review of the material inputs, and comparison with an independent solver or measurements.
+The updated 8 px/µm model is an executable solver prototype, not an accuracy claim. The core thickness is represented by only a few grid cells at this resolution. The vertical modal-monitor span covers the BOX and most of the finite substrate cross-section, while the separate bus and curved-guide modal windows are padded and kept disjoint. The straight-reference guided transmission remains an explicit regression gate. The qualification plan requires a resolution sweep of 20, 25, 30 and 35 px/µm, convergence of the complex S parameters, PML and domain convergence, modal power normalization, energy accounting including radiation/reflection, review of the material inputs, and comparison with an independent solver or measurements.
 
 The prototype does not yet simulate a complete ring, multiple rings, heaters, surface roughness, metal absorption, fabrication bias or process variation. No coupling rate or interaction length is promoted into the eight-ring circuit model from this first run.
 
