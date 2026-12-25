@@ -55,10 +55,17 @@ class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
         layout = bend["candidate_layout"]
         self.assertEqual(report["bend_coupon_candidate_planned_devices"], 24)
         self.assertEqual(layout["planned_grating_coupler_count"], 48)
+        self.assertEqual(layout["grating_core_overlap_um"], 1.0)
         self.assertEqual(bend["centerline_radii_um"], [30.0, 50.0, 80.0, 120.0])
         self.assertFalse(layout["package_aligned"])
         self.assertFalse(layout["fabrication_ready"])
         self.assertIsNone(layout["external_fibre_stage_angle_deg"])
+
+    def test_validator_rejects_missing_grating_core_overlap(self) -> None:
+        changed = copy.deepcopy(self.plan)
+        changed["structures"]["bend_loss"]["candidate_layout"]["grating_core_overlap_um"] = 0.0
+        with self.assertRaises(ValueError):
+            validate_plan(self.process, changed)
 
     def test_bend_analyzer_requires_matched_cutback_reference(self) -> None:
         analysis = self.plan["bend_measurement_analysis"]

@@ -27,6 +27,9 @@ class Sin300BendLossCouponTests(unittest.TestCase):
     def test_candidate_is_not_fabrication_ready(self) -> None:
         self.assertFalse(self.report["fabrication_ready"])
 
+    def test_grating_core_overlap_is_recorded(self) -> None:
+        self.assertEqual(self.report["grating_core_overlap_um"], 1.0)
+
     def test_layer_polygon_counts(self) -> None:
         self.assertGreaterEqual(self.report["polygon_counts"]["layer_203_0"], 72)
         self.assertEqual(self.report["minimum_layer_203_polygon_count"], 72)

@@ -167,7 +167,10 @@ def audit() -> dict[str, Any]:
                 raise AssertionError(f"{device['device_id']}: centerline radius is not on the 1 nm grid within tolerance.")
 
         width = float(device["waveguide_width_um"])
-        expected_polygon, expected_bounds = polygon_from_trace(trace, width)
+        grating_overlap = float(layout["grating_core_overlap_um"])
+        if not math.isclose(float(device["grating_core_overlap_um"]), grating_overlap, abs_tol=1e-9):
+            raise AssertionError(f"{device['device_id']}: grating overlap differs from the reviewed layout.")
+        expected_polygon, expected_bounds = polygon_from_trace(trace, width, grating_overlap)
         if not math.isclose(trace.length, float(device["waveguide_centerline_length_um"]), rel_tol=0, abs_tol=1e-6):
             raise AssertionError(f"{device['device_id']}: recorded centerline length differs from regenerated route.")
         if not math.isclose(float(device["waveguide_centerline_length_mm"]), trace.length / 1000.0, rel_tol=0, abs_tol=1e-9):
@@ -252,6 +255,7 @@ def audit() -> dict[str, Any]:
         "bend_angles_deg": angles,
         "repeats_per_radius_angle": repeats,
         "bend_count_per_path": 2,
+        "grating_core_overlap_um": float(layout["grating_core_overlap_um"]),
         "polygon_counts": expected_counts,
         "minimum_layer_203_polygon_count": minimum_layer203_polygons,
         "device_row_pitch_um": row_pitch,

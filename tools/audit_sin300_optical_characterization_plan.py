@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -144,6 +145,7 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         and bend_layout.get("device_row_pitch_is_fibre_array_pitch") is False
         and bend_layout.get("fibre_array_pitch_assumed") is False
         and bend_layout.get("external_fibre_stage_angle_deg") is None
+        and math.isclose(float(bend_layout.get("grating_core_overlap_um", 0.0)), 1.0, rel_tol=0, abs_tol=1e-9)
         and bend_configs.get("90", {}).get("bend_count") == 2
         and bend_configs.get("180", {}).get("bend_count") == 2
         and bend_configs.get("90", {}).get("output_gc_rotation_deg") == 180.0
@@ -268,6 +270,7 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "bend_test_radii_um": radii,
         "bend_coupon_candidate_master": bend_layout.get("master"),
         "bend_coupon_candidate_planned_devices": int(bend_layout.get("planned_device_count", 0)),
+        "bend_coupon_grating_core_overlap_um": float(bend_layout.get("grating_core_overlap_um", 0.0)),
         "bend_measurement_analyzer": bend_analysis.get("analyzer"),
         "bend_measurement_data_available": False,
         "structure_count": len(structures),

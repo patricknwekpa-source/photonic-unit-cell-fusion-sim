@@ -120,6 +120,7 @@ plan:
         audit_report: "gds/open_pdk_sin300/sin300_bend_loss_coupon_audit.json"
         first_device_row_y_um: 500.0
         device_row_pitch_um: 1150.0
+        grating_core_overlap_um: 1.0
         device_row_pitch_is_fibre_array_pitch: false
         fibre_array_pitch_assumed: false
         external_fibre_stage_angle_deg: null
@@ -147,10 +148,13 @@ plan:
         release_note: >-
           Each structure contains two equal-radius bends of the selected turn
           angle, three repeats per radius/angle and two official grating
-          couplers. Both input/output optical ports retain the same 0/180
-          degree grating orientation as the straight cutback coupon. The
-          device-row pitch is not a fibre-array pitch; external fibre angle
-          and package alignment remain unset.
+          couplers. The layer-203 strip overlaps each unchanged grating core
+          by 1.0 um to prevent a sub-grid seam; measured path length remains
+          o1-port-centre to o1-port-centre and excludes the overlap inside the
+          grating core. Both input/output optical ports retain the same 0/180
+          degree orientation as the straight cutback coupon. The device-row
+          pitch is not a fibre-array pitch; external fibre angle and package
+          alignment remain unset.
     ring_resonator:
       status: "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED"
       purpose: "Measure resonance, intrinsic loss and external coupling for an isolated reference ring."

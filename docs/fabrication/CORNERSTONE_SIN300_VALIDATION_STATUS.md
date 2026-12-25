@@ -136,3 +136,14 @@ remains blocked on full-wave finite-coupler modelling and foundry review.
 
 Release remains **NOT FABRICATION READY**. The final composite mask is not
 generated or released.
+
+
+## Bend-to-grating seam correction
+
+The bend-coupon pre-DRC initially found 24 minimum-gap markers at the
+waveguide-to-grating interfaces. The bend generator now overlaps each
+unchanged official grating core by 1.0 µm on layer 203. This is a geometry
+continuity correction only: the reported propagation path remains the
+o1-port-centre to o1-port-centre centreline length, excluding the overlap
+inside the grating cores. The revised candidate must pass the pinned public
+pre-DRC again; full foundry DRC and review remain unperformed.

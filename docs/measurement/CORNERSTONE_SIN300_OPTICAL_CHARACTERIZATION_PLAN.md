@@ -148,8 +148,11 @@ the same +x waveguide tangent, so the input grating is at 0 degrees and the
 output grating is at 180 degrees, matching the cutback coupon's grating
 orientation pair. The generated centreline is sampled at 0.25-degree angular
 increments, snapped to the 1 nm grid and audited against the configured
-radii. The measured waveguide path length is recorded per device; it is not
-approximated by the end-to-end distance.
+radii. The layer-203 strip polygon overlaps each unchanged official grating
+core by 1.0 µm at both ends to prevent nanometre-scale pre-DRC seams. The
+reported measurement length remains the centreline distance between the
+two grating o1 port centres; the geometry-only overlap inside the GC cores
+is not added to that length.
 
 The layout uses two separated device columns and individual two-fibre probing.
 The 1,150 µm row separation is only a device-layout separation; it is not a

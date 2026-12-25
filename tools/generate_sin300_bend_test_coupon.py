@@ -143,10 +143,34 @@ def build_bend_centerline(
     return clean, arcs
 
 
-def polygon_from_trace(trace: LineString, width_um: float) -> tuple[gdstk.Polygon, tuple[float, float, float, float]]:
+def polygon_from_trace(
+    trace: LineString,
+    width_um: float,
+    grating_core_overlap_um: float,
+) -> tuple[gdstk.Polygon, tuple[float, float, float, float]]:
     if not trace.is_simple:
         raise RuntimeError("Generated bend centerline self-intersects.")
-    shape = trace.buffer(width_um / 2.0, quad_segs=12, cap_style=2, join_style=1)
+    if grating_core_overlap_um <= 0.0:
+        raise ValueError("A positive grating-core overlap is required for a continuous layer-203 connection.")
+    points = list(trace.coords)
+    start_dx, start_dy = points[1][0] - points[0][0], points[1][1] - points[0][1]
+    end_dx, end_dy = points[-1][0] - points[-2][0], points[-1][1] - points[-2][1]
+    start_norm = math.hypot(start_dx, start_dy)
+    end_norm = math.hypot(end_dx, end_dy)
+    if start_norm <= 0.0 or end_norm <= 0.0:
+        raise RuntimeError("Bend centerline has a zero-length terminal segment.")
+    start_extended = (
+        points[0][0] - grating_core_overlap_um * start_dx / start_norm,
+        points[0][1] - grating_core_overlap_um * start_dy / start_norm,
+    )
+    end_extended = (
+        points[-1][0] + grating_core_overlap_um * end_dx / end_norm,
+        points[-1][1] + grating_core_overlap_um * end_dy / end_norm,
+    )
+    overlap_trace = LineString([start_extended, *points[1:-1], end_extended])
+    if not overlap_trace.is_simple:
+        raise RuntimeError("Grating-overlapped bend polygon self-intersects.")
+    shape = overlap_trace.buffer(width_um / 2.0, quad_segs=12, cap_style=2, join_style=1)
     if not isinstance(shape, Polygon) or not shape.is_valid:
         raise RuntimeError("Generated bend waveguide is not one valid polygon.")
     coords = [(snap(float(x)), snap(float(y))) for x, y in list(shape.exterior.coords)[:-1]]
@@ -204,6 +228,7 @@ def build() -> dict[str, Any]:
     repeats = int(bend_cfg["repeats_per_radius_angle"])
     row_pitch = float(layout["device_row_pitch_um"])
     first_y = float(layout["first_device_row_y_um"])
+    grating_overlap = float(layout["grating_core_overlap_um"])
     if repeats < 3:
         raise ValueError("At least three repeats are required for each radius/angle combination.")
     if len(radii) != 4 or sorted(angles) != [90.0, 180.0]:
@@ -280,7 +305,7 @@ def build() -> dict[str, Any]:
                     angle, radius, (input_x, y0), angle_layout
                 )
                 trace = LineString(centerline)
-                polygon, bounds = polygon_from_trace(trace, width_um)
+                polygon, bounds = polygon_from_trace(trace, width_um, grating_overlap)
                 top.add(polygon)
                 traces.append(trace)
                 polygons.append(polygon)
@@ -317,6 +342,9 @@ def build() -> dict[str, Any]:
                     "input_grating_rotation_deg": 0.0,
                     "output_grating_rotation_deg": 180.0,
                     "waveguide_width_um": width_um,
+                    "grating_core_overlap_um": grating_overlap,
+                    # The fit length is o1-to-o1 centreline length. The extra
+                    # GDS overlap lies inside the unchanged grating core.
                     "waveguide_centerline_length_um": trace.length,
                     "waveguide_centerline_length_mm": trace.length / 1000.0,
                     "waveguide_bbox_um": list(bounds),
@@ -368,6 +396,7 @@ def build() -> dict[str, Any]:
         "wavelength_nm": 1550,
         "polarization": "TE",
         "waveguide_width_um": width_um,
+        "grating_core_overlap_um": grating_overlap,
         "device_row_pitch_um": row_pitch,
         "device_row_pitch_is_fibre_array_pitch": False,
         "devices_per_angle": len(radii) * repeats,
@@ -402,6 +431,8 @@ def build() -> dict[str, Any]:
             "fit_model": "IL_straight(L) = cutback_intercept_dB + propagation_loss_dB_per_cm * L_cm",
             "excess_loss_per_bend": "(measured_bend_IL - fitted_straight_IL_at_actual_bend_path_length) / bend_count",
             "both_gc_orientations_match_cutback": True,
+            "grating_core_overlap_um": grating_overlap,
+            "reported_path_length_excludes_overlap_inside_grating_core": True,
             "physical_measurements_present": False,
         },
         "sha256": {

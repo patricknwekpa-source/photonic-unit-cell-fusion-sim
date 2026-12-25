@@ -298,3 +298,36 @@ optical_characterization_plan:
     data_source: "USER_SUPPLIED_MEASUREMENT_CSV_ONLY"
     physical_measurement_provenance_verified: false
     fabrication_ready: false
+
+
+bend_loss_coupon_candidate:
+  status: "GDS_CANDIDATE_NOT_PACKAGE_ALIGNED_OR_FOUNDRY_APPROVED"
+  generator: "tools/generate_sin300_bend_test_coupon.py"
+  auditor: "tools/audit_sin300_bend_test_coupon.py"
+  master: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_SIN300_BEND_LOSS_COUPON.gds"
+  manifest: "gds/open_pdk_sin300/sin300_bend_loss_coupon_manifest.json"
+  device_count: 24
+  grating_coupler_count: 48
+  radii_um: [30.0, 50.0, 80.0, 120.0]
+  bend_angles_deg: [90.0, 180.0]
+  repeats_per_radius_angle: 3
+  bend_count_per_path: 2
+  grating_core_overlap_um: 1.0
+  path_length_reference: "o1-port-centre to o1-port-centre; geometry overlap excluded"
+  probe_method: "INDIVIDUAL_TWO_FIBRE_ALIGNMENT_PER_DEVICE"
+  device_row_pitch_um: 1150.0
+  device_row_pitch_is_fibre_array_pitch: false
+  fibre_array_pitch_assumed: false
+  external_fibre_stage_angle_deg: null
+  full_foundry_drc: "NOT_RUN"
+  optical_measurements: "NOT_RUN"
+  fabrication_ready: false
+
+bend_measurement_analysis:
+  status: "ANALYZER_IMPLEMENTED_AWAITS_PHYSICAL_BEND_AND_CUTBACK_DATA"
+  analyzer: "tools/analyze_sin300_bend_measurements.py"
+  tests: "tests/test_sin300_bend_measurements.py"
+  matched_cutback_reference_required: true
+  data_source: "USER_SUPPLIED_MEASUREMENT_CSV_ONLY"
+  physical_measurement_provenance_verified: false
+  fabrication_ready: false
