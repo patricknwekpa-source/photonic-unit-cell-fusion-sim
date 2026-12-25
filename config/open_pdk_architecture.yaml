@@ -251,3 +251,18 @@ heater_reference_coupon:
   electrical_thermal_validation: "NOT_RUN"
   per_ring_heater_geometry: "PRELIMINARY_CANDIDATE_NOT_THERMALLY_OR_OPTICALLY_QUALIFIED"
   fabrication_ready: false
+
+
+# Phase 2 optical characterization plan. Specification only; no test mask GDS yet.
+optical_characterization_plan:
+  status: "SPECIFICATION_ONLY_NOT_MASKED"
+  configuration: "config/sin300_optical_characterization.yaml"
+  documentation: "docs/measurement/CORNERSTONE_SIN300_OPTICAL_CHARACTERIZATION_PLAN.md"
+  measurement_template: "experiments/optical_test_structures/measurement_template.csv"
+  auditor: "tools/audit_sin300_optical_characterization_plan.py"
+  mask_geometry_generated: false
+  fabrication_ready: false
+  release_note: >-
+    Cutback and reference measurements are specified. Ring and directional
+    coupler gap/interaction-length geometries remain blocked until full-wave
+    finite-coupler modelling and foundry review are completed.
