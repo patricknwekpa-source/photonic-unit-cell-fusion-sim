@@ -30,3 +30,30 @@ Not completed and not claimable from the public data:
 Screening risk flags: the reduced thermal model predicts about 40.9% mean adjacent-ring thermal contribution and about 385 mW/π-equivalent heater power; neither is a foundry-qualified result, but both warrant 3-D FEM and possible heater/control redesign before accepting independent thermal tuning.
 
 Therefore release remains NOT FABRICATION READY. A public pre-DRC pass and successful reduced-model CI do not replace process-specific simulation, measurement or foundry approval.
+
+## Phase 2 optical characterization plan — specification only
+
+The repository now includes `config/sin300_optical_characterization.yaml`,
+`docs/measurement/CORNERSTONE_SIN300_OPTICAL_CHARACTERIZATION_PLAN.md` and a
+measurement CSV template. The plan covers waveguide cutback, official grating
+repeatability, bend-loss references, isolated ring-resonator measurements and
+directional-coupler characterization.
+
+The cutback design is a proposed 0.5/1/2/4/8 mm length set with three intended
+repeats per length. The pinned MPW #14 TE strip loss reference is 0.6 dB/cm;
+this is a quality-assessment target, not a guaranteed result. The official
+grating-coupler GDS/YAML hashes and TE00/SMF-28 port contract are carried into
+the plan without redrawing the grating.
+
+**Angle convention needs confirmation:** the pinned component YAML reports
+13.7° as the coupling angle in the cladding, while a separate architecture
+field contains a 19–20° fibre-angle value. The external fibre-stage angle and
+array pitch must be confirmed with CORNERSTONE before layout; these values
+must not be silently treated as the same angle.
+
+This phase is **not a generated or fabricated test coupon**. No optical
+test-structure GDS geometry has been added. The audit checks the measurement
+specification against the PDK contract and verifies that data-provenance fields
+are present. The ring and directional-coupler mask geometries remain blocked
+until full-wave finite-coupler modelling, routing review and foundry review are
+complete. `fabrication_ready` remains `false`.
