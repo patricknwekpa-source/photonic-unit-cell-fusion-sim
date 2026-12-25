@@ -266,3 +266,24 @@ optical_characterization_plan:
     Cutback and reference measurements are specified. Ring and directional
     coupler gap/interaction-length geometries remain blocked until full-wave
     finite-coupler modelling and foundry review are completed.
+
+  test_coupon_candidate:
+    status: "GDS_CANDIDATE_NOT_PACKAGE_ALIGNED_OR_FOUNDRY_APPROVED"
+    generator: "tools/generate_sin300_optical_test_coupon.py"
+    auditor: "tools/audit_sin300_optical_test_coupon.py"
+    master: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_OPTICAL_TEST_COUPON.gds"
+    device_count: 20
+    grating_coupler_count: 40
+    structure_types:
+      - "Five identical 0.5 mm grating-reference paths"
+      - "Three cutback repetitions at 0.5, 1, 2, 4 and 8 mm"
+    optical_layers: [[203, 0], [204, 0]]
+    information_layers: [[99, 0], [100, 0]]
+    probing: "INDIVIDUAL_TWO_FIBRE_ALIGNMENT_PER_DEVICE"
+    device_row_pitch_um: 250
+    device_row_pitch_is_fibre_array_pitch: false
+    fibre_array_pitch_assumed: false
+    external_fibre_stage_angle_deg: null
+    full_foundry_drc: "NOT_RUN"
+    optical_measurements: "NOT_RUN"
+    fabrication_ready: false
