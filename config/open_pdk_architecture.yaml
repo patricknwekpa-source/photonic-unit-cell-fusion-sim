@@ -260,7 +260,8 @@ optical_characterization_plan:
   documentation: "docs/measurement/CORNERSTONE_SIN300_OPTICAL_CHARACTERIZATION_PLAN.md"
   measurement_template: "experiments/optical_test_structures/measurement_template.csv"
   auditor: "tools/audit_sin300_optical_characterization_plan.py"
-  mask_geometry_generated: false
+  test_coupon_gds_candidate_generated: true
+  final_composite_mask_generated: false
   fabrication_ready: false
   release_note: >-
     Cutback and reference measurements are specified. Ring and directional
