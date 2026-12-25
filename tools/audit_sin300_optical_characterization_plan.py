@@ -193,6 +193,21 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "The coupon must preserve 20 individually probed paths and leave unconfirmed package parameters unset.",
     )
 
+    analysis = plan.get("measurement_analysis", {})
+    analysis_script = ROOT / str(analysis.get("analyzer", ""))
+    analysis_tests = ROOT / str(analysis.get("tests", ""))
+    check(
+        "measurement_analysis_contract",
+        analysis.get("status") == "ANALYZER_IMPLEMENTED_AWAITS_PHYSICAL_MEASUREMENT_DATA"
+        and analysis.get("accepted_data_class") == "USER_SUPPLIED_MEASUREMENT_CSV"
+        and analysis.get("fabricated_or_measured_data_committed") is False
+        and float(analysis.get("reference_target_db_per_cm", -1)) == target
+        and analysis.get("reference_target_is_guarantee") is False
+        and analysis_script.is_file()
+        and analysis_tests.is_file(),
+        "Cutback analysis must use supplied measurement data, preserve the non-guaranteed target, and have implementation/tests.",
+    )
+
     check(
         "fabrication_gate_closed",
         plan["fabrication_ready"] is False
@@ -219,6 +234,8 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "test_coupon_candidate_master": layout.get("master"),
         "test_coupon_candidate_planned": True,
         "test_coupon_package_aligned": False,
+        "cutback_measurement_analyzer": analysis.get("analyzer"),
+        "cutback_measurement_data_available": False,
         "checks": checks,
         "open_geometry_gates": [
             "Review the generated cutback coupon geometry, optical port placement and probing access.",
