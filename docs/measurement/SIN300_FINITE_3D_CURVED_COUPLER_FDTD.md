@@ -8,7 +8,7 @@ This stage adds a three-dimensional finite-difference time-domain (FDTD) calcula
 
 The model contains a straight 1.2 µm bus and a finite 1.2 µm SiN curved guide. The curved-guide centreline follows the exact circular sagitta at its centre, with the specified 80 µm local radius. A quintic C2 transition then flattens the guide into a straight output lead. This provides parallel bus and curved-guide output ports for modal decomposition while retaining the target local curvature in the coupling region.
 
-The 300 nm SiN core is extruded in the vertical direction. The stack includes the 3 µm oxide BOX and a finite silicon substrate region that continues into the absorbing boundary. The remaining simulation background is SiO2 top cladding. SiN and SiO2 indices are taken from the pinned material table in `config/sin300_material_properties.yaml`.
+The 300 nm SiN core is extruded in the vertical direction. The stack includes the 3 µm oxide BOX and a finite silicon substrate region that continues into the absorbing boundary. The vertical mode-monitor span includes the BOX and a finite part of the substrate while remaining outside the PML. The remaining simulation background above the explicit 2 µm oxide overcladding is air. SiN and SiO2 indices are taken from the pinned material table in `config/sin300_material_properties.yaml`.
 
 The substrate index of 3.47772 at 1550 nm is a separate literature input based on the Tropf Sellmeier parameterization, as tabulated by ndispers; it is **not** supplied by the CORNERSTONE PDK. The current prototype treats all three materials as real, lossless and non-dispersive at 1550 nm. Replace the substrate constant with foundry-supplied data before qualification.
 
