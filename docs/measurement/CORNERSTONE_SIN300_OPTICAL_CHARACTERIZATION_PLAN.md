@@ -45,12 +45,47 @@ Likewise, the bend-radius list is a characterization proposal, not a foundry-app
 
 The measurement CSV template is `experiments/optical_test_structures/measurement_template.csv`. Preserve raw spectra and keep **predicted**, **simulated** and **measured** results in separate data fields. No synthetic or unmeasured values should be entered as measurements.
 
-## Remaining blockers before GDS generation
+## First GDS candidate
 
-- Confirm CORNERSTONE's fibre-array pitch and external fibre-angle convention.
-- Finalize physically accessible grating-pair placement and verify the exact routed optical length of each cutback.
-- Complete the finite curved-coupler full-wave model before choosing coupling gaps and interaction lengths.
-- Review all test structures against the pinned MPW #14 design rules and public pre-DRC.
+The first geometry increment adds a separate test coupon at
+`gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_OPTICAL_TEST_COUPON.gds`.
+
+It contains 20 straight optical paths:
+- Five identical 0.5 mm grating-reference paths.
+- Three repeats at each cutback length: 0.5, 1, 2, 4 and 8 mm.
+
+Each path has two instances of the unchanged, hash-verified official
+`SiN300_1550nm_TE_strip_GC` cell. The straight waveguide length is the
+port-to-port centreline distance. The GDS exports layers 203/0 and 204/0
+separately, retains the information-only 99/0 outline, and labels device IDs
+on 100/0.
+
+**Probe arrangement:** the device rows are separated by 250 µm, but that is
+only a layout separation; it is not declared to be a fibre-array pitch.
+Because the output-grating x-position varies with cutback length, this
+candidate requires individual two-fibre alignment per device. It is not a
+single fixed 15-channel fibre-array layout and is not a package template.
+
+The official CORNERSTONE/PHIX packaging page lists 127 µm or 250 µm waveguide
+pitch and up to 32 optical channels, but this generic option does not by itself
+confirm the chosen package configuration for this custom coupon. External
+fibre-stage angle and package alignment remain unset pending confirmation.
+
+The generator, structural auditor and regression tests are:
+- `tools/generate_sin300_optical_test_coupon.py`
+- `tools/audit_sin300_optical_test_coupon.py`
+- `tests/test_sin300_optical_test_coupon.py`
+
+A structure/grid pass is not an optical measurement. It does not measure
+propagation loss, absolute grating coupling loss, alignment sensitivity,
+polarization sensitivity or device yield.
+
+## First GDS candidate and remaining blockers
+
+- Confirm the external fibre-stage angle and intended package configuration with CORNERSTONE/PHIX; the present GDS is for individual probing.
+- Review the generated GDS, port-to-port lengths, top-cell naming and device access.
+- Run the pinned CORNERSTONE public pre-DRC on this coupon and review every marker.
+- Complete the finite curved-coupler full-wave model before adding ring/coupler test geometries.
 - Obtain foundry review; the public pre-DRC is not the final foundry DRC.
 
 **Release status remains NOT FABRICATION READY.** This deliverable is a test-design specification, not a fabricated test coupon, measured device, full DRC pass or foundry approval.
