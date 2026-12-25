@@ -1,4 +1,4 @@
-.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze gate-process-audit
+.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze measurement-readiness gate-process-audit
 
 verify:
 	python verify.py
@@ -45,6 +45,11 @@ optical-bend-coupon:
 bend-analyze:
 	@test -n "$(BEND_MEASUREMENTS)" -a -n "$(CUTBACK_MEASUREMENTS)" || (echo "Set BEND_MEASUREMENTS and CUTBACK_MEASUREMENTS to user-supplied measurement CSV files."; exit 2)
 	python tools/analyze_sin300_bend_measurements.py --input "$(BEND_MEASUREMENTS)" --cutback-reference "$(CUTBACK_MEASUREMENTS)"
+
+# Aggregate existing specification and coupon audits; never marks the chip fabrication-ready.
+measurement-readiness:
+	python tools/build_sin300_measurement_readiness.py
+	python -m unittest discover -s tests -p "test_sin300_measurement_readiness.py" -v
 
 # Independently validate a measured CZ process-tomography JSON using its raw-data hash manifest.
 # Example: make gate-process-audit PROCESS_TOMOGRAPHY_INPUT=path/to/process_tomography.json
