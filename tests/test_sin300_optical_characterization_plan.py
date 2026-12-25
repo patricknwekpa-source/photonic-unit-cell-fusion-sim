@@ -30,6 +30,20 @@ class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
         self.assertEqual(gc["optical_mode"], "TE00")
         self.assertEqual(gc["coupling_angle_cladding_deg"], 13.7)
 
+    def test_bend_sweep_respects_pdk_radius_reference(self) -> None:
+        report = validate_plan(self.process, self.plan)
+        self.assertIn(
+            self.process["optical_reference"]["recommended_bend_radius_um"],
+            report["bend_test_radii_um"],
+        )
+
+    def test_measurement_template_has_required_metadata(self) -> None:
+        report = validate_plan(self.process, self.plan)
+        self.assertEqual(
+            report["measurement_template"],
+            "experiments/optical_test_structures/measurement_template.csv",
+        )
+
     def test_coupler_mask_generation_stays_blocked(self) -> None:
         couplers = self.plan["structures"]["directional_coupler"]
         self.assertIsNone(couplers["interaction_lengths_um"])
