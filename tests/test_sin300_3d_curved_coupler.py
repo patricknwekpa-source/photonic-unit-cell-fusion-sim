@@ -53,6 +53,15 @@ class SiN300Finite3DCurvedCouplerGeometryTests(unittest.TestCase):
             abs(simulation["input_monitor_x_um"]),
             0.5 * simulation["cell_size_x_um"] - simulation["pml_thickness_um"],
         )
+        self.assertGreaterEqual(
+            abs(simulation["input_monitor_x_um"] - simulation["source_x_um"]),
+            3.5,
+            "Reference source must be separated from its input monitor to avoid near-source normalization.",
+        )
+        self.assertLess(
+            abs(simulation["source_x_um"]),
+            0.5 * simulation["cell_size_x_um"] - simulation["pml_thickness_um"],
+        )
         self.assertLess(
             simulation["output_monitor_x_um"],
             0.5 * simulation["cell_size_x_um"] - simulation["pml_thickness_um"],
@@ -129,6 +138,16 @@ class SiN300Finite3DCurvedCouplerReportTests(unittest.TestCase):
         self.assertGreater(power["straight_reference_bus_through"], 0.1)
         self.assertGreater(power["straight_reference_flux_transmission"], 0.1)
         self.assertLess(power["straight_reference_bus_through"], 2.0)
+
+    def test_reference_normalization_records_geometry_and_cross_check(self) -> None:
+        normalization = self.report["ports"]["reference_normalization"]
+        self.assertGreaterEqual(normalization["source_to_input_monitor_distance_um"], 3.5)
+        self.assertAlmostEqual(normalization["input_to_output_monitor_distance_um"], 37.0, places=8)
+        self.assertAlmostEqual(
+            normalization["fundamental_mode_power_transmission"],
+            self.report["power_fractions"]["straight_reference_bus_through"],
+        )
+        self.assertTrue(math.isfinite(normalization["fundamental_mode_capture_fraction_of_flux"]))
 
     def test_mesh_convergence_is_not_claimed(self) -> None:
         self.assertEqual(self.report["solver"]["mesh_convergence_status"], "NOT_RUN_SINGLE_RESOLUTION")
