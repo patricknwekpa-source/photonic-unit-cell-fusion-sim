@@ -44,6 +44,16 @@ class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
             "experiments/optical_test_structures/measurement_template.csv",
         )
 
+    def test_ring_resonator_gap_sweep_is_audited_and_not_released(self) -> None:
+        ring = self.plan["structures"]["ring_resonator"]
+        self.assertEqual(ring["candidate_bus_gap_sweep_um"], [0.5, 0.75, 1.0, 1.5, 2.0])
+        self.assertEqual(ring["status"], "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED")
+        self.assertIn("full-wave", ring["mask_gate"].lower())
+        changed = copy.deepcopy(self.plan)
+        changed["structures"]["ring_resonator"]["candidate_bus_gap_sweep_um"] = [0.5, 1.0, 0.75]
+        with self.assertRaises(ValueError):
+            validate_plan(self.process, changed)
+
     def test_coupler_mask_generation_stays_blocked(self) -> None:
         couplers = self.plan["structures"]["directional_coupler"]
         self.assertIsNone(couplers["interaction_lengths_um"])
