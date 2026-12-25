@@ -462,6 +462,14 @@ def run(
             "excitation": "fundamental guided mode band 1 launched from the straight bus input",
             "output_modes": "fundamental guided mode band 1 at the straight bus and curved-guide output ports",
             "normalization": "forward bus input coefficient from a separate straight-bus reference run",
+            "reference_normalization": {
+                "method": "same-resolution straight-bus reference; forward fundamental-mode coefficient at the input plane",
+                "source_to_input_monitor_distance_um": float(abs(float(sim_cfg["input_monitor_x_um"]) - float(sim_cfg["source_x_um"]))),
+                "input_to_output_monitor_distance_um": float(float(sim_cfg["output_monitor_x_um"]) - float(sim_cfg["input_monitor_x_um"])),
+                "raw_flux_transmission": float(reference_flux_transmission),
+                "fundamental_mode_power_transmission": float(abs(reference_bus) ** 2),
+                "fundamental_mode_capture_fraction_of_flux": float((abs(reference_bus) ** 2) / reference_flux_transmission) if reference_flux_transmission > 1e-15 else None,
+            },
             "complex_s_parameters_complete": False,
             "s_parameters": {
                 "S11_bus_reflection": _complex_pair(s11),
