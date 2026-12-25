@@ -53,6 +53,14 @@ class SiN300Finite3DCurvedCouplerGeometryTests(unittest.TestCase):
         self.assertEqual(self.geometry["box_thickness_um"], 3.0)
         self.assertEqual(self.geometry["top_cladding_thickness_um"], 2.0)
         self.assertFalse(self.model["substrate"]["pdk_supplied"])
+        self.assertGreater(
+            self.model["simulation"]["mode_monitor_span_z_um"],
+            self.geometry["box_thickness_um"] + self.geometry["core_thickness_um"],
+        )
+        self.assertLess(
+            self.model["simulation"]["mode_monitor_span_z_um"],
+            self.model["simulation"]["cell_size_z_um"] - 2 * self.model["simulation"]["pml_thickness_um"],
+        )
 
     def test_profile_does_not_cross_the_bus(self) -> None:
         base = self.geometry["bus_center_y_um"] + self.geometry["core_width_um"] + self.geometry["bus_ring_edge_gap_um"]
