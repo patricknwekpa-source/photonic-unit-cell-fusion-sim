@@ -196,8 +196,9 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
     check(
         "fabrication_gate_closed",
         plan["fabrication_ready"] is False
-        and plan["mask_geometry_generated"] is False
-        and plan["status"] == "SPECIFICATION_ONLY_NOT_MASKED",
+        and plan["mask_geometry_generated"] is True
+        and plan["final_composite_mask_generated"] is False
+        and plan["status"] == "SPECIFICATION_WITH_TEST_COUPON_GDS_CANDIDATE",
         "This audit must never promote the specification to a mask or fabrication pass.",
     )
 
@@ -206,7 +207,8 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "plan_id": plan["id"],
         "status": "OPTICAL_CHARACTERIZATION_PLAN_CONTRACT_PASS",
         "fabrication_ready": False,
-        "mask_geometry_generated": False,
+        "mask_geometry_generated": True,
+        "final_composite_mask_generated": False,
         "pdk_commit": process["pdk_commit"],
         "reference_wavelength_nm": float(reference["wavelength_nm"]),
         "waveguide_cutback_lengths_mm": lengths,
