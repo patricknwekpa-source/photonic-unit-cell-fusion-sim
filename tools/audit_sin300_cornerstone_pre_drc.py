@@ -34,8 +34,26 @@ REQUIRED_CATEGORIES = {
     "Minimum gap violation (GDS22 < 20um)",
 }
 
+HEATER_RULE_CATEGORIES = {
+    "39/0 grid violations",
+    "41/0 grid violations",
+    "Minimum width violation (GDS39 < 600nm)",
+    "Minimum gap violation (GDS39 < 5um)",
+    "Minimum width violation (GDS41 < 2um)",
+    "Minimum gap violation (GDS41 < 5um)",
+}
+OPTICAL_REQUIRED_CATEGORIES = REQUIRED_CATEGORIES - HEATER_RULE_CATEGORIES
 
-def audit_report(report_path: Path) -> dict[str, Any]:
+
+def required_categories(scope: str) -> set[str]:
+    if scope == "full":
+        return set(REQUIRED_CATEGORIES)
+    if scope == "optical":
+        return set(OPTICAL_REQUIRED_CATEGORIES)
+    raise ValueError(f"Unsupported CORNERSTONE pre-DRC scope: {scope!r}")
+
+
+def audit_report(report_path: Path, scope: str = "full") -> dict[str, Any]:
     if not report_path.is_file():
         raise FileNotFoundError(f"CORNERSTONE pre-DRC report not found: {report_path}")
 
@@ -56,7 +74,8 @@ def audit_report(report_path: Path) -> dict[str, Any]:
         (element.findtext("name") or "").strip()
         for element in categories_element.findall("category")
     ]
-    missing_categories = sorted(REQUIRED_CATEGORIES - set(category_names))
+    required = required_categories(scope)
+    missing_categories = sorted(required - set(category_names))
     if missing_categories:
         raise AssertionError(
             "Pinned CORNERSTONE pre-DRC report is missing expected rule categories: "
@@ -92,6 +111,8 @@ def audit_report(report_path: Path) -> dict[str, Any]:
 
     return {
         "status": status,
+        "scope": scope,
+        "required_categories": sorted(required),
         "fabrication_ready": False,
         "top_cell": top_cell,
         "category_count": len(category_names),
@@ -115,9 +136,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument(
+        "--scope",
+        choices=("full", "optical"),
+        default="full",
+        help="Use full layer checks for the combined candidate or optical-only checks for a 203/204 coupon.",
+    )
     args = parser.parse_args()
 
-    result = audit_report(args.report)
+    result = audit_report(args.report, scope=args.scope)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(
@@ -126,6 +153,14 @@ def main() -> int:
         f"(rule violations={result['rule_violation_count']}, "
         f"warnings={result['warning_count']})"
     )
+    if result["rule_violations"]:
+        print("CORNERSTONE pre-DRC rule marker details:")
+        for marker in result["rule_violations"]:
+            print(f"  {marker['category']}: {marker['detail']}")
+    if result["warnings"]:
+        print("CORNERSTONE pre-DRC warning marker details:")
+        for marker in result["warnings"]:
+            print(f"  {marker['category']}: {marker['detail']}")
     if result["rule_violation_count"]:
         return 2
     if result["warning_count"]:

@@ -30,3 +30,120 @@ Not completed and not claimable from the public data:
 Screening risk flags: the reduced thermal model predicts about 40.9% mean adjacent-ring thermal contribution and about 385 mW/π-equivalent heater power; neither is a foundry-qualified result, but both warrant 3-D FEM and possible heater/control redesign before accepting independent thermal tuning.
 
 Therefore release remains NOT FABRICATION READY. A public pre-DRC pass and successful reduced-model CI do not replace process-specific simulation, measurement or foundry approval.
+
+## Phase 2 optical characterization plan — initial specification
+
+The repository now includes `config/sin300_optical_characterization.yaml`,
+`docs/measurement/CORNERSTONE_SIN300_OPTICAL_CHARACTERIZATION_PLAN.md` and a
+measurement CSV template. The plan covers waveguide cutback, official grating
+repeatability, bend-loss references, isolated ring-resonator measurements and
+directional-coupler characterization.
+
+The cutback design is a proposed 0.5/1/2/4/8 mm length set with three intended
+repeats per length. The pinned MPW #14 TE strip loss reference is 0.6 dB/cm;
+this is a quality-assessment target, not a guaranteed result. The official
+grating-coupler GDS/YAML hashes and TE00/SMF-28 port contract are carried into
+the plan without redrawing the grating.
+
+**Angle convention needs confirmation:** the pinned component YAML reports
+13.7° as the coupling angle in the cladding, while a separate architecture
+field contains a 19–20° fibre-angle value. The external fibre-stage angle and
+array pitch must be confirmed with CORNERSTONE before layout; these values
+must not be silently treated as the same angle.
+
+At the initial specification stage, no optical test-coupon GDS had yet been
+generated. The following Phase 2 entry records the separate candidate added
+after this plan. The ring and directional-coupler sweep geometries remain
+blocked until full-wave finite-coupler modelling and foundry review are
+complete. `fabrication_ready` remains `false`.
+
+
+## Phase 2 optical test-coupon GDS candidate
+
+A separate optical test-coupon candidate has been added without modifying the
+eight-ring CROW master or the heater reference coupon. The candidate includes
+five repeated 0.5 mm grating-reference paths and fifteen cutback paths across
+0.5, 1, 2, 4 and 8 mm (three repeats per length). Each uses the official
+CORNERSTONE grating-coupler GDS copied unchanged after verifying its GDS and
+YAML Git blob hashes and TE00/SMF-28 port contract.
+
+The layout is a 1 nm-grid candidate with layers 203/0, 204/0 and the 99/0
+information outline; labels are on 100/0. It requires individual two-fibre
+probing: the output grating x-position depends on cutback length. The 250 µm
+device-row spacing is not a fibre-array pitch. The external fibre-stage angle
+and package alignment remain unset pending CORNERSTONE confirmation.
+
+The new generator/auditor/tests run in standard CI, and the candidate is
+submitted separately to the pinned public-PDK pre-DRC. Even a clean pre-DRC
+would be only a public-PDK marker result, not full foundry DRC, optical
+performance measurement or fabrication approval. Propagation loss and grating
+repeatability remain unmeasured. The official CORNERSTONE chip-level testing
+service lists cutback and ring-resonator loss measurements among its
+characterization capabilities.
+
+Release remains **NOT FABRICATION READY**.
+
+
+## Cutback measurement analysis implementation
+
+A user-supplied-data analyzer has been added at
+`tools/analyze_sin300_cutback_measurements.py`. It groups cutback records by
+run/die/wafer, wavelength, polarization, temperature and calibration reference,
+then fits insertion loss versus the measured centreline length to estimate
+propagation loss in dB/cm. It reports the combined two-grating/fixed-transition
+intercept, fit quality, slope uncertainty, residuals and repeatability by
+length. A fit with fewer than the planned repeats is labelled as having
+replicate gaps; insufficient unique lengths are separately marked incomplete.
+
+The 0.6 dB/cm MPW #14 reference is carried as a non-guaranteed quality target,
+not a pass/fail criterion. The analyzer accepts only a supplied measurement
+CSV and explicitly marks physical measurement provenance as unauthenticated.
+No fabricated-device measurements or synthetic example results are committed.
+The analyzer's unit tests use deterministic synthetic fixtures solely to test
+the regression implementation.
+
+
+
+## Paired-bend optical test-coupon candidate
+
+A separate bend-loss candidate has been generated after the cutback coupon.
+The candidate contains 24 individual-probe paths: radii 30, 50, 80 and
+120 µm; 90-degree and 180-degree bend classes; and three repeats for every
+radius/angle pair. Each route contains two bends, with the output optical
+grating returned to the same 180-degree orientation used by the cutback
+structures. The official grating component is re-fetched and SHA-verified
+against the pinned CORNERSTONE PDK before being instantiated unchanged.
+
+The 90-degree route uses two quarter-circle arcs connected by 450 µm of
+straight guide. The 180-degree route uses two semicircular arcs connected by
+1,000 µm of straight guide. The analyzer uses the true sampled centreline
+length rather than the endpoint separation. The row pitch is a layout value
+only and is not a declared fibre-array pitch. The external fibre angle,
+package alignment and array pitch remain unset.
+
+A separate analyzer now extracts excess loss per bend by subtracting the
+matched cutback fit evaluated at each bend path's actual length, then dividing
+by the two bends in that path. Bend and cutback datasets must match on
+run/die/wafer, wavelength, polarization, temperature and calibration
+reference. Device IDs and geometry metadata are checked against the generated
+GDS manifest. Regression tests use synthetic fixtures only; no physical
+measurement data are committed.
+
+The generator, geometry auditor, analysis tool, unit tests and public-PDK
+pre-DRC step are integrated into CI. These are not full CORNERSTONE DRC or
+foundry approval. Ring-resonator and directional-coupler sweep geometry
+remains blocked on full-wave finite-coupler modelling and foundry review.
+
+Release remains **NOT FABRICATION READY**. The final composite mask is not
+generated or released.
+
+
+## Bend-to-grating seam correction
+
+The bend-coupon pre-DRC initially found 24 minimum-gap markers at the
+waveguide-to-grating interfaces. The bend generator now overlaps each
+unchanged official grating core by 1.0 µm on layer 203. This is a geometry
+continuity correction only: the reported propagation path remains the
+o1-port-centre to o1-port-centre centreline length, excluding the overlap
+inside the grating cores. The revised candidate must pass the pinned public
+pre-DRC again; full foundry DRC and review remain unperformed.
