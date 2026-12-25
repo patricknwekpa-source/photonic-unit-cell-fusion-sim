@@ -19,10 +19,12 @@ The gate has two independent sides:
 2. **Physical gate acceptance.** The conservative one-sided 95% family-wise lower bound from calibrated
    visibility, SPDC extra-pair statistics and phase-noise measurements
    **and** the independent process-tomography lower bound must both be at
-   least 0.9900. A Bonferroni correction is applied across five model inputs
-   and the process-tomography result (six estimates total). The measurement data must be hashed,
-   independently checked and linked to a gate architecture that has passed
-   device-level integration review.
+   least 0.9900. A separate one-sided family-wise Wilson lower bound on clean
+   herald probability must be at least 0.0100. A Bonferroni correction is
+   applied across five model inputs, process-tomography fidelity and clean
+   herald success (seven estimates total). The measurement data must be
+   hashed, independently checked and linked to a gate architecture that has
+   passed device-level integration review.
 
 ## Declared channel model and scope
 
@@ -82,6 +84,8 @@ measurement dataset. A physical PASS requires all of the following:
   standard uncertainty;
 - separate process-tomography data, SHA-256 digest, estimated average gate
   fidelity and uncertainty;
+- at least 1,000 gate attempts and clean-herald success counts; the corrected
+  Wilson lower bound must be at least 1%;
 - evidence that the target gate architecture is integrated, that a
   device-level gate test passed, and that the relevant photonic stack has
   been qualified;
@@ -114,3 +118,12 @@ results/quantum_gate_fidelity_qualification.json. A numerical-reference PASS
 with physical status BLOCKED_MISSING_PHYSICAL_EVIDENCE is an intentional,
 honest result—not a 99% physical gate PASS. Fabrication readiness and final
 composite-mask release remain independent gates.
+
+
+## Heralded success requirement
+
+Conditional fidelity is not a yield metric. The physical gate also requires
+at least 1,000 CZ attempts, a recorded clean-herald count, and a one-sided
+Bonferroni-corrected Wilson lower confidence bound of at least 1% for the
+clean-herald success probability. A high conditional fidelity with near-zero
+heralded yield therefore fails the combined acceptance rule.

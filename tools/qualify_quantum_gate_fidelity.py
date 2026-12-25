@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from datetime import datetime
 from pathlib import Path
 from statistics import NormalDist
 from typing import Any
@@ -317,6 +318,47 @@ def evidence_completeness(
     if evidence.get("independent_reference_check_passed") is not True:
         missing.append("an independent reference-device check must pass")
 
+    for field in ("device_id", "wafer_lot", "die_id", "measurement_run_id", "calibration_id", "measurement_date"):
+        if not str(evidence.get(field, "")).strip():
+            missing.append(f"measurement provenance field {field} is required")
+    try:
+        measured_at = datetime.fromisoformat(str(evidence.get("measurement_date", "")).replace("Z", "+00:00"))
+        if measured_at.tzinfo is None:
+            raise ValueError("measurement_date must include a timezone offset")
+    except ValueError:
+        missing.append("measurement_date must be an ISO-8601 timestamp with a timezone offset")
+    try:
+        temperature = _finite(evidence.get("chip_temperature_k"), "chip_temperature_k")
+        if temperature <= 0.0:
+            raise ValueError
+    except (TypeError, ValueError):
+        missing.append("chip_temperature_k must be a finite positive Kelvin value")
+    if evidence.get("polarization") != "TE":
+        missing.append("polarization must be TE")
+    try:
+        wavelength = _finite(evidence.get("wavelength_nm"), "wavelength_nm")
+        if abs(wavelength - 1550.0) > 1.0:
+            raise ValueError
+    except (TypeError, ValueError):
+        missing.append("wavelength_nm must be within 1 nm of 1550 nm")
+    try:
+        time_bin = _finite(evidence.get("time_bin_separation_s"), "time_bin_separation_s")
+        if abs(time_bin - 2.0e-9) > 2.0e-11:
+            raise ValueError
+    except (TypeError, ValueError):
+        missing.append("time_bin_separation_s must be 2.0 ns within 20 ps")
+
+    attempts = evidence.get("total_gate_attempts")
+    successes = evidence.get("clean_herald_successes")
+    if isinstance(attempts, bool) or not isinstance(attempts, int):
+        missing.append("total_gate_attempts must be an integer count")
+    elif attempts < 1000:
+        missing.append("at least 1000 CZ attempts are required for the herald-success gate")
+    if isinstance(successes, bool) or not isinstance(successes, int):
+        missing.append("clean_herald_successes must be an integer count")
+    elif isinstance(attempts, int) and not isinstance(attempts, bool) and not 0 <= successes <= attempts:
+        missing.append("clean_herald_successes must be between zero and total_gate_attempts")
+
     measured = evidence.get("measured_values", {})
     uncertainties = evidence.get("standard_uncertainties", {})
     for key in (
@@ -414,6 +456,22 @@ def simultaneous_one_sided_z(
     return float(NormalDist().inv_cdf(1.0 - per_comparison_tail))
 
 
+def wilson_lower_bound(successes: int, attempts: int, z: float) -> float:
+    """One-sided Wilson lower confidence bound for clean-herald probability."""
+    if isinstance(successes, bool) or isinstance(attempts, bool):
+        raise ValueError("Heralded counts must be integer values, not booleans.")
+    if attempts <= 0 or successes < 0 or successes > attempts:
+        raise ValueError("Invalid clean-herald success/attempt counts.")
+    if not math.isfinite(z) or z <= 0.0:
+        raise ValueError("The Wilson z value must be finite and positive.")
+    p = successes / attempts
+    z2 = z * z
+    denominator = 1.0 + z2 / attempts
+    centre = p + z2 / (2.0 * attempts)
+    radius = z * math.sqrt(p * (1.0 - p) / attempts + z2 / (4.0 * attempts * attempts))
+    return max(0.0, (centre - radius) / denominator)
+
+
 def decide_gate(
     target_fidelity: float,
     numerical_reference_passed: bool,
@@ -421,6 +479,8 @@ def decide_gate(
     missing_evidence: list[str],
     model_lower_bound: float | None,
     process_tomography_lower_bound: float | None,
+    heralded_success_lower_bound: float | None,
+    minimum_heralded_success_probability: float,
 ) -> str:
     if not numerical_reference_passed:
         return "FAIL_NUMERICAL_REFERENCE_AGREEMENT"
@@ -430,6 +490,10 @@ def decide_gate(
         return "BLOCKED_MISSING_FIDELITY_BOUNDS"
     if model_lower_bound < target_fidelity or process_tomography_lower_bound < target_fidelity:
         return "FAIL_BELOW_99_PERCENT_CONFIDENCE_TARGET"
+    if heralded_success_lower_bound is None:
+        return "BLOCKED_MISSING_HERALDED_SUCCESS_BOUND"
+    if heralded_success_lower_bound < minimum_heralded_success_probability:
+        return "FAIL_BELOW_HERALDED_SUCCESS_TARGET"
     if missing_evidence:
         return "BLOCKED_MISSING_PHYSICAL_EVIDENCE"
     return "PASS_99_PERCENT_CONFIDENCE_GATE"
@@ -511,6 +575,7 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
 
     model_lower_bound = None
     process_tomography_lower_bound = None
+    heralded_success_lower_bound = None
     measured_record: dict[str, Any] | None = None
     if evidence_complete:
         measured = evidence["measured_values"]
@@ -532,9 +597,18 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
             float(evidence["process_tomography_average_gate_fidelity"])
             - z * float(evidence["process_tomography_standard_uncertainty"]),
         )
+        heralded_success_lower_bound = wilson_lower_bound(
+            int(evidence["clean_herald_successes"]),
+            int(evidence["total_gate_attempts"]),
+            z,
+        )
         measured_record = {
             "model_conditional_average_fidelity_lower_bound": model_lower_bound,
             "process_tomography_average_fidelity_lower_bound": process_tomography_lower_bound,
+            "clean_herald_success_probability_lower_bound": heralded_success_lower_bound,
+            "clean_herald_success_probability_point_estimate": (
+                int(evidence["clean_herald_successes"]) / int(evidence["total_gate_attempts"])
+            ),
             "confidence_z": z,
             "dataset_sha256": evidence["measurement_dataset_sha256"],
             "process_tomography_dataset_sha256": evidence["process_tomography_dataset_sha256"],
@@ -547,6 +621,8 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
         missing,
         model_lower_bound,
         process_tomography_lower_bound,
+        heralded_success_lower_bound,
+        float(gate["minimum_clean_herald_success_probability"]),
     )
     budget = design_budget(
         target,
@@ -578,6 +654,7 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
                 "phase_error_mean_rad",
                 "phase_error_sigma_rad",
                 "process_tomography_average_gate_fidelity",
+                "clean_herald_success_probability",
             ],
             "method": "Bonferroni-corrected one-sided normal lower bounds; no covariance credit is taken.",
         },
@@ -605,6 +682,12 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
         "architecture_integration": architecture,
         "acceptance": {
             "passes_99_percent_gate": status == "PASS_99_PERCENT_CONFIDENCE_GATE",
+            "minimum_clean_herald_success_probability": float(gate["minimum_clean_herald_success_probability"]),
+            "clean_herald_success_probability_lower_confidence_bound": heralded_success_lower_bound,
+            "clean_herald_success_gate_passed": (
+                heralded_success_lower_bound is not None
+                and heralded_success_lower_bound >= float(gate["minimum_clean_herald_success_probability"])
+            ),
             "physical_measurements_required": True,
             "independent_process_tomography_required": True,
             "architecture_integration_review_required": True,

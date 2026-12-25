@@ -134,7 +134,7 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
             bound, nominal["conditional_average_gate_fidelity"]
         )
 
-    def test_gate_decision_needs_both_model_and_process_tomography_bounds(self) -> None:
+    def test_gate_decision_needs_fidelity_and_success_bounds(self) -> None:
         status = decide_gate(
             target_fidelity=0.99,
             numerical_reference_passed=True,
@@ -142,6 +142,8 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
             missing_evidence=[],
             model_lower_bound=0.995,
             process_tomography_lower_bound=0.992,
+            heralded_success_lower_bound=0.015,
+            minimum_heralded_success_probability=0.01,
         )
         self.assertEqual(status, "PASS_99_PERCENT_CONFIDENCE_GATE")
         below = decide_gate(
@@ -151,8 +153,29 @@ class QuantumGateFidelityQualificationTests(unittest.TestCase):
             missing_evidence=[],
             model_lower_bound=0.995,
             process_tomography_lower_bound=0.989,
+            heralded_success_lower_bound=0.015,
+            minimum_heralded_success_probability=0.01,
         )
         self.assertEqual(below, "FAIL_BELOW_99_PERCENT_CONFIDENCE_TARGET")
+
+    def test_gate_decision_rejects_low_success_even_with_99_percent_fidelity(self) -> None:
+        status = decide_gate(
+            target_fidelity=0.99,
+            numerical_reference_passed=True,
+            evidence_complete=True,
+            missing_evidence=[],
+            model_lower_bound=0.999,
+            process_tomography_lower_bound=0.995,
+            heralded_success_lower_bound=0.009,
+            minimum_heralded_success_probability=0.01,
+        )
+        self.assertEqual(status, "FAIL_BELOW_HERALDED_SUCCESS_TARGET")
+
+    def test_wilson_lower_bound_is_below_observed_probability(self) -> None:
+        from tools.qualify_quantum_gate_fidelity import wilson_lower_bound
+        lower = wilson_lower_bound(5000, 10000, 2.5)
+        self.assertLess(lower, 0.5)
+        self.assertGreater(lower, 0.48)
 
     def test_synthetic_or_missing_measurement_data_cannot_pass(self) -> None:
         report = build_report(CONFIG)
