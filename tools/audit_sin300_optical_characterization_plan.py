@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Validate the SiN300 optical characterization specification.
+
+This audits a measurement/test-structure plan only. It intentionally does not
+generate or approve GDS geometry.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+PROCESS_PATH = ROOT / "config" / "open_pdk_target.yaml"
+PLAN_PATH = ROOT / "config" / "sin300_optical_characterization.yaml"
+REPORT_PATH = ROOT / "results" / "sin300_optical_characterization_plan_audit.json"
+
+REQUIRED_STRUCTURES = {
+    "waveguide_cutback",
+    "grating_coupler_repeatability",
+    "bend_loss",
+    "ring_resonator",
+    "directional_coupler",
+}
+
+
+def load_inputs() -> tuple[dict[str, Any], dict[str, Any]]:
+    process = yaml.safe_load(PROCESS_PATH.read_text(encoding="utf-8"))
+    plan_doc = yaml.safe_load(PLAN_PATH.read_text(encoding="utf-8"))
+    if not isinstance(process, dict) or not isinstance(plan_doc, dict):
+        raise ValueError("Process and characterization configuration must be YAML mappings.")
+    if not isinstance(plan_doc.get("plan"), dict):
+        raise ValueError("Characterization YAML must contain a plan mapping.")
+    return process, plan_doc["plan"]
+
+
+def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any]:
+    process = process_doc["process"]
+    optical = process_doc["optical_reference"]
+    mpw14 = process_doc["mpw14"]
+    reference = plan["process_reference"]
+
+    checks: list[dict[str, str]] = []
+
+    def check(name: str, ok: bool, detail: str) -> None:
+        checks.append({
+            "name": name,
+            "status": "PASS" if ok else "FAIL",
+            "detail": detail,
+        })
+        if not ok:
+            raise ValueError(f"{name}: {detail}")
+
+    check(
+        "pdk_revision_pin",
+        reference["pdk_commit"] == process["pdk_commit"],
+        "The measurement plan and process profile must use the same pinned PDK commit.",
+    )
+    check(
+        "optical_cross_section",
+        reference["cross_section"] == optical["cross_section_name"]
+        and float(reference["waveguide_width_um"]) == float(optical["nominal_waveguide_width_um"])
+        and float(reference["wavelength_nm"]) == float(process_doc["stack"]["nominal_reference_wavelength_nm"]),
+        "Wavelength, waveguide width and cross-section must match the pinned process profile.",
+    )
+    check(
+        "layer_contract",
+        reference["layers"]["waveguide"] == [203, 0]
+        and reference["layers"]["grating_features"] == [204, 0]
+        and int(reference["manufacturing_grid_nm"]) == int(mpw14["design_guidelines"]["design_grid_nm"]),
+        "Waveguide/grating layers and grid must match MPW #14.",
+    )
+    target = float(mpw14["optical_performance_reference"]["strip_waveguide_te_loss_target_db_per_cm"])
+    check(
+        "performance_target",
+        float(plan["performance_reference"]["strip_waveguide_te_loss_target_db_per_cm"]) == target
+        and plan["performance_reference"]["target_is_guarantee"] is False,
+        "The public MPW target must match the process profile and remain explicitly non-guaranteed.",
+    )
+
+    structures = plan.get("structures", {})
+    check(
+        "structure_coverage",
+        set(structures) == REQUIRED_STRUCTURES,
+        f"Expected exactly {sorted(REQUIRED_STRUCTURES)}.",
+    )
+    for name, structure in structures.items():
+        check(
+            f"{name}_not_masked",
+            structure.get("status") in {
+                "SPECIFICATION_ONLY_NOT_MASKED",
+                "DESIGN_SWEEP_ONLY_FULL_WAVE_COUPLER_INPUT_REQUIRED",
+            },
+            "Every structure must remain a plan/design sweep until its geometry is separately reviewed.",
+        )
+
+    cutback = structures["waveguide_cutback"]
+    lengths = [float(x) for x in cutback["straight_lengths_mm"]]
+    check(
+        "cutback_lengths",
+        len(lengths) >= 4 and all(x > 0 for x in lengths) and lengths == sorted(set(lengths)),
+        "Cutback lengths must be positive, unique and strictly increasing.",
+    )
+    check(
+        "cutback_repeats",
+        int(cutback["repeats_per_length"]) >= 3
+        and int(cutback["grating_couplers_per_path"]) == 2,
+        "Use at least three intended repeats per length and two grating couplers per path.",
+    )
+    check(
+        "cutback_fit_observables",
+        {"propagation_loss_db_per_cm", "fit_intercept_db", "fit_r_squared", "fit_residuals_db"}
+        <= set(cutback["measurement"]["primary_outputs"]),
+        "Cutback plan must specify slope, intercept, fit quality and residual outputs.",
+    )
+
+    gc = plan["official_grating_coupler"]
+    source = process["source_files"] if "source_files" in process else {}
+    check(
+        "grating_source_pin",
+        gc["gds_git_blob_sha"] == "0be67914a4907d61f5765d9fce91ec383782cd35"
+        and gc["yaml_git_blob_sha"] == "1670da633f32c875691099163861a6dc0067bc3a",
+        "Official grating GDS and YAML source hashes must remain pinned.",
+    )
+    check(
+        "grating_port_contract",
+        gc["optical_port"] == "o1"
+        and gc["optical_mode"] == "TE00"
+        and gc["optical_port_cross_section"] == "strip_1550nm"
+        and gc["fibre_port"] == "vertical_1"
+        and float(gc["coupling_angle_cladding_deg"]) == 13.7,
+        "Use the official 1550 nm TE00 / SMF-28 port contract and preserve its cladding-angle definition.",
+    )
+    check(
+        "grating_repeat_count",
+        int(structures["grating_coupler_repeatability"]["repeated_devices"]) >= 3,
+        "The grating repeatability plan must include multiple identical reference devices.",
+    )
+
+    couplers = structures["directional_coupler"]
+    check(
+        "coupler_blocked_until_full_wave",
+        couplers["interaction_lengths_um"] is None
+        and "full-wave" in couplers["interaction_length_selection"].lower()
+        and "full-wave" in couplers["mask_gate"].lower(),
+        "Coupler interaction lengths and mask generation must remain blocked pending full-wave modelling.",
+    )
+    check(
+        "fabrication_gate_closed",
+        plan["fabrication_ready"] is False
+        and plan["mask_geometry_generated"] is False
+        and plan["status"] == "SPECIFICATION_ONLY_NOT_MASKED",
+        "This audit must never promote the specification to a mask or fabrication pass.",
+    )
+
+    return {
+        "schema_version": int(plan["schema_version"]),
+        "plan_id": plan["id"],
+        "status": "OPTICAL_CHARACTERIZATION_PLAN_CONTRACT_PASS",
+        "fabrication_ready": False,
+        "mask_geometry_generated": False,
+        "pdk_commit": process["pdk_commit"],
+        "reference_wavelength_nm": float(reference["wavelength_nm"]),
+        "waveguide_cutback_lengths_mm": lengths,
+        "cutback_repeats_per_length": int(cutback["repeats_per_length"]),
+        "structure_count": len(structures),
+        "checks": checks,
+        "open_geometry_gates": [
+            "Confirm the foundry's fibre-array pitch and external angle convention.",
+            "Complete detailed GDS routing and verify actual cutback centerline lengths.",
+            "Complete full-wave finite curved-coupler modelling before selecting gaps and interaction lengths.",
+            "Run public pre-DRC and obtain foundry review for the test structures.",
+        ],
+        "interpretation": (
+            "Specification contract only. No optical test GDS has been generated, "
+            "no device has been measured, and no fabrication approval is implied."
+        ),
+    }
+
+
+def audit() -> dict[str, Any]:
+    process, plan = load_inputs()
+    report = validate_plan(process, plan)
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def main() -> int:
+    report = audit()
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
