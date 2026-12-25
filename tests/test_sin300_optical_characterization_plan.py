@@ -49,6 +49,14 @@ class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
         self.assertIsNone(couplers["interaction_lengths_um"])
         self.assertIn("full-wave", couplers["mask_gate"].lower())
 
+    def test_test_coupon_candidate_remains_individual_probe_only(self) -> None:
+        layout = self.plan["candidate_layout"]
+        self.assertEqual(layout["planned_device_count"], 20)
+        self.assertEqual(layout["planned_grating_coupler_count"], 40)
+        self.assertFalse(layout["package_aligned"])
+        self.assertFalse(layout["fibre_array_pitch_assumed"])
+        self.assertIsNone(layout["external_fibre_stage_angle_deg"])
+
     def test_specification_cannot_be_promoted_to_fabrication_ready(self) -> None:
         report = validate_plan(self.process, self.plan)
         self.assertFalse(report["fabrication_ready"])
