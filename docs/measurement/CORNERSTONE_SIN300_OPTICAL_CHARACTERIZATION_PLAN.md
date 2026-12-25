@@ -80,6 +80,48 @@ A structure/grid pass is not an optical measurement. It does not measure
 propagation loss, absolute grating coupling loss, alignment sensitivity,
 polarization sensitivity or device yield.
 
+## Cutback measurement data analysis
+
+The repository includes a data-analysis utility for the cutback measurements:
+
+- Script: `tools/analyze_sin300_cutback_measurements.py`
+- Tests: `tests/test_sin300_cutback_measurements.py`
+- CSV schema: `experiments/optical_test_structures/measurement_template.csv`
+- Default JSON report: `results/sin300_cutback_measurement_analysis.json`
+
+Run it only after filling the CSV with actual device measurements:
+
+```bash
+python tools/analyze_sin300_cutback_measurements.py \
+  --input path/to/measured_cutback.csv
+```
+
+or use the Makefile target:
+
+```bash
+make cutback-analyze MEASUREMENTS=path/to/measured_cutback.csv
+```
+
+The analyzer fits `IL_total_dB = intercept_dB + alpha_dB_per_cm * length_cm` and
+reports propagation loss, combined intercept, (R^2), slope standard error,
+per-device residuals and per-length repeatability. It separates data groups by
+run, wafer/lot, die, wavelength, polarization, temperature and calibration
+reference. It rejects lengths outside the configured set and measurements
+outside the planned 1500–1600 nm TE band.
+
+The report distinguishes a complete five-length dataset from missing planned
+replicates or insufficient unique lengths. The 0.6 dB/cm MPW #14 quality
+reference is included for context only; it is not a guaranteed performance
+result or an automatic pass/fail threshold.
+
+**Interpretation boundary:** the fitted intercept contains both grating
+couplers and fixed transitions. It must not be divided by two and claimed as
+absolute single-grating loss without an appropriate symmetric calibrated
+reference. The tool marks physical measurement provenance as unverified; it
+does not authenticate the CSV, create synthetic measurements or claim that a
+device has been fabricated. Unit-test fixtures are explicitly synthetic test
+data and are not experimental results.
+
 ## First GDS candidate and remaining blockers
 
 - Confirm the external fibre-stage angle and intended package configuration with CORNERSTONE/PHIX; the present GDS is for individual probing.
