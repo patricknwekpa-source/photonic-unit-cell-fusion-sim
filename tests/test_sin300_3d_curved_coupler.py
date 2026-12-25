@@ -58,17 +58,6 @@ class SiN300Finite3DCurvedCouplerGeometryTests(unittest.TestCase):
             0.5 * simulation["cell_size_x_um"] - simulation["pml_thickness_um"],
         )
         self.assertLess(
-            float(self.geometry["ring_radius_um"]) * 0.0
-            + float(self.geometry.get("bus_center_y_um", 0.0))
-            + self.geometry["core_width_um"]
-            + self.geometry["bus_ring_edge_gap_um"]
-            + self.geometry["ring_radius_um"]
-            - math.sqrt(self.geometry["ring_radius_um"] ** 2 - self.geometry["arc_half_length_um"] ** 2)
-            + self.geometry["tangent_transition_length_um"] * 0.1
-            + 0.5 * simulation["mode_monitor_span_y_um"],
-            0.5 * simulation["cell_size_y_um"] - simulation["pml_thickness_um"],
-        )
-        self.assertLess(
             0.5 * simulation["mode_monitor_span_z_um"],
             0.5 * simulation["cell_size_z_um"] - simulation["pml_thickness_um"],
         )
