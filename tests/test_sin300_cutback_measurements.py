@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import copy
 import unittest
 
 from tools.analyze_sin300_cutback_measurements import analyze_rows, load_plan
@@ -58,6 +57,8 @@ class Sin300CutbackMeasurementAnalysisTests(unittest.TestCase):
     def test_recovers_propagation_loss_and_keeps_intercept_combined(self) -> None:
         report = analyze_rows(self.make_dataset(), self.plan)
         self.assertEqual(report["status"], "CUTBACK_ANALYSIS_COMPLETE")
+        self.assertEqual(report["quality_assessment_reference_db_per_cm"], 0.6)
+        self.assertFalse(report["quality_assessment_reference_is_guarantee"])
         fit = report["results"][0]["fit"]
         self.assertAlmostEqual(fit["propagation_loss_db_per_cm"], 0.60, places=6)
         self.assertAlmostEqual(fit["fit_intercept_db"], 9.5, places=6)
@@ -74,7 +75,7 @@ class Sin300CutbackMeasurementAnalysisTests(unittest.TestCase):
     def test_under_replicated_lengths_are_flagged_without_hiding_fit(self) -> None:
         rows = self.make_dataset(repeats=2)
         report = analyze_rows(rows, self.plan)
-        self.assertEqual(report["status"], "CUTBACK_ANALYSIS_COMPLETE")
+        self.assertEqual(report["status"], "CUTBACK_ANALYSIS_COMPLETE_WITH_REPLICATE_GAPS")
         result = report["results"][0]
         self.assertEqual(result["status"], "CUTBACK_FIT_WITH_REPEAT_GAPS")
         self.assertTrue(result["flags"])
@@ -82,6 +83,18 @@ class Sin300CutbackMeasurementAnalysisTests(unittest.TestCase):
     def test_rejects_unplanned_length(self) -> None:
         rows = self.make_dataset()
         rows[0]["waveguide_length_mm"] = "3.0"
+        with self.assertRaises(ValueError):
+            analyze_rows(rows, self.plan)
+
+    def test_rejects_wavelength_outside_measurement_band(self) -> None:
+        rows = self.make_dataset()
+        rows[0]["wavelength_nm"] = "1700"
+        with self.assertRaises(ValueError):
+            analyze_rows(rows, self.plan)
+
+    def test_rejects_wrong_polarization(self) -> None:
+        rows = self.make_dataset()
+        rows[0]["polarization"] = "TM"
         with self.assertRaises(ValueError):
             analyze_rows(rows, self.plan)
 
