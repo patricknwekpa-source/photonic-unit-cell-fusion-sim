@@ -60,7 +60,8 @@ class Sin300OpticalCharacterizationPlanTests(unittest.TestCase):
     def test_specification_cannot_be_promoted_to_fabrication_ready(self) -> None:
         report = validate_plan(self.process, self.plan)
         self.assertFalse(report["fabrication_ready"])
-        self.assertFalse(report["mask_geometry_generated"])
+        self.assertTrue(report["mask_geometry_generated"])
+        self.assertFalse(report["final_composite_mask_generated"])
 
     def test_validator_rejects_pdk_mismatch(self) -> None:
         changed = copy.deepcopy(self.plan)
