@@ -32,7 +32,7 @@ The report is written to `results/sin300_3d_curved_coupler_fdtd.json`. It record
 
 ## Qualification still required
 
-The initial 12 px/µm model is an executable solver prototype, not an accuracy claim. The core thickness is represented by only a few grid cells at this resolution. The qualification plan requires a resolution sweep of 20, 25, 30 and 35 px/µm, convergence of the complex S parameters, PML and domain convergence, modal power normalization, energy accounting including radiation/reflection, review of the material inputs, and comparison with an independent solver or measurements.
+The initial 8 px/µm model is an executable solver prototype, not an accuracy claim. The core thickness is represented by only a few grid cells at this resolution. The source and modal-monitor cross-section has been widened to provide several waveguide widths of transverse padding and include the BOX/substrate interface more fully; the port-mode reference transmission is now an explicit regression gate. The qualification plan requires a resolution sweep of 20, 25, 30 and 35 px/µm, convergence of the complex S parameters, PML and domain convergence, modal power normalization, energy accounting including radiation/reflection, review of the material inputs, and comparison with an independent solver or measurements.
 
 The prototype does not yet simulate a complete ring, multiple rings, heaters, surface roughness, metal absorption, fabrication bias or process variation. No coupling rate or interaction length is promoted into the eight-ring circuit model from this first run.
 
