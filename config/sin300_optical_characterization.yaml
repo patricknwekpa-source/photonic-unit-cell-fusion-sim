@@ -78,6 +78,7 @@ plan:
       status: "SPECIFICATION_ONLY_NOT_MASKED"
       purpose: "Measure device-to-device coupling and alignment variation of the official grating component."
       repeated_devices: 5
+      reference_path_length_mm: 0.5
       source_component: "official_grating_coupler"
       measure:
         - "peak_insertion_loss_db"
@@ -166,3 +167,38 @@ plan:
     - "Check candidate test geometries against the pinned MPW #14 rules and public pre-DRC."
     - "Keep predicted, simulated and measured data in separate fields."
     - "Keep fabrication_ready false until full foundry review and physical measurements are obtained."
+
+
+  # Separate optical test-coupon geometry candidate. The root mask_geometry_generated
+  # flag above refers to a final/composite mask release; this is an independent,
+  # non-package-aligned test coupon candidate pending review.
+  candidate_layout:
+    status: "CANDIDATE_LAYOUT_NOT_PACKAGE_ALIGNED"
+    generator: "tools/generate_sin300_optical_test_coupon.py"
+    auditor: "tools/audit_sin300_optical_test_coupon.py"
+    test: "tests/test_sin300_optical_test_coupon.py"
+    master: "gds/open_pdk_sin300/Cell0_INSTITUTION_PENDING_OPTICAL_TEST_COUPON.gds"
+    layer_203_export: "gds/open_pdk_sin300/layer_203_optical_test_coupon_candidate.gds"
+    layer_204_export: "gds/open_pdk_sin300/layer_204_optical_test_coupon_candidate.gds"
+    manifest: "gds/open_pdk_sin300/sin300_optical_test_coupon_manifest.json"
+    audit_report: "gds/open_pdk_sin300/sin300_optical_test_coupon_audit.json"
+    input_grating_port_x_um: 700.0
+    device_row_pitch_um: 250.0
+    device_row_pitch_is_fibre_array_pitch: false
+    fibre_array_pitch_assumed: false
+    external_fibre_stage_angle_deg: null
+    probe_method: "INDIVIDUAL_TWO_FIBRE_ALIGNMENT_PER_DEVICE"
+    grating_reference_path_length_mm: 0.5
+    grating_reference_repeats: 5
+    cutback_lengths_mm: [0.5, 1.0, 2.0, 4.0, 8.0]
+    cutback_repeats_per_length: 3
+    planned_device_count: 20
+    planned_grating_coupler_count: 40
+    package_aligned: false
+    fabrication_ready: false
+    release_note: >-
+      This candidate contains five identical 0.5 mm grating-reference paths
+      and three straight cutback paths at each of five lengths. The 250 um
+      device-row spacing is not a fibre-array pitch. Different cutback lengths
+      put output gratings at different x coordinates, so the candidate requires
+      individual two-fibre probing and is not a fixed-array package layout.
