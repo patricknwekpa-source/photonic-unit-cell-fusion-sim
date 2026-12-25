@@ -57,3 +57,29 @@ specification against the PDK contract and verifies that data-provenance fields
 are present. The ring and directional-coupler mask geometries remain blocked
 until full-wave finite-coupler modelling, routing review and foundry review are
 complete. `fabrication_ready` remains `false`.
+
+
+## Phase 2 optical test-coupon GDS candidate
+
+A separate optical test-coupon candidate has been added without modifying the
+eight-ring CROW master or the heater reference coupon. The candidate includes
+five repeated 0.5 mm grating-reference paths and fifteen cutback paths across
+0.5, 1, 2, 4 and 8 mm (three repeats per length). Each uses the official
+CORNERSTONE grating-coupler GDS copied unchanged after verifying its GDS and
+YAML Git blob hashes and TE00/SMF-28 port contract.
+
+The layout is a 1 nm-grid candidate with layers 203/0, 204/0 and the 99/0
+information outline; labels are on 100/0. It requires individual two-fibre
+probing: the output grating x-position depends on cutback length. The 250 µm
+device-row spacing is not a fibre-array pitch. The external fibre-stage angle
+and package alignment remain unset pending CORNERSTONE confirmation.
+
+The new generator/auditor/tests run in standard CI, and the candidate is
+submitted separately to the pinned public-PDK pre-DRC. Even a clean pre-DRC
+would be only a public-PDK marker result, not full foundry DRC, optical
+performance measurement or fabrication approval. Propagation loss and grating
+repeatability remain unmeasured. The official CORNERSTONE chip-level testing
+service lists cutback and ring-resonator loss measurements among its
+characterization capabilities.
+
+Release remains **NOT FABRICATION READY**.
