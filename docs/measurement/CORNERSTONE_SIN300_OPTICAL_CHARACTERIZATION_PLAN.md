@@ -140,10 +140,10 @@ A second, separate GDS candidate now covers the planned 90-degree and
 120 µm), two bend-angle classes and three repeats per radius/angle: 24 paths
 and 48 instances of the unchanged official grating coupler.
 
-Each route contains **two** bends of the selected angle and opposite routing
-sense. The 90-degree structures use two quarter-circle arcs connected by a
-450 µm straight section. The 180-degree structures use two semicircular arcs
-connected by a 1,000 µm straight section. Both routes start and finish with
+Each route contains **two** bends of the selected angle. The 90-degree
+structures use a +90-degree and a -90-degree quarter-circle arc connected
+by a 450 µm straight section. The 180-degree structures use two sequential
+180-degree semicircular turns connected by a 1,000 µm straight section. Both routes start and finish with
 the same +x waveguide tangent, so the input grating is at 0 degrees and the
 output grating is at 180 degrees, matching the cutback coupon's grating
 orientation pair. The generated centreline is sampled at 0.25-degree angular

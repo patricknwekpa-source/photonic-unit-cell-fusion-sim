@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate paired-bend SiN300 optical characterization structures.
 
-The paths contain two equal-radius bends of the selected turn angle with
-opposite signs. Both ends therefore retain the same grating orientation as
-the straight cutback coupon. The GDS is a measurement-coupon candidate only.
+The paths contain two equal-radius bends of the selected turn angle. The
+route-specific arc sequence returns the output tangent to +x so both ends
+retain the same grating orientation as the straight cutback coupon. The GDS
+is a measurement-coupon candidate only.
 """
 from __future__ import annotations
 

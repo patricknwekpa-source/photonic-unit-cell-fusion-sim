@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import time
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -52,7 +53,7 @@ def fetch_verified(path: str, expected_sha: str, destination: Path) -> tuple[byt
         url, headers={"User-Agent": "photonic-unit-cell-fusion-sim/optical-test-coupon"}
     )
     last_error: Exception | None = None
-    for _attempt in range(3):
+    for attempt in range(4):
         try:
             with urllib.request.urlopen(request, timeout=45) as response:
                 data = response.read()
@@ -73,10 +74,12 @@ def fetch_verified(path: str, expected_sha: str, destination: Path) -> tuple[byt
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "bytes": len(data),
             }
+        except RuntimeError:
+            raise
         except Exception as exc:
             last_error = exc
-            if isinstance(exc, RuntimeError):
-                raise
+            if attempt < 3:
+                time.sleep(2 ** attempt)
     raise RuntimeError(f"Could not fetch pinned upstream component {path}.") from last_error
 
 

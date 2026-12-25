@@ -125,7 +125,8 @@ jobs:
           sudo apt-get install -y klayout
       - name: Fetch pinned CORNERSTONE SiN300 pre-DRC macro
         run: |
-          curl -fsSL \
+          curl --fail --silent --show-error --location \
+            --retry 6 --retry-all-errors --retry-delay 2 --retry-max-time 90 \
             https://raw.githubusercontent.com/cornerstone-uos/cornerstone-pdk/8ee990c9cfe779afababc51a16a87ba64b7daee1/SiN300/drc_rules.lydrc \
             -o /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
       - name: Run CORNERSTONE public-PDK pre-DRC on optical + heater candidate
