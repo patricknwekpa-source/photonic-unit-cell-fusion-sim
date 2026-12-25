@@ -289,11 +289,11 @@ optical_characterization_plan:
     optical_measurements: "NOT_RUN"
     fabrication_ready: false
 
-    cutback_measurement_analysis:
-      status: "ANALYZER_IMPLEMENTED_AWAITS_PHYSICAL_MEASUREMENT_DATA"
-      analyzer: "tools/analyze_sin300_cutback_measurements.py"
-      tests: "tests/test_sin300_cutback_measurements.py"
-      output: "results/sin300_cutback_measurement_analysis.json"
-      data_source: "USER_SUPPLIED_MEASUREMENT_CSV_ONLY"
-      physical_measurement_provenance_verified: false
-      fabrication_ready: false
+  cutback_measurement_analysis:
+    status: "ANALYZER_IMPLEMENTED_AWAITS_PHYSICAL_MEASUREMENT_DATA"
+    analyzer: "tools/analyze_sin300_cutback_measurements.py"
+    tests: "tests/test_sin300_cutback_measurements.py"
+    output: "results/sin300_cutback_measurement_analysis.json"
+    data_source: "USER_SUPPLIED_MEASUREMENT_CSV_ONLY"
+    physical_measurement_provenance_verified: false
+    fabrication_ready: false
