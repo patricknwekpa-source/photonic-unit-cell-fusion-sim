@@ -221,14 +221,15 @@ def validate_plan(process_doc: dict[str, Any], plan: dict[str, Any]) -> dict[str
         "test_coupon_package_aligned": False,
         "checks": checks,
         "open_geometry_gates": [
-            "Confirm the foundry's fibre-array pitch and external angle convention.",
-            "Complete detailed GDS routing and verify actual cutback centerline lengths.",
-            "Complete full-wave finite curved-coupler modelling before selecting gaps and interaction lengths.",
-            "Run public pre-DRC and obtain foundry review for the test structures.",
+            "Review the generated cutback coupon geometry, optical port placement and probing access.",
+            "Confirm the external fibre-stage angle and intended fibre-array/package configuration before packaging.",
+            "Complete full-wave finite curved-coupler modelling before selecting ring/coupler gaps and interaction lengths.",
+            "Run public pre-DRC and obtain foundry review for the generated test coupon.",
         ],
         "interpretation": (
-            "Specification contract only. No optical test GDS has been generated, "
-            "no device has been measured, and no fabrication approval is implied."
+            "Specification contract only. A separate optical test-coupon GDS candidate exists, "
+            "but no device has been fabricated or measured and no final composite mask or "
+            "fabrication approval is implied."
         ),
     }
 
