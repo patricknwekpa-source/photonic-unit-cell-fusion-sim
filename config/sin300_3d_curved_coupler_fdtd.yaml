@@ -1,0 +1,74 @@
+# Initial finite 3-D FDTD model for the CORNERSTONE SiN300 bus-to-curved-guide coupler.
+# This is a single-mesh prototype, not a foundry-qualified coupler extraction.
+model:
+  schema_version: 1
+  id: "CORNERSTONE_SIN300_FINITE_3D_CURVED_COUPLER_R0"
+  status: "3D_FDTD_PROTOTYPE_NOT_QUALIFIED"
+  fabrication_ready: false
+  pdk_commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+
+  geometry:
+    arc_half_length_um: 8.0
+    tangent_transition_length_um: 3.0
+    port_extension_um: 1.5
+    boundary_sampling_points: 601
+    bus_center_y_um: 0.0
+    core_center_z_um: 0.15
+    # These are checked against sin300_material_properties.yaml:
+    bus_ring_edge_gap_um: 0.5
+    ring_radius_um: 80.0
+    core_width_um: 1.2
+    core_thickness_um: 0.3
+    box_thickness_um: 3.0
+    top_cladding_thickness_um: 2.0
+
+  substrate:
+    material: "crystalline_silicon"
+    refractive_index_1550: 3.47772
+    extinction_coefficient: 0.0
+    source: "Tropf et al. Sellmeier parameterization as tabulated by ndispers"
+    source_doi: "10.1364/AO.23.004477"
+    source_validity_um: [1.36, 11.0]
+    pdk_supplied: false
+    note: >-
+      This is an external literature input, not a CORNERSTONE PDK value.
+      It is treated as lossless and non-dispersive at the single design
+      wavelength for this prototype. Foundry wafer/substrate optical data
+      must replace it before qualification.
+
+  simulation:
+    solver: "MEEP"
+    formulation: "3D_YEE_FDTD"
+    resolution_pixels_per_um: 12
+    courant_factor: 0.5
+    pml_thickness_um: 1.0
+    cell_size_x_um: 30.0
+    cell_size_y_um: 9.5
+    cell_size_z_um: 8.4
+    wavelength_nm: 1550.0
+    source_bandwidth_fraction: 0.05
+    source_mode_band: 1
+    mode_monitor_span_y_um: 2.2
+    mode_monitor_span_z_um: 6.0
+    input_monitor_x_um: -10.5
+    source_x_um: -12.5
+    output_monitor_x_um: 12.5
+    decay_interval_time_units: 10.0
+    decay_threshold: 1.0e-7
+
+  qualification:
+    status: "NOT_QUALIFIED_SINGLE_MESH_PROTOTYPE"
+    minimum_resolution_for_qualification_pixels_per_um: 30
+    required_resolution_sweep_pixels_per_um: [20, 25, 30, 35]
+    required_convergence_checks:
+      - "mesh_refinement_of_complex_S_parameters"
+      - "PML_thickness_and_cell_domain_convergence"
+      - "port_mode_power_normalization"
+      - "guided_mode_power_balance_including_reflection_and_radiation"
+      - "material_dispersion_and_substrate_data_review"
+      - "comparison_against_an_independent_solver_or_measurement"
+    note: >-
+      The configured 12 px/um run is an executable 3-D solver prototype.
+      It is intentionally below the 30 px/um minimum qualification target;
+      no coupling parameter may be promoted to the circuit model from this
+      single-mesh run.
