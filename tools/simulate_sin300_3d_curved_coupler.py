@@ -87,7 +87,8 @@ def centerline_offset_um(x_um: float, geometry: dict[str, Any]) -> float:
     transition = p["transition"]
     radius = p["radius"]
     base = (
-        float(geometry["core_width_um"])
+        float(geometry["bus_center_y_um"])
+        + float(geometry["core_width_um"])
         + float(geometry["bus_ring_edge_gap_um"])
     )
     if x <= arc_half:
@@ -241,7 +242,19 @@ def _run_case(
         material=sin_medium,
     )
 
-    geometry = [substrate, bus]
+    box_oxide = meep.Block(
+        size=meep.Vector3(meep.inf, meep.inf, box),
+        center=meep.Vector3(0, 0, substrate_top + 0.5 * box),
+        material=oxide_medium,
+    )
+    top_cladding = float(geometry_cfg["top_cladding_thickness_um"])
+    top_oxide = meep.Block(
+        size=meep.Vector3(meep.inf, meep.inf, top_cladding),
+        center=meep.Vector3(0, 0, core_z + 0.5 * core_height + 0.5 * top_cladding),
+        material=oxide_medium,
+    )
+
+    geometry = [substrate, box_oxide, top_oxide, bus]
     if include_curved_guide:
         vertices = _profile_vertices(
             geometry_cfg,
@@ -271,7 +284,7 @@ def _run_case(
         boundary_layers=[meep.PML(pml)],
         geometry=geometry,
         sources=[source],
-        default_material=oxide_medium,
+        default_material=meep.air,
         resolution=resolution,
         Courant=float(sim_cfg["courant_factor"]),
         dimensions=3,
