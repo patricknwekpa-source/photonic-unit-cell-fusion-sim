@@ -260,13 +260,23 @@ class SiN300ConvergenceResumeTests(unittest.TestCase):
 
             with patch(
                 "tools.run_sin300_3d_coupler_convergence.run_fdtd",
+                side_effect=RuntimeError("second interruption"),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "second interruption"):
+                    run_study("mesh", output, resume=True)
+            saved_again = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual("FAILED", saved_again["run_state"])
+            self.assertTrue(saved_again["resume_history"])
+
+            with patch(
+                "tools.run_sin300_3d_coupler_convergence.run_fdtd",
                 side_effect=self.fake_report,
             ) as solver:
                 resumed = run_study("mesh", output, resume=True)
             self.assertEqual(3, solver.call_count)
             self.assertEqual(4, resumed["completed_case_count"])
             self.assertEqual("COMPLETE", resumed["run_state"])
-            self.assertTrue(resumed["resume_history"])
+            self.assertGreaterEqual(len(resumed["resume_history"]), 2)
 
     def test_resume_rejects_a_checkpoint_for_different_plan(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
