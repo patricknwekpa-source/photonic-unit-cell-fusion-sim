@@ -482,6 +482,10 @@ def run_study(scope: str, output: Path, *, resume: bool = False) -> dict[str, An
         if not output.is_file():
             raise FileNotFoundError(f"Cannot resume: checkpoint does not exist: {output}")
         saved = json.loads(output.read_text(encoding="utf-8"))
+        prior_history = saved.get("resume_history", [])
+        if not isinstance(prior_history, list):
+            raise ValueError("Checkpoint resume_history must be a list.")
+        resume_history.extend(prior_history)
         if saved.get("plan_fingerprint") != fingerprint:
             raise ValueError(
                 "Checkpoint does not match the current study/model inputs. "
@@ -493,6 +497,8 @@ def run_study(scope: str, output: Path, *, resume: bool = False) -> dict[str, An
         if not isinstance(saved_cases, list):
             raise ValueError("Checkpoint does not contain a valid cases list.")
         saved_by_id = {item.get("case_id"): item for item in saved_cases if isinstance(item, dict)}
+        if len(saved_by_id) != len(saved_cases):
+            raise ValueError("Checkpoint contains duplicate or malformed case records.")
         if set(saved_by_id) != {case["case_id"] for case in cases}:
             raise ValueError("Checkpoint case inventory does not match the current plan.")
         for case in cases:
