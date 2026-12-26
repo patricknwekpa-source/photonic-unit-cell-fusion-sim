@@ -69,6 +69,15 @@ class SiN300RunnerMemoryProbeTests(unittest.TestCase):
         self.assertEqual(result["status"], "UNLIMITED")
         self.assertIsNone(result["limit_bytes"])
 
+    def test_invalid_cgroup_v2_memory_limit_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            (group / "memory.max").write_text("not-a-limit", encoding="utf-8")
+            (group / "memory.current").write_text("4096", encoding="utf-8")
+            result = read_cgroup_memory(group)
+        self.assertEqual(result["status"], "INVALID")
+        self.assertIsNone(result["available_bytes"])
+
     def test_reads_cgroup_v1_memory_limit(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             group = Path(temp_dir)
@@ -218,6 +227,15 @@ class SiN300RunnerEnvironmentAuditTests(unittest.TestCase):
         report = self.make_report(cgroup=cgroup)
         self.assertIn("memory_telemetry_available", report["failed_checks"])
         self.assertIsNone(report["resources"]["available_memory_bytes"])  # type: ignore[index]
+
+    def test_invalid_cgroup_memory_limit_fails_closed(self) -> None:
+        cgroup = {
+            "version": "v2",
+            "memory": {"status": "INVALID", "limit_bytes": None, "available_bytes": None},
+            "cpu": {"status": "UNLIMITED", "quota_cpus": None},
+        }
+        report = self.make_report(cgroup=cgroup)
+        self.assertIn("cgroup_memory_telemetry_valid", report["failed_checks"])
 
     def test_invalid_cgroup_cpu_quota_fails_closed(self) -> None:
         cgroup = {
