@@ -57,11 +57,11 @@ class PinnedHeaterReferenceFetchTests(unittest.TestCase):
                     "SiN300/components/Heater.gds",
                 )
 
-        self.assertEqual(destination.read_bytes(), payload)
-        self.assertEqual(record["fetch_method"], "github_contents_api")
-        self.assertEqual(record["actual_git_blob_sha"], blob_sha)
-        self.assertEqual(record["api_attempts"], 1)
-        self.assertEqual(record["raw_attempts"], 3)
+            self.assertEqual(destination.read_bytes(), payload)
+            self.assertEqual(record["fetch_method"], "github_contents_api")
+            self.assertEqual(record["actual_git_blob_sha"], blob_sha)
+            self.assertEqual(record["api_attempts"], 1)
+            self.assertEqual(record["raw_attempts"], 3)
 
     def test_contents_api_rejects_invalid_base64(self) -> None:
         record = {
