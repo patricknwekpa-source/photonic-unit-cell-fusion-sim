@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Report fabrication readiness separately from the exploratory GDS geometry audit.
+"""Report the historical LIGENTEC readiness contract without confusing it with active SiN300.
 
 A PASS from tools/gds_audit.py only means that the repository's internal
 geometry checks passed. It is not foundry DRC, LVS, or fabrication approval.
 
-Use --require-ready in a release/tape-out gate. The default mode is advisory so
-the exploratory repository CI can stay green while the proprietary PDK is not
-yet available.
+The original LIGENTEC MPW-LN/AN800 profile is retained as a superseded
+historical route. The active process candidate is CORNERSTONE SiN300 and is
+reported separately in every readiness report. This script does not qualify
+the active SiN300 layout.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config" / "fabrication_target.yaml"
+ACTIVE_TARGET_CONFIG = ROOT / "config" / "open_pdk_target.yaml"
 GEOMETRY_AUDIT = ROOT / "results" / "gds_audit.json"
 OUTPUT = ROOT / "results" / "fabrication_readiness.json"
 
@@ -43,11 +45,43 @@ def nonempty(value: Any) -> bool:
     return value is not None and str(value).strip() != ""
 
 
-def evaluate_readiness(config: dict[str, Any], geometry_audit: dict[str, Any] | None) -> dict[str, Any]:
-    """Evaluate every release prerequisite without treating internal audit as DRC."""
+def evaluate_readiness(
+    config: dict[str, Any],
+    geometry_audit: dict[str, Any] | None,
+    active_target_config: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Evaluate the legacy route contract and report the distinct active process."""
     target = config["target"]
     pdk = config["pdk_access"]
     qualification = config["qualification"]
+    selection_status = str(target.get("selection_status", "ACTIVE_TARGET_NOT_MARKED"))
+    historical = "SUPERSEDED" in selection_status.upper() or "HISTORICAL" in selection_status.upper()
+
+    active_route: dict[str, Any] | None = None
+    if active_target_config is not None:
+        active_process = active_target_config.get("process", {})
+        active_schedule = active_process.get("schedule", {})
+        active_access = active_process.get("access", {})
+        active_stack = active_target_config.get("stack", {})
+        active_optical = active_target_config.get("optical_reference", {})
+        active_qualification = active_target_config.get("qualification", {})
+        active_route = {
+            "foundry": active_process.get("foundry"),
+            "offering": active_schedule.get("mpw_call"),
+            "platform": active_process.get("platform"),
+            "pdk_commit": active_process.get("pdk_commit"),
+            "pdk_open_access": active_access.get("pdk_open_access"),
+            "tfln_supported_by_standard_process": active_stack.get("tfln", {}).get(
+                "supported_by_this_standard_process"
+            ),
+            "rf_electrodes_supported_by_standard_process": active_stack.get(
+                "rf_electrodes", {}
+            ).get("supported_by_this_standard_process"),
+            "nominal_waveguide_width_um": active_optical.get("nominal_waveguide_width_um"),
+            "recommended_bend_radius_um": active_optical.get("recommended_bend_radius_um"),
+            "release_ready_in_config": active_qualification.get("release_ready"),
+        }
+
     blockers: list[str] = []
 
     if pdk.get("status") != "ACQUIRED":
@@ -88,6 +122,11 @@ def evaluate_readiness(config: dict[str, Any], geometry_audit: dict[str, Any] | 
     return {
         "status": "FABRICATION_READY" if not blockers else "BLOCKED",
         "fabrication_ready": not blockers,
+        "evaluated_route_scope": (
+            "HISTORICAL_SUPERSEDED_ROUTE_ONLY" if historical else "ACTIVE_OR_UNMARKED_ROUTE"
+        ),
+        "evaluated_route_selection_status": selection_status,
+        "active_process_route": active_route,
         "foundry": target["foundry"],
         "offering": target["offering"],
         "silicon_nitride_platform": target["silicon_nitride_platform"],
@@ -115,16 +154,33 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    active_target = (
+        yaml.safe_load(ACTIVE_TARGET_CONFIG.read_text(encoding="utf-8"))
+        if ACTIVE_TARGET_CONFIG.exists()
+        else None
+    )
     audit = (
         json.loads(GEOMETRY_AUDIT.read_text(encoding="utf-8"))
         if GEOMETRY_AUDIT.exists()
         else None
     )
-    report = evaluate_readiness(config, audit)
+    report = evaluate_readiness(config, audit, active_target)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Fabrication readiness: {report['status']}")
+    if report["evaluated_route_scope"] == "HISTORICAL_SUPERSEDED_ROUTE_ONLY":
+        print(f"Historical LIGENTEC route readiness: {report['status']}")
+        print("Scope: historical MPW-LN/AN800 candidate only; this is not the active SiN300 release gate.")
+    else:
+        print(f"Fabrication readiness: {report['status']}")
+    active_route = report.get("active_process_route")
+    if active_route:
+        print(
+            "Active process route: "
+            f"{active_route.get('foundry')} {active_route.get('platform')} "
+            f"({active_route.get('offering')}); release_ready_in_config="
+            f"{active_route.get('release_ready_in_config')}"
+        )
     print(f"Internal geometry audit: {report['internal_geometry_audit']} (not foundry DRC)")
     for blocker in report["blockers"]:
         print(f"BLOCKER: {blocker}")
