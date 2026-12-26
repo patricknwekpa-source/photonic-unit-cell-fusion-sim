@@ -84,7 +84,7 @@ jobs:
     # The 30/35 px-per-um 3-D Yee grids are intentionally not assigned to a
     # standard hosted runner. Register a suitably provisioned self-hosted
     # runner with this exact label after checking available RAM and disk.
-    runs-on: [self-hosted, linux, x64, meep-3d-highmem]
+    runs-on: [self-hosted, linux, x64, meep-3d-highmem-v2]
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
