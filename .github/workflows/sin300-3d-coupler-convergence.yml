@@ -7,6 +7,10 @@ on:
       - "config/sin300_3d_curved_coupler_fdtd.yaml"
       - "tools/run_sin300_3d_coupler_convergence.py"
       - "tools/simulate_sin300_3d_curved_coupler.py"
+      - "tools/audit_sin300_3d_runner_environment.py"
+      - "tests/test_sin300_3d_runner_environment.py"
+      - "docs/measurement/SIN300_3D_COUPLER_CONVERGENCE_STUDY.md"
+      - "Makefile"
       - ".github/workflows/sin300-3d-coupler-convergence.yml"
   push:
     branches: [main]
@@ -15,6 +19,10 @@ on:
       - "config/sin300_3d_curved_coupler_fdtd.yaml"
       - "tools/run_sin300_3d_coupler_convergence.py"
       - "tools/simulate_sin300_3d_curved_coupler.py"
+      - "tools/audit_sin300_3d_runner_environment.py"
+      - "tests/test_sin300_3d_runner_environment.py"
+      - "docs/measurement/SIN300_3D_COUPLER_CONVERGENCE_STUDY.md"
+      - "Makefile"
       - ".github/workflows/sin300-3d-coupler-convergence.yml"
   workflow_dispatch:
     inputs:
@@ -90,15 +98,19 @@ jobs:
           mkdir -p results
           cp resume-checkpoint/sin300_3d_curved_coupler_convergence.json \
             results/sin300_3d_curved_coupler_convergence.json
-      - name: Verify Meep and MPB are available on the high-memory runner
+      - name: Audit high-memory runner software and resource telemetry
         run: |
-          /usr/bin/python3 - <<'PY'
-          import meep as mp
-          import yaml
-          print("Meep:", getattr(mp, "__version__", "version not exposed"))
-          print("Prism:", hasattr(mp, "Prism"))
-          print("EigenModeSource:", hasattr(mp, "EigenModeSource"))
-          PY
+          mkdir -p results
+          /usr/bin/python3 tools/audit_sin300_3d_runner_environment.py \
+            --workspace "$GITHUB_WORKSPACE" \
+            --output results/sin300_3d_runner_environment.json
+      - name: Upload high-memory runner environment audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-3d-runner-environment-${{ github.run_id }}
+          path: results/sin300_3d_runner_environment.json
+          if-no-files-found: warn
       - name: Record convergence plan
         run: |
           /usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py \
