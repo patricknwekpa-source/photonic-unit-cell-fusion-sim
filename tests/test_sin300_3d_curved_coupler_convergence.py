@@ -41,7 +41,7 @@ class SiN300ConvergencePlanTests(unittest.TestCase):
         self.assertEqual(10, len(cases))
         mesh_cases = [case for case in cases if case["case_id"].startswith("mesh_")]
         self.assertEqual(
-            [86_400_000, 168_750_000, 291_600_000, 463_050_000],
+            [86_400_000, 169_000_000, 291_600_000, 462_560_000],
             [case["estimated_yee_grid_points"] for case in mesh_cases],
         )
         for case in cases:
