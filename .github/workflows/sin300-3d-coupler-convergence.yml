@@ -36,7 +36,6 @@ jobs:
       - name: Restore checkpoint artifact from an earlier run
         id: restore_checkpoint
         if: ${{ inputs.resume_from_run_id != '' }}
-        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: sin300-3d-coupler-convergence-${{ inputs.study }}
