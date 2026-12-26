@@ -49,7 +49,11 @@ def read_linux_memory(meminfo_path: Path = MEMINFO_PATH) -> tuple[int | None, in
         return None, None
 
     values: dict[str, int] = {}
-    for line in meminfo_path.read_text(encoding="utf-8").splitlines():
+    try:
+        meminfo_lines = meminfo_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None, None
+    for line in meminfo_lines:
         fields = line.split()
         if len(fields) < 2:
             continue
@@ -114,10 +118,38 @@ def read_cgroup_memory(cgroup_dir: Path) -> dict[str, Any]:
                     limit = None
     elif v1_limit.is_file():
         source = "cgroup_v1"
-        raw_limit = _read_int(v1_limit)
+        try:
+            limit_text = v1_limit.read_text(encoding="utf-8").strip()
+        except OSError:
+            return {
+                "source": source,
+                "status": "UNRESOLVED",
+                "limit_bytes": None,
+                "current_bytes": None,
+                "available_bytes": None,
+                "resolution_error": "cgroup v1 memory limit file is unreadable",
+            }
+        try:
+            raw_limit = int(limit_text)
+        except ValueError:
+            return {
+                "source": source,
+                "status": "INVALID",
+                "limit_bytes": None,
+                "current_bytes": _read_int(v1_current),
+                "available_bytes": None,
+            }
+        if raw_limit < 0:
+            return {
+                "source": source,
+                "status": "INVALID",
+                "limit_bytes": None,
+                "current_bytes": _read_int(v1_current),
+                "available_bytes": None,
+            }
         current = _read_int(v1_current)
         # The v1 kernel API uses a very large sentinel for "unlimited".
-        unlimited = raw_limit is not None and raw_limit >= 1 << 60
+        unlimited = raw_limit >= 1 << 60
         limit = None if unlimited else raw_limit
     else:
         return {
