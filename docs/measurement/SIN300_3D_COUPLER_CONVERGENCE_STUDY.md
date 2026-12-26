@@ -61,7 +61,7 @@ A checkpoint can be resumed on the same machine:
   --resume
 \`\`\`
 
-The runner fingerprints the study YAML, material inputs, base model, scope, cases and comparisons. It reuses only completed cases whose report metadata, resolution, PDK revision, complex S-parameters and power metrics pass validation. A failed case is retried; previously completed cases are skipped. If the fingerprint differs, resume is rejected rather than silently mixing results from different model settings.
+The runner fingerprints the study YAML, material inputs, base model, scope, cases, comparisons, and SHA-256 hashes of both the convergence runner and the underlying FDTD solver source. It reuses only completed cases whose report metadata, resolution, PDK revision, complex S-parameters and power metrics pass validation. A failed case is retried; previously completed cases are skipped. If the fingerprint differs, resume is rejected rather than silently mixing results from different model settings.
 
 For GitHub Actions, enter the prior workflow run ID in the optional \`resume_from_run_id\` field when dispatching the next run. The workflow downloads that run's checkpoint artifact and passes \`--resume\` automatically when the artifact is present. Use the same study selection as the prior run. If a run ID is supplied but its artifact is unavailable, the workflow stops before launching any FDTD cases. A checkpoint with a different fingerprint also fails closed.
 
