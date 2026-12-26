@@ -47,7 +47,7 @@ Run one group at a time, or run all groups on the high-memory runner:
 /usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py --study all
 \`\`\`
 
-The runner writes an incremental checkpoint to \`results/sin300_3d_curved_coupler_convergence.json\` after each case. It preserves each full FDTD report and the exact resolution, PML thickness, and domain dimensions. A failed case is recorded and stops that sweep rather than being silently omitted.
+The plan-only output includes each case's estimated Yee-grid dimensions and total grid-point count. These geometry-derived estimates do not include a Meep-specific memory model. The runner writes an incremental checkpoint to \`results/sin300_3d_curved_coupler_convergence.json\` after each case. It preserves each full FDTD report and the exact resolution, PML thickness, and domain dimensions. A failed case is recorded and stops that sweep rather than being silently omitted.
 
 
 ### Resuming an interrupted run
@@ -65,7 +65,9 @@ The runner fingerprints the study YAML, material inputs, base model, scope, case
 
 For GitHub Actions, enter the prior workflow run ID in the optional \`resume_from_run_id\` field when dispatching the next run. The workflow downloads that run's checkpoint artifact and passes \`--resume\` automatically when the artifact is present. Use the same study selection as the prior run. If a run ID is supplied but its artifact is unavailable, the workflow stops before launching any FDTD cases. A checkpoint with a different fingerprint also fails closed.
 
-GitHub Actions exposes the same study as a manual workflow. It requires a self-hosted Linux x64 runner carrying the \`meep-3d-highmem\` label and an existing system Meep/MPB Python installation.
+GitHub Actions now separates a lightweight hosted preflight from the actual Maxwell sweep. The preflight runs on `ubuntu-latest` for pull requests, relevant pushes to `main`, and manual dispatches. It prints a case-by-case estimate of Yee-grid dimensions and grid-point counts, then uploads the plan JSON. These are geometric grid-size estimates only; they are not RAM estimates and do not predict actual Meep memory use.
+
+The physical convergence job runs only for a manual dispatch, after the hosted preflight succeeds. It still requires a self-hosted Linux x64 runner carrying the `meep-3d-highmem` label and an existing system Meep/MPB Python installation. Pull-request and push preflights never request or wait for that runner.
 
 ## Interpretation and release gate
 
