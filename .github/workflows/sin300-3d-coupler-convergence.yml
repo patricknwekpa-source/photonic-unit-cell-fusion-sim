@@ -41,6 +41,11 @@ on:
         required: false
         type: string
         default: ""
+      preflight_only:
+        description: "Only audit the runner and upload the plan; do not start Meep FDTD cases"
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -117,7 +122,12 @@ jobs:
             --study ${{ inputs.study }} \
             --plan-only \
             --output results/sin300_3d_curved_coupler_convergence_plan.json
+      - name: Confirm preflight-only dispatch
+        if: ${{ inputs.preflight_only }}
+        run: echo "Runner audit and plan completed. Meep FDTD cases were intentionally not started."
+
       - name: Run selected 3-D convergence sweep
+        if: ${{ !inputs.preflight_only }}
         run: |
           CHECKPOINT=results/sin300_3d_curved_coupler_convergence.json
           ARGS=(--study "${{ inputs.study }}" --output "$CHECKPOINT")
