@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Report the historical LIGENTEC readiness contract without confusing it with active SiN300.
+"""Report LIGENTEC readiness without confusing it with active SiN300.
 
 A PASS from tools/gds_audit.py only means that the repository's internal
 geometry checks passed. It is not foundry DRC, LVS, or fabrication approval.
 
 The original LIGENTEC MPW-LN/AN800 profile is retained as a superseded
 historical route. The active process candidate is CORNERSTONE SiN300 and is
-reported separately in every readiness report. This script does not qualify
-the active SiN300 layout.
+reported separately in every readiness report. Route identity and explicit
+selection metadata are required before a readiness PASS is possible.
 """
 
 from __future__ import annotations
@@ -24,6 +24,10 @@ CONFIG = ROOT / "config" / "fabrication_target.yaml"
 ACTIVE_TARGET_CONFIG = ROOT / "config" / "open_pdk_target.yaml"
 GEOMETRY_AUDIT = ROOT / "results" / "gds_audit.json"
 OUTPUT = ROOT / "results" / "fabrication_readiness.json"
+
+ACTIVE_SELECTION_STATUS = "ACTIVE_CANDIDATE"
+HISTORICAL_SELECTION_STATUS = "SUPERSEDED_HISTORICAL_CANDIDATE_OPEN_PDK_WORKSTREAM_ACTIVE"
+VALID_SELECTION_STATUSES = {ACTIVE_SELECTION_STATUS, HISTORICAL_SELECTION_STATUS}
 
 REQUIRED_PDK_EVIDENCE = (
     "written_run_confirmation",
@@ -50,15 +54,30 @@ def evaluate_readiness(
     geometry_audit: dict[str, Any] | None,
     active_target_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Evaluate the legacy route contract and report the distinct active process."""
+    """Evaluate one selected route only when it matches active-route metadata."""
     target = config["target"]
     pdk = config["pdk_access"]
     qualification = config["qualification"]
-    selection_status = str(target.get("selection_status", "ACTIVE_TARGET_NOT_MARKED"))
-    historical = "SUPERSEDED" in selection_status.upper() or "HISTORICAL" in selection_status.upper()
+    selection_status = str(target.get("selection_status", "UNSPECIFIED")).strip()
+    historical = selection_status == HISTORICAL_SELECTION_STATUS
+    selection_status_valid = selection_status in VALID_SELECTION_STATUSES
 
     active_route: dict[str, Any] | None = None
-    if active_target_config is not None:
+    active_route_matches_evaluated_target = False
+    blockers: list[str] = []
+
+    if not selection_status_valid:
+        blockers.append(
+            "Target selection_status is missing or unrecognized; set an explicit "
+            "supported selection status before readiness can pass."
+        )
+
+    if active_target_config is None:
+        blockers.append(
+            "Active process route metadata is missing; evaluated foundry/platform "
+            "cannot be matched to the current process."
+        )
+    else:
         active_process = active_target_config.get("process", {})
         active_schedule = active_process.get("schedule", {})
         active_access = active_process.get("access", {})
@@ -81,8 +100,19 @@ def evaluate_readiness(
             "recommended_bend_radius_um": active_optical.get("recommended_bend_radius_um"),
             "release_ready_in_config": active_qualification.get("release_ready"),
         }
-
-    blockers: list[str] = []
+        active_route_matches_evaluated_target = (
+            active_route["foundry"] == target.get("foundry")
+            and active_route["platform"] == target.get("silicon_nitride_platform")
+        )
+        if not active_route_matches_evaluated_target:
+            blockers.append(
+                "The evaluated foundry/platform does not match the active process route; "
+                "evidence for this profile cannot authorize the active process."
+            )
+        if active_route["release_ready_in_config"] is not True:
+            blockers.append(
+                "The active process configuration does not declare release_ready=true."
+            )
 
     if historical:
         blockers.append(
@@ -125,22 +155,38 @@ def evaluate_readiness(
     if qualification.get("foundry_review") != "APPROVED":
         blockers.append("Foundry review/approval has not been recorded.")
 
+    if historical:
+        route_scope = "HISTORICAL_SUPERSEDED_ROUTE_ONLY"
+    elif not selection_status_valid:
+        route_scope = "UNVERIFIED_ROUTE_SELECTION"
+    else:
+        route_scope = "ACTIVE_CANDIDATE_ROUTE_ONLY"
+
+    if historical:
+        scope_note = (
+            "This report evaluates the superseded LIGENTEC MPW-LN/AN800 contract only "
+            "and does not qualify the active CORNERSTONE SiN300 process."
+        )
+    elif active_route is None:
+        scope_note = "Active-route metadata is missing; readiness is blocked."
+    elif not active_route_matches_evaluated_target:
+        scope_note = (
+            "The evaluated candidate does not match active process metadata; its evidence "
+            "cannot qualify the active process."
+        )
+    else:
+        scope_note = (
+            "Route identity matches active process metadata; all independent foundry "
+            "qualification evidence is still required."
+        )
+
     return {
         "status": "FABRICATION_READY" if not blockers else "BLOCKED",
         "fabrication_ready": not blockers,
-        "evaluated_route_scope": (
-            "HISTORICAL_SUPERSEDED_ROUTE_ONLY" if historical else "ACTIVE_OR_UNMARKED_ROUTE"
-        ),
+        "evaluated_route_scope": route_scope,
         "evaluated_route_selection_status": selection_status,
         "active_process_route": active_route,
-        "active_route_scope_note": (
-            "Metadata only: this report evaluates the superseded LIGENTEC MPW-LN/AN800 "
-            "contract and does not qualify the active CORNERSTONE SiN300 process."
-            if historical and active_route is not None
-            else "No separate active-route metadata was supplied to this report."
-            if active_route is None
-            else "Active-route metadata only; fabrication qualification is evaluated separately."
-        ),
+        "active_route_scope_note": scope_note,
         "foundry": target["foundry"],
         "offering": target["offering"],
         "silicon_nitride_platform": target["silicon_nitride_platform"],
@@ -163,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--require-ready",
         action="store_true",
-        help="Return exit code 2 when the evaluated historical LIGENTEC release prerequisites are missing.",
+        help="Return exit code 2 when any evaluated-route release prerequisite is missing.",
     )
     args = parser.parse_args(argv)
 
