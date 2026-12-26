@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROCESS = ROOT / "config" / "open_pdk_target.yaml"
 ARCH = ROOT / "config" / "open_pdk_architecture.yaml"
 BASELINE = ROOT / "config" / "baseline_params.yaml"
+FDTD = ROOT / "config" / "sin300_3d_curved_coupler_fdtd.yaml"
 OUTPUT = ROOT / "results" / "cornerstone_mpw14_architecture_audit.json"
 
 
@@ -26,6 +27,7 @@ def evaluate(
     process: dict[str, Any],
     arch: dict[str, Any],
     baseline: dict[str, Any] | None = None,
+    fdtd_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     mpw = process["mpw14"]
     pdk_optical = process["optical_reference"]
@@ -38,7 +40,8 @@ def evaluate(
     process_schedule = process_route.get("schedule", {})
     baseline_route = (baseline or {}).get("fabrication_target", {})
     baseline_physical = (baseline or {}).get("crow_circuit", {}).get("physical", {})
-    baseline_fdtd = (baseline or {}).get("fdtd_coupler", {})
+    fdtd_model = (fdtd_config or {}).get("model", {})
+    fdtd_geometry = fdtd_model.get("geometry", {})
 
     findings: list[dict[str, str]] = []
 
@@ -117,12 +120,35 @@ def evaluate(
         f"Architecture radius={radius:.6g} um; active simulation radius={baseline_radius_um!r} um.",
     )
 
-    baseline_width = baseline_fdtd.get("waveguide_width_um_illustrative")
-    width_match = baseline_width is not None and abs(wg_width - float(baseline_width)) <= 1e-9
+    fdtd_pdk_commit = fdtd_model.get("pdk_commit")
     record(
-        "waveguide_width_matches_simulation",
-        "PASS" if width_match else ("MISSING_INPUT" if baseline_width is None else "MISMATCH"),
-        f"Architecture width={wg_width:.6g} um; active FDTD model width={baseline_width!r} um.",
+        "3d_fdtd_model_pdk_revision_matches",
+        "PASS" if fdtd_pdk_commit and fdtd_pdk_commit == process_commit else ("MISSING_INPUT" if not fdtd_pdk_commit else "MISMATCH"),
+        f"3-D Meep model PDK commit={fdtd_pdk_commit!r}; active process PDK commit={process_commit!r}.",
+    )
+
+    fdtd_radius = fdtd_geometry.get("ring_radius_um")
+    radius_3d_match = fdtd_radius is not None and abs(radius - float(fdtd_radius)) <= 1e-9
+    record(
+        "ring_radius_matches_3d_fdtd_model",
+        "PASS" if radius_3d_match else ("MISSING_INPUT" if fdtd_radius is None else "MISMATCH"),
+        f"Architecture radius={radius:.6g} um; 3-D Meep model radius={fdtd_radius!r} um.",
+    )
+
+    fdtd_width = fdtd_geometry.get("core_width_um")
+    width_match = fdtd_width is not None and abs(wg_width - float(fdtd_width)) <= 1e-9
+    record(
+        "waveguide_width_matches_3d_fdtd_model",
+        "PASS" if width_match else ("MISSING_INPUT" if fdtd_width is None else "MISMATCH"),
+        f"Architecture width={wg_width:.6g} um; 3-D Meep model core width={fdtd_width!r} um.",
+    )
+
+    fdtd_gap = fdtd_geometry.get("bus_ring_edge_gap_um")
+    gap_3d_match = fdtd_gap is not None and abs(bus_gap - float(fdtd_gap)) <= 1e-9
+    record(
+        "bus_ring_gap_matches_3d_fdtd_model",
+        "PASS" if gap_3d_match else ("MISSING_INPUT" if fdtd_gap is None else "MISMATCH"),
+        f"Architecture bus-ring edge gap={bus_gap:.6g} um; 3-D Meep model gap={fdtd_gap!r} um.",
     )
     record(
         "waveguide_width_matches_pdk",
@@ -222,7 +248,8 @@ def main(argv: list[str] | None = None) -> int:
     process = yaml.safe_load(PROCESS.read_text(encoding="utf-8"))
     arch = yaml.safe_load(ARCH.read_text(encoding="utf-8"))
     baseline = yaml.safe_load(BASELINE.read_text(encoding="utf-8"))
-    report = evaluate(process, arch, baseline)
+    fdtd_config = yaml.safe_load(FDTD.read_text(encoding="utf-8"))
+    report = evaluate(process, arch, baseline, fdtd_config)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
