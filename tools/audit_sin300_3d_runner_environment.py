@@ -179,24 +179,119 @@ def _safe_cgroup_directory(root: Path, membership_path: str) -> Path | None:
     relative = PurePosixPath(membership_path)
     if ".." in relative.parts:
         return None
-    candidate = root_resolved.joinpath(*[part for part in relative.parts if part not in {"/", ""}]).resolve()
+    candidate = root_resolved.joinpath(
+        *[part for part in relative.parts if part not in {"/", ""}]
+    ).resolve()
     if candidate != root_resolved and root_resolved not in candidate.parents:
         return None
-    return candidate if candidate.is_dir() else (root_resolved if root_resolved.is_dir() else None)
+    return candidate if candidate.is_dir() else None
+
+
+def _cgroup_ancestors(process_dir: Path, mount_root: Path) -> list[Path]:
+    """Return cgroup directories from the current process up to the mount root."""
+    root = mount_root.resolve()
+    current = process_dir.resolve()
+    if current != root and root not in current.parents:
+        return []
+    result: list[Path] = []
+    while True:
+        result.append(current)
+        if current == root:
+            break
+        current = current.parent
+    return result
+
+
+def _aggregate_memory_limits(
+    process_dir: Path | None,
+    mount_root: Path,
+    version: str,
+) -> dict[str, Any]:
+    if process_dir is None:
+        return read_cgroup_memory(Path("/__cgroup_not_present__"))
+    records = [
+        read_cgroup_memory(directory)
+        for directory in _cgroup_ancestors(process_dir, mount_root)
+    ]
+    limited = [
+        item for item in records
+        if item.get("status") in {"LIMITED", "LIMIT_DETECTED_USAGE_UNAVAILABLE"}
+    ]
+    if not limited:
+        status = "UNLIMITED" if any(item.get("status") == "UNLIMITED" for item in records) else "NOT_DETECTED"
+        return {
+            "source": version,
+            "status": status,
+            "limit_bytes": None,
+            "current_bytes": None,
+            "available_bytes": None,
+            "ancestor_limits": records,
+        }
+    limits = [item["limit_bytes"] for item in limited if isinstance(item.get("limit_bytes"), int)]
+    availables = [item["available_bytes"] for item in limited if isinstance(item.get("available_bytes"), int)]
+    incomplete = any(item.get("available_bytes") is None for item in limited)
+    return {
+        "source": version,
+        "status": "LIMIT_DETECTED_USAGE_UNAVAILABLE" if incomplete else "LIMITED",
+        "limit_bytes": min(limits) if limits else None,
+        "current_bytes": None,
+        "available_bytes": None if incomplete or not availables else min(availables),
+        "ancestor_limits": records,
+    }
+
+
+def _aggregate_cpu_quotas(
+    process_dir: Path | None,
+    mount_root: Path,
+    version: str,
+) -> dict[str, Any]:
+    if process_dir is None:
+        return read_cgroup_cpu_quota(Path("/__cgroup_not_present__"))
+    records = [
+        read_cgroup_cpu_quota(directory)
+        for directory in _cgroup_ancestors(process_dir, mount_root)
+    ]
+    if any(item.get("status") == "INVALID" for item in records):
+        return {
+            "source": version,
+            "status": "INVALID",
+            "quota_cpus": None,
+            "ancestor_quotas": records,
+        }
+    quotas = [
+        float(item["quota_cpus"])
+        for item in records
+        if isinstance(item.get("quota_cpus"), (int, float))
+    ]
+    if quotas:
+        return {
+            "source": version,
+            "status": "LIMITED",
+            "quota_cpus": min(quotas),
+            "ancestor_quotas": records,
+        }
+    status = "UNLIMITED" if any(item.get("status") == "UNLIMITED" for item in records) else "NOT_DETECTED"
+    return {
+        "source": version,
+        "status": status,
+        "quota_cpus": None,
+        "ancestor_quotas": records,
+    }
 
 
 def read_self_cgroup_telemetry(
     proc_cgroup_path: Path = PROC_CGROUP_PATH,
     cgroup_root: Path = CGROUP_ROOT,
 ) -> dict[str, Any]:
-    """Read cgroup v2 or v1 limits for the current process, if exposed by Linux."""
+    """Read cgroup v2 or v1 limits for the current process, including parent limits."""
     try:
         lines = proc_cgroup_path.read_text(encoding="utf-8").splitlines()
     except OSError:
+        missing = Path("/__cgroup_not_present__")
         return {
             "version": "unknown",
-            "memory": read_cgroup_memory(Path("/__cgroup_not_present__")),
-            "cpu": read_cgroup_cpu_quota(Path("/__cgroup_not_present__")),
+            "memory": read_cgroup_memory(missing),
+            "cpu": read_cgroup_cpu_quota(missing),
         }
 
     unified_path: str | None = None
@@ -214,12 +309,10 @@ def read_self_cgroup_telemetry(
 
     if unified_path is not None:
         process_dir = _safe_cgroup_directory(cgroup_root, unified_path)
-        if process_dir is None:
-            process_dir = Path("/__cgroup_not_present__")
         return {
             "version": "v2",
-            "memory": read_cgroup_memory(process_dir),
-            "cpu": read_cgroup_cpu_quota(process_dir),
+            "memory": _aggregate_memory_limits(process_dir, cgroup_root, "cgroup_v2"),
+            "cpu": _aggregate_cpu_quotas(process_dir, cgroup_root, "cgroup_v2"),
         }
 
     memory_path = controller_paths.get("memory")
@@ -232,17 +325,19 @@ def read_self_cgroup_telemetry(
         else None
     )
     cpu_dir = None
+    cpu_mount_root: Path | None = None
     if cpu_path is not None:
         for root in cpu_roots:
-            cpu_dir = _safe_cgroup_directory(root, cpu_path)
-            if cpu_dir is not None:
+            candidate = _safe_cgroup_directory(root, cpu_path)
+            if candidate is not None:
+                cpu_dir = candidate
+                cpu_mount_root = root
                 break
 
-    missing = Path("/__cgroup_not_present__")
     return {
         "version": "v1" if controller_paths else "unknown",
-        "memory": read_cgroup_memory(memory_dir or missing),
-        "cpu": read_cgroup_cpu_quota(cpu_dir or missing),
+        "memory": _aggregate_memory_limits(memory_dir, memory_root, "cgroup_v1"),
+        "cpu": _aggregate_cpu_quotas(cpu_dir, cpu_mount_root or (cgroup_root / "cpu"), "cgroup_v1"),
     }
 
 
@@ -352,6 +447,7 @@ def build_report(
             and isinstance(effective_cpu, (int, float))
             and effective_cpu > 0
         ),
+        "cgroup_cpu_quota_telemetry_valid": cpu_cgroup.get("status") != "INVALID",
         "memory_telemetry_available": (
             isinstance(effective_total, int)
             and effective_total > 0
@@ -469,7 +565,7 @@ def main() -> int:
     rendered = json.dumps(report, indent=2, sort_keys=True)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered + "\\n", encoding="utf-8")
+        args.output.write_text(rendered + "\n", encoding="utf-8")
     print(rendered)
     return 0 if report["environment_compatible"] else 2
 
