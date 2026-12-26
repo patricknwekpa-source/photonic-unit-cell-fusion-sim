@@ -83,6 +83,8 @@ It checks Linux/x86-64, Python 3.10 or newer, required Meep geometry/source/flux
 
 A passing audit means only that the required software interfaces and basic host telemetry are present. It does **not** certify enough memory or disk for a particular sweep, because Meep's true memory use depends on grid allocation, fields, material arrays, PML, runtime behaviour, and build configuration. Resource values are point-in-time observations. The report always sets `capacity_assessment = NOT_ASSESSED`, `simulation_executed = false`, and `fabrication_ready = false`; it must not be used as a RAM prediction or convergence result. An audit JSON artifact is retained even when the runner audit fails.
 
+The manual workflow dispatch includes a `preflight_only` boolean that defaults to `true`. The first dispatch on a newly registered runner should keep this default: it runs the software/resource audit and uploads the report and plan without launching any FDTD cases. Review the captured resources and independently confirm that the machine is provisioned for the selected sweep before dispatching again with `preflight_only = false`. Turning off preflight-only is an operator decision; it does not change the audit's capacity status or make the reported grid-point count a memory estimate.
+
 
 ## Interpretation and release gate
 
