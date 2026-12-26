@@ -97,6 +97,24 @@ class SiN300RunnerMemoryProbeTests(unittest.TestCase):
         self.assertEqual(result["status"], "UNRESOLVED")
         self.assertIn("unreadable", result["resolution_error"])
 
+    def test_unreadable_cgroup_v2_cpu_quota_is_unresolved(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            quota_file = group / "cpu.max"
+            quota_file.write_text("150000 100000", encoding="utf-8")
+            original_read_text = Path.read_text
+
+            def deny_quota_file(path: Path, *args: object, **kwargs: object) -> str:
+                if path == quota_file:
+                    raise PermissionError("permission denied")
+                return original_read_text(path, *args, **kwargs)  # type: ignore[arg-type]
+
+            with patch.object(Path, "read_text", new=deny_quota_file):
+                result = read_cgroup_cpu_quota(group)
+
+        self.assertEqual(result["status"], "UNRESOLVED")
+        self.assertIn("unreadable", result["resolution_error"])
+
     def test_reads_cgroup_v1_memory_limit(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             group = Path(temp_dir)
@@ -186,6 +204,15 @@ class SiN300RunnerMemoryProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             missing = Path(temp_dir) / "missing-proc-cgroup"
             result = read_self_cgroup_telemetry(missing, Path(temp_dir))
+
+        self.assertEqual(result["memory"]["status"], "UNRESOLVED")
+        self.assertEqual(result["cpu"]["status"], "UNRESOLVED")
+
+    def test_unparseable_proc_cgroup_is_unresolved(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            membership = Path(temp_dir) / "proc-self-cgroup"
+            membership.write_text("not-a-valid-controller-record\n", encoding="utf-8")
+            result = read_self_cgroup_telemetry(membership, Path(temp_dir))
 
         self.assertEqual(result["memory"]["status"], "UNRESOLVED")
         self.assertEqual(result["cpu"]["status"], "UNRESOLVED")
