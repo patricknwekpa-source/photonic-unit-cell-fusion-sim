@@ -65,19 +65,78 @@ class FabricationReadinessTests(unittest.TestCase):
         self.assertTrue(report["fabrication_ready"])
         self.assertEqual(report["internal_geometry_audit"], "PASS")
 
+    def test_historical_ligentec_gate_is_separated_from_active_sin300_route(self) -> None:
+        config = complete_evidence_config()
+        config["target"]["selection_status"] = (
+            "SUPERSEDED_HISTORICAL_CANDIDATE_OPEN_PDK_WORKSTREAM_ACTIVE"
+        )
+        active_target = {
+            "process": {
+                "foundry": "CORNERSTONE",
+                "platform": "SiN300",
+                "pdk_commit": "8ee990c9cfe779afababc51a16a87ba64b7daee1",
+                "schedule": {"mpw_call": "SiN 300nm MPW #14"},
+                "access": {"pdk_open_access": True},
+            },
+            "stack": {
+                "tfln": {"supported_by_this_standard_process": False},
+                "rf_electrodes": {"supported_by_this_standard_process": False},
+            },
+            "optical_reference": {
+                "nominal_waveguide_width_um": 1.2,
+                "recommended_bend_radius_um": 80.0,
+            },
+            "qualification": {"release_ready": False},
+        }
+        report = readiness.evaluate_readiness(config, {"status": "PASS"}, active_target)
+
+        self.assertEqual(report["evaluated_route_scope"], "HISTORICAL_SUPERSEDED_ROUTE_ONLY")
+        self.assertEqual(report["evaluated_route_selection_status"], config["target"]["selection_status"])
+        self.assertEqual(report["foundry"], "LIGENTEC")
+        self.assertEqual(report["active_process_route"]["foundry"], "CORNERSTONE")
+        self.assertEqual(report["active_process_route"]["platform"], "SiN300")
+        self.assertEqual(report["active_process_route"]["offering"], "SiN 300nm MPW #14")
+        self.assertFalse(report["active_process_route"]["tfln_supported_by_standard_process"])
+        self.assertFalse(report["active_process_route"]["rf_electrodes_supported_by_standard_process"])
+        self.assertFalse(report["active_process_route"]["release_ready_in_config"])
+
     def test_strict_cli_exits_nonzero_when_blocked(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             config_path = root / "fabrication_target.yaml"
+            active_path = root / "open_pdk_target.yaml"
             audit_path = root / "gds_audit.json"
             output_path = root / "fabrication_readiness.json"
             config = complete_evidence_config()
             config["pdk_access"]["status"] = "NOT_ACQUIRED"
+            config["target"]["selection_status"] = (
+                "SUPERSEDED_HISTORICAL_CANDIDATE_OPEN_PDK_WORKSTREAM_ACTIVE"
+            )
+            active_target = {
+                "process": {
+                    "foundry": "CORNERSTONE",
+                    "platform": "SiN300",
+                    "pdk_commit": "8ee990c9cfe779afababc51a16a87ba64b7daee1",
+                    "schedule": {"mpw_call": "SiN 300nm MPW #14"},
+                    "access": {"pdk_open_access": True},
+                },
+                "stack": {
+                    "tfln": {"supported_by_this_standard_process": False},
+                    "rf_electrodes": {"supported_by_this_standard_process": False},
+                },
+                "optical_reference": {
+                    "nominal_waveguide_width_um": 1.2,
+                    "recommended_bend_radius_um": 80.0,
+                },
+                "qualification": {"release_ready": False},
+            }
             config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+            active_path.write_text(yaml.safe_dump(active_target), encoding="utf-8")
             audit_path.write_text(json.dumps({"status": "PASS"}), encoding="utf-8")
 
             with (
                 patch.object(readiness, "CONFIG", config_path),
+                patch.object(readiness, "ACTIVE_TARGET_CONFIG", active_path),
                 patch.object(readiness, "GEOMETRY_AUDIT", audit_path),
                 patch.object(readiness, "OUTPUT", output_path),
             ):
@@ -86,6 +145,8 @@ class FabricationReadinessTests(unittest.TestCase):
 
             written = json.loads(output_path.read_text(encoding="utf-8"))
             self.assertEqual(written["status"], "BLOCKED")
+            self.assertEqual(written["evaluated_route_scope"], "HISTORICAL_SUPERSEDED_ROUTE_ONLY")
+            self.assertEqual(written["active_process_route"]["foundry"], "CORNERSTONE")
 
 
 if __name__ == "__main__":
