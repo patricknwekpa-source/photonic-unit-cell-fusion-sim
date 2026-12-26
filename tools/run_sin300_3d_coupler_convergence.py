@@ -476,6 +476,7 @@ def run_study(scope: str, output: Path, *, resume: bool = False) -> dict[str, An
     case_results: dict[str, dict[str, Any]] = {}
     errors: dict[str, str] = {}
     resume_history: list[dict[str, Any]] = []
+    restored_case_count = 0
 
     if resume:
         if not output.is_file():
@@ -509,6 +510,7 @@ def run_study(scope: str, output: Path, *, resume: bool = False) -> dict[str, An
                 })
             elif state not in {"NOT_RUN", None}:
                 raise ValueError(f"Unsupported checkpoint state for {case['case_id']}: {state}")
+        restored_case_count = len(case_results)
 
     def save(state: str) -> dict[str, Any]:
         payload = assemble_study_report(
@@ -573,7 +575,8 @@ def run_study(scope: str, output: Path, *, resume: bool = False) -> dict[str, An
         "completed_case_count": final_report["completed_case_count"],
         "planned_case_count": final_report["planned_case_count"],
         "group_convergence": final_report["group_convergence"],
-        "resumed_case_count": len(resume_history),
+        "restored_case_count": restored_case_count,
+        "previous_failed_case_count": len(resume_history),
         "output": str(output),
     }, indent=2))
     return final_report
