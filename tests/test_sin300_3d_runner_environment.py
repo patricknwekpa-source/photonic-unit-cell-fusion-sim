@@ -124,6 +124,24 @@ class SiN300RunnerMemoryProbeTests(unittest.TestCase):
         self.assertEqual(result["source"], "cgroup_v1")
         self.assertEqual(result["available_bytes"], 6 * 1024**3)
 
+    def test_unreadable_cgroup_v1_memory_limit_is_unresolved(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            limit_file = group / "memory.limit_in_bytes"
+            limit_file.write_text(str(8 * 1024**3), encoding="utf-8")
+            original_read_text = Path.read_text
+
+            def deny_limit_file(path: Path, *args: object, **kwargs: object) -> str:
+                if path == limit_file:
+                    raise PermissionError("permission denied")
+                return original_read_text(path, *args, **kwargs)  # type: ignore[arg-type]
+
+            with patch.object(Path, "read_text", new=deny_limit_file):
+                result = read_cgroup_memory(group)
+
+        self.assertEqual(result["status"], "UNRESOLVED")
+        self.assertIn("unreadable", result["resolution_error"])
+
     def test_cgroup_v1_unlimited_memory_sentinel_is_not_treated_as_capacity(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             group = Path(temp_dir)
@@ -199,6 +217,17 @@ class SiN300RunnerMemoryProbeTests(unittest.TestCase):
         self.assertEqual(result["memory"]["status"], "UNRESOLVED")
         self.assertEqual(result["cpu"]["status"], "UNRESOLVED")
         self.assertIn("could not be mapped", result["memory"]["resolution_error"])
+
+    def test_unmapped_cgroup_v1_controller_paths_are_unresolved(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            membership = root / "proc-self-cgroup"
+            membership.write_text("5:memory,cpu:/jobs/runner\n", encoding="utf-8")
+            result = read_self_cgroup_telemetry(membership, root / "cgroup")
+
+        self.assertEqual(result["version"], "v1")
+        self.assertEqual(result["memory"]["status"], "UNRESOLVED")
+        self.assertEqual(result["cpu"]["status"], "UNRESOLVED")
 
     def test_unreadable_proc_cgroup_is_unresolved(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
