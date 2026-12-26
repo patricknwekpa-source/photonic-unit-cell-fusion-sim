@@ -112,6 +112,19 @@ class SiN300RunnerEnvironmentAuditTests(unittest.TestCase):
         self.assertIn("ImportError", result["import_error"])
         self.assertEqual(result["missing_apis"], list(REQUIRED_MEEP_APIS))
 
+    def test_probe_meep_requires_infinite_extent_constant(self) -> None:
+        class FakeSimulation:
+            def get_eigenmode_coefficients(self) -> None:
+                return None
+
+        symbols = {name: object() for name in REQUIRED_MEEP_APIS}
+        symbols.pop("inf")
+        symbols["Simulation"] = FakeSimulation
+        fake_module = SimpleNamespace(**symbols)
+
+        result = probe_meep(lambda _name: fake_module)
+        self.assertIn("inf", result["missing_apis"])
+
     def test_probe_meep_checks_solver_apis(self) -> None:
         class FakeSimulation:
             def get_eigenmode_coefficients(self) -> None:
