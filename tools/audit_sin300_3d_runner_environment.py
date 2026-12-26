@@ -89,14 +89,26 @@ def read_cgroup_memory(cgroup_dir: Path) -> dict[str, Any]:
         source = "cgroup_v2"
         limit_text = v2_limit.read_text(encoding="utf-8").strip()
         current = _read_int(v2_current)
-        limit = None if limit_text == "max" else _read_int(v2_limit)
+        if limit_text == "max":
+            limit = None
+            unlimited = True
+        else:
+            try:
+                limit = int(limit_text)
+            except ValueError:
+                limit = None
+                unlimited = False
+            else:
+                unlimited = False
+                if limit < 0:
+                    limit = None
     elif v1_limit.is_file():
         source = "cgroup_v1"
-        limit = _read_int(v1_limit)
+        raw_limit = _read_int(v1_limit)
         current = _read_int(v1_current)
         # The v1 kernel API uses a very large sentinel for "unlimited".
-        if limit is not None and limit >= 1 << 60:
-            limit = None
+        unlimited = raw_limit is not None and raw_limit >= 1 << 60
+        limit = None if unlimited else raw_limit
     else:
         return {
             "source": "not_detected",
@@ -109,7 +121,7 @@ def read_cgroup_memory(cgroup_dir: Path) -> dict[str, Any]:
     if limit is None:
         return {
             "source": source,
-            "status": "UNLIMITED",
+            "status": "UNLIMITED" if unlimited else "INVALID",
             "limit_bytes": None,
             "current_bytes": current,
             "available_bytes": None,
@@ -213,6 +225,15 @@ def _aggregate_memory_limits(
         read_cgroup_memory(directory)
         for directory in _cgroup_ancestors(process_dir, mount_root)
     ]
+    if any(item.get("status") == "INVALID" for item in records):
+        return {
+            "source": version,
+            "status": "INVALID",
+            "limit_bytes": None,
+            "current_bytes": None,
+            "available_bytes": None,
+            "ancestor_limits": records,
+        }
     limited = [
         item for item in records
         if item.get("status") in {"LIMITED", "LIMIT_DETECTED_USAGE_UNAVAILABLE"}
@@ -448,6 +469,7 @@ def build_report(
             and effective_cpu > 0
         ),
         "cgroup_cpu_quota_telemetry_valid": cpu_cgroup.get("status") != "INVALID",
+        "cgroup_memory_telemetry_valid": memory_cgroup.get("status") != "INVALID",
         "memory_telemetry_available": (
             isinstance(effective_total, int)
             and effective_total > 0
