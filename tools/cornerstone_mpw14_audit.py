@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Validate the candidate SiN300 architecture against MPW #14 published rules.
 
-This precheck validates configuration and architecture decisions. It is not a
-polygon-based KLayout DRC, not CORNERSTONE's own pre-DRC, and not foundry signoff.
+This precheck validates configuration, active-route identity, and consistency
+with the optical simulation baseline. It is not a polygon-based KLayout DRC,
+not CORNERSTONE's own pre-DRC, and not foundry signoff.
 """
 
 from __future__ import annotations
