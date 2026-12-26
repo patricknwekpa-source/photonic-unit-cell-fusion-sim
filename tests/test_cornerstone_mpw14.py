@@ -21,21 +21,25 @@ class CornerstoneMPW14Tests(unittest.TestCase):
         cls.process = yaml.safe_load((ROOT / "config" / "open_pdk_target.yaml").read_text(encoding="utf-8"))
         cls.arch = yaml.safe_load((ROOT / "config" / "open_pdk_architecture.yaml").read_text(encoding="utf-8"))
         cls.baseline = yaml.safe_load((ROOT / "config" / "baseline_params.yaml").read_text(encoding="utf-8"))
+        cls.fdtd = yaml.safe_load((ROOT / "config" / "sin300_3d_curved_coupler_fdtd.yaml").read_text(encoding="utf-8"))
 
     def test_active_process_architecture_and_simulation_configs_agree(self) -> None:
-        report = audit.evaluate(self.process, self.arch, self.baseline)
+        report = audit.evaluate(self.process, self.arch, self.baseline, self.fdtd)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(statuses["architecture_matches_active_process_route"], "PASS")
         self.assertEqual(statuses["simulation_baseline_matches_active_process_route"], "PASS")
         self.assertEqual(statuses["simulation_baseline_pdk_revision_matches"], "PASS")
         self.assertEqual(statuses["ring_count_matches_simulation"], "PASS")
         self.assertEqual(statuses["ring_radius_matches_simulation"], "PASS")
-        self.assertEqual(statuses["waveguide_width_matches_simulation"], "PASS")
+        self.assertEqual(statuses["3d_fdtd_model_pdk_revision_matches"], "PASS")
+        self.assertEqual(statuses["ring_radius_matches_3d_fdtd_model"], "PASS")
+        self.assertEqual(statuses["waveguide_width_matches_3d_fdtd_model"], "PASS")
+        self.assertEqual(statuses["bus_ring_gap_matches_3d_fdtd_model"], "PASS")
 
     def test_process_architecture_route_mismatch_blocks_audit(self) -> None:
         process = copy.deepcopy(self.process)
         process["process"]["platform"] = "SiN450"
-        report = audit.evaluate(process, self.arch, self.baseline)
+        report = audit.evaluate(process, self.arch, self.baseline, self.fdtd)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(report["status"], "BLOCKED")
         self.assertEqual(statuses["architecture_matches_active_process_route"], "MISMATCH")
@@ -43,29 +47,49 @@ class CornerstoneMPW14Tests(unittest.TestCase):
     def test_active_simulation_ring_count_drift_blocks_audit(self) -> None:
         baseline = copy.deepcopy(self.baseline)
         baseline["crow_circuit"]["physical"]["ring_count"] = 7
-        report = audit.evaluate(self.process, self.arch, baseline)
+        report = audit.evaluate(self.process, self.arch, baseline, self.fdtd)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(report["status"], "BLOCKED")
         self.assertEqual(statuses["ring_count_matches_simulation"], "MISMATCH")
 
-    def test_active_simulation_radius_and_width_drift_block_audit(self) -> None:
+    def test_active_simulation_radius_drift_blocks_audit(self) -> None:
         baseline = copy.deepcopy(self.baseline)
         baseline["crow_circuit"]["physical"]["ring_radius_m"] = 70e-6
-        baseline["fdtd_coupler"]["waveguide_width_um_illustrative"] = 1.0
-        report = audit.evaluate(self.process, self.arch, baseline)
+        report = audit.evaluate(self.process, self.arch, baseline, self.fdtd)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(report["status"], "BLOCKED")
         self.assertEqual(statuses["ring_radius_matches_simulation"], "MISMATCH")
-        self.assertEqual(statuses["waveguide_width_matches_simulation"], "MISMATCH")
+
+    def test_3d_meep_geometry_and_pdk_revision_drift_block_audit(self) -> None:
+        fdtd = copy.deepcopy(self.fdtd)
+        fdtd["model"]["pdk_commit"] = "different-pdk-revision"
+        fdtd["model"]["geometry"]["ring_radius_um"] = 70.0
+        fdtd["model"]["geometry"]["core_width_um"] = 1.0
+        fdtd["model"]["geometry"]["bus_ring_edge_gap_um"] = 0.7
+        report = audit.evaluate(self.process, self.arch, self.baseline, fdtd)
+        statuses = {item["check"]: item["status"] for item in report["findings"]}
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertEqual(statuses["3d_fdtd_model_pdk_revision_matches"], "MISMATCH")
+        self.assertEqual(statuses["ring_radius_matches_3d_fdtd_model"], "MISMATCH")
+        self.assertEqual(statuses["waveguide_width_matches_3d_fdtd_model"], "MISMATCH")
+        self.assertEqual(statuses["bus_ring_gap_matches_3d_fdtd_model"], "MISMATCH")
 
     def test_missing_simulation_baseline_fails_closed(self) -> None:
-        report = audit.evaluate(self.process, self.arch)
+        report = audit.evaluate(self.process, self.arch, None, self.fdtd)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(report["status"], "BLOCKED")
         self.assertEqual(statuses["simulation_baseline_matches_active_process_route"], "MISSING_INPUT")
         self.assertEqual(statuses["ring_count_matches_simulation"], "MISSING_INPUT")
         self.assertEqual(statuses["ring_radius_matches_simulation"], "MISSING_INPUT")
-        self.assertEqual(statuses["waveguide_width_matches_simulation"], "MISSING_INPUT")
+
+    def test_missing_3d_meep_config_fails_closed(self) -> None:
+        report = audit.evaluate(self.process, self.arch, self.baseline)
+        statuses = {item["check"]: item["status"] for item in report["findings"]}
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertEqual(statuses["3d_fdtd_model_pdk_revision_matches"], "MISSING_INPUT")
+        self.assertEqual(statuses["ring_radius_matches_3d_fdtd_model"], "MISSING_INPUT")
+        self.assertEqual(statuses["waveguide_width_matches_3d_fdtd_model"], "MISSING_INPUT")
+        self.assertEqual(statuses["bus_ring_gap_matches_3d_fdtd_model"], "MISSING_INPUT")
 
     def test_mpw14_design_area_grid_and_deadlines_are_recorded(self) -> None:
         mpw = self.process["mpw14"]["design_guidelines"]
@@ -80,7 +104,7 @@ class CornerstoneMPW14Tests(unittest.TestCase):
         self.assertEqual(layers["layer_204_dark_field"]["minimum_gap_without_length_restriction_um"], 0.35)
 
     def test_8_ring_candidate_uses_pdk_cross_section_and_reference_radius(self) -> None:
-        report = audit.evaluate(self.process, self.arch, self.baseline)
+        report = audit.evaluate(self.process, self.arch, self.baseline, self.fdtd)
         self.assertEqual(report["ring_count"], 8)
         self.assertEqual(report["candidate_ring_radius_um"], 80.0)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
@@ -89,19 +113,19 @@ class CornerstoneMPW14Tests(unittest.TestCase):
         self.assertEqual(statuses["bend_radius_reference"], "PASS")
 
     def test_intentional_coupling_is_not_mislabelled_as_drc_failure(self) -> None:
-        report = audit.evaluate(self.process, self.arch, self.baseline)
+        report = audit.evaluate(self.process, self.arch, self.baseline, self.fdtd)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(statuses["ring_ring_gap"], "INTENTIONAL_COUPLING_REVIEW")
         self.assertEqual(statuses["bus_ring_gap"], "INTENTIONAL_COUPLING_REVIEW")
 
     def test_no_tfln_or_rf_masks_are_claimed_for_sin300(self) -> None:
-        report = audit.evaluate(self.process, self.arch, self.baseline)
+        report = audit.evaluate(self.process, self.arch, self.baseline, self.fdtd)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(statuses["tfln_removed_from_mask_scope"], "PASS")
         self.assertEqual(statuses["on_chip_rf_modulator_removed"], "PASS")
 
     def test_architecture_is_not_released_until_heaters_and_couplers_are_validated(self) -> None:
-        report = audit.evaluate(self.process, self.arch, self.baseline)
+        report = audit.evaluate(self.process, self.arch, self.baseline, self.fdtd)
         self.assertEqual(report["status"], "BLOCKED")
         statuses = {item["check"]: item["status"] for item in report["findings"]}
         self.assertEqual(statuses["thermal_heater_geometry"], "CANDIDATE_PENDING_THERMAL_OPTICAL_AND_FOUNDRY_REVIEW")
