@@ -69,6 +69,21 @@ GitHub Actions now separates a lightweight hosted preflight from the actual Maxw
 
 The physical convergence job runs only for a manual dispatch, after the hosted preflight succeeds. It still requires a self-hosted Linux x64 runner carrying the `meep-3d-highmem` label and an existing system Meep/MPB Python installation. Pull-request and push preflights never request or wait for that runner.
 
+### High-memory runner environment audit
+
+Before the convergence cases begin, the self-hosted job runs a standard-library-only host audit:
+
+```bash
+/usr/bin/python3 tools/audit_sin300_3d_runner_environment.py \
+  --workspace "$GITHUB_WORKSPACE" \
+  --output results/sin300_3d_runner_environment.json
+```
+
+It checks Linux/x86-64, Python 3.10 or newer, required Meep geometry/source/flux APIs, the modal-decomposition method, and whether CPU, Linux memory, and workspace disk telemetry can be read. The report records the observed CPU count, total and currently available RAM, free workspace disk, Python version, and Meep version. The same audit can be run locally with `make curved-coupler-runner-audit` when system Meep is installed.
+
+A passing audit means only that the required software interfaces and basic host telemetry are present. It does **not** certify enough memory or disk for a particular sweep, because Meep's true memory use depends on grid allocation, fields, material arrays, PML, runtime behaviour, and build configuration. Resource values are point-in-time observations. The report always sets `capacity_assessment = NOT_ASSESSED`, `simulation_executed = false`, and `fabrication_ready = false`; it must not be used as a RAM prediction or convergence result. An audit JSON artifact is retained even when the runner audit fails.
+
+
 ## Interpretation and release gate
 
 A completed sweep with all comparisons passing establishes only numerical convergence within the declared tolerance for this model and these ports. It does not establish that the material model is correct, that the external silicon substrate index is foundry-approved, or that the result agrees with an independent Maxwell solver or measured device.
