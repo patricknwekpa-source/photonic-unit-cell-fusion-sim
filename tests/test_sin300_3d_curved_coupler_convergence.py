@@ -168,7 +168,19 @@ class SiN300ConvergenceComparatorTests(unittest.TestCase):
         study = load_study()
         materials, model = load_inputs()
         cases, comparisons = build_plan(study, model, "mesh")
-        fake_results = {case["case_id"]: self.report() for case in cases}
+        fake_results = {}
+        for case in cases:
+            item = self.report()
+            item["solver"] = {
+                "dimensions": 3,
+                "resolution_pixels_per_um": case["resolution_pixels_per_um"],
+            }
+            item["convergence_case"] = {
+                "case_id": case["case_id"],
+                "pml_thickness_um": case["pml_thickness_um"],
+                "cell_sizes_um": case["cell_sizes_um"],
+            }
+            fake_results[case["case_id"]] = item
         report = assemble_study_report(study, "mesh", cases, comparisons, fake_results, {})
         self.assertEqual("PARTIAL_STUDY_PASSED_NOT_FULL_CONVERGENCE", report["status"])
         self.assertFalse(report["qualification"]["full_numerical_convergence_established"])
