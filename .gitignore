@@ -13,3 +13,6 @@ cad_reference/
 Thumbs.db
 Desktop.ini
 experiments/bench_fusion/analysis_output.json
+
+# Generated upstream CORNERSTONE heater reference package and cached source files.
+gds/open_pdk_sin300/heater_reference/

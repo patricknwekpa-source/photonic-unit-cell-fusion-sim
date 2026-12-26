@@ -41,6 +41,14 @@ jobs:
         run: python tools/audit_sin300_layer203_candidate.py
       - name: Test CORNERSTONE SiN300 optical candidate GDS
         run: python -m unittest discover -s tests -p "test_sin300_optical_candidate.py" -v
+      - name: Generate pinned CORNERSTONE SiN300 heater reference
+        run: python tools/generate_sin300_heater_reference.py
+      - name: Audit pinned CORNERSTONE SiN300 heater reference
+        run: python tools/audit_sin300_heater_reference.py
+      - name: Test CORNERSTONE SiN300 heater reference
+        run: python -m unittest discover -s tests -p "test_sin300_heater_reference.py" -v
+      - name: Test CORNERSTONE SiN300 heater reference fetch fallback
+        run: python -m unittest discover -s tests -p "test_sin300_heater_reference_fetch.py" -v
       - name: Audit SiN300 optical characterization plan
         run: python tools/audit_sin300_optical_characterization_plan.py
       - name: Test SiN300 optical characterization plan
@@ -248,6 +256,19 @@ jobs:
             results/sin300_bend_test_coupon_pre_drc.lyrdb
             results/sin300_bend_test_coupon_pre_drc_summary.json
           if-no-files-found: error
+
+      - name: Upload SiN300 layer 39/41 heater reference
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-layer39-41-heater-reference-candidate
+          path: |
+            gds/open_pdk_sin300/heater_reference/heater_reference_component_CANDIDATE.gds
+            gds/open_pdk_sin300/heater_reference/layer_39_tin_heater_reference.gds
+            gds/open_pdk_sin300/heater_reference/layer_41_al_contacts_reference.gds
+            gds/open_pdk_sin300/heater_reference/heater_reference_manifest.json
+            gds/open_pdk_sin300/heater_reference/heater_reference_audit.json
+          if-no-files-found: warn
 
   full_vector_optical_fem:
     name: Full-vector SiN300 optical FEM
