@@ -35,6 +35,12 @@ class CornerstoneMPW14Tests(unittest.TestCase):
         self.assertEqual(statuses["ring_radius_matches_3d_fdtd_model"], "PASS")
         self.assertEqual(statuses["waveguide_width_matches_3d_fdtd_model"], "PASS")
         self.assertEqual(statuses["bus_ring_gap_matches_3d_fdtd_model"], "PASS")
+        self.assertEqual(statuses["core_thickness_matches_pdk"], "PASS")
+        self.assertEqual(statuses["box_thickness_matches_pdk"], "PASS")
+        self.assertEqual(statuses["top_cladding_thickness_matches_pdk"], "PASS")
+        self.assertEqual(statuses["3d_fdtd_wavelength_matches_architecture_and_pdk"], "PASS")
+        self.assertEqual(statuses["simulation_baseline_wavelength_matches_architecture"], "PASS")
+        self.assertEqual(statuses["simulation_reference_wavelength_matches_architecture"], "PASS")
 
     def test_process_architecture_route_mismatch_blocks_audit(self) -> None:
         process = copy.deepcopy(self.process)
@@ -74,6 +80,25 @@ class CornerstoneMPW14Tests(unittest.TestCase):
         self.assertEqual(statuses["waveguide_width_matches_3d_fdtd_model"], "MISMATCH")
         self.assertEqual(statuses["bus_ring_gap_matches_3d_fdtd_model"], "MISMATCH")
 
+    def test_3d_meep_stack_and_wavelength_drift_block_audit(self) -> None:
+        fdtd = copy.deepcopy(self.fdtd)
+        fdtd["model"]["geometry"]["core_thickness_um"] = 0.31
+        fdtd["model"]["geometry"]["box_thickness_um"] = 3.1
+        fdtd["model"]["geometry"]["top_cladding_thickness_um"] = 2.1
+        fdtd["model"]["simulation"]["wavelength_nm"] = 1549.0
+        baseline = copy.deepcopy(self.baseline)
+        baseline["fabrication_target"]["target_wavelength_nm"] = 1540.0
+        baseline["project"]["reference_wavelength_m"] = 1.54e-6
+        report = audit.evaluate(self.process, self.arch, baseline, fdtd)
+        statuses = {item["check"]: item["status"] for item in report["findings"]}
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertEqual(statuses["core_thickness_matches_pdk"], "MISMATCH")
+        self.assertEqual(statuses["box_thickness_matches_pdk"], "MISMATCH")
+        self.assertEqual(statuses["top_cladding_thickness_matches_pdk"], "MISMATCH")
+        self.assertEqual(statuses["3d_fdtd_wavelength_matches_architecture_and_pdk"], "MISMATCH")
+        self.assertEqual(statuses["simulation_baseline_wavelength_matches_architecture"], "MISMATCH")
+        self.assertEqual(statuses["simulation_reference_wavelength_matches_architecture"], "MISMATCH")
+
     def test_missing_simulation_baseline_fails_closed(self) -> None:
         report = audit.evaluate(self.process, self.arch, None, self.fdtd)
         statuses = {item["check"]: item["status"] for item in report["findings"]}
@@ -90,6 +115,10 @@ class CornerstoneMPW14Tests(unittest.TestCase):
         self.assertEqual(statuses["ring_radius_matches_3d_fdtd_model"], "MISSING_INPUT")
         self.assertEqual(statuses["waveguide_width_matches_3d_fdtd_model"], "MISSING_INPUT")
         self.assertEqual(statuses["bus_ring_gap_matches_3d_fdtd_model"], "MISSING_INPUT")
+        self.assertEqual(statuses["core_thickness_matches_pdk"], "MISSING_INPUT")
+        self.assertEqual(statuses["box_thickness_matches_pdk"], "MISSING_INPUT")
+        self.assertEqual(statuses["top_cladding_thickness_matches_pdk"], "MISSING_INPUT")
+        self.assertEqual(statuses["3d_fdtd_wavelength_matches_architecture_and_pdk"], "MISSING_INPUT")
 
     def test_mpw14_design_area_grid_and_deadlines_are_recorded(self) -> None:
         mpw = self.process["mpw14"]["design_guidelines"]
