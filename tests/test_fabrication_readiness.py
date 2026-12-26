@@ -99,6 +99,7 @@ class FabricationReadinessTests(unittest.TestCase):
         self.assertFalse(report["active_process_route"]["tfln_supported_by_standard_process"])
         self.assertFalse(report["active_process_route"]["rf_electrodes_supported_by_standard_process"])
         self.assertFalse(report["active_process_route"]["release_ready_in_config"])
+        self.assertIn("does not qualify the active CORNERSTONE SiN300 process", report["active_route_scope_note"])
 
     def test_strict_cli_exits_nonzero_when_blocked(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
