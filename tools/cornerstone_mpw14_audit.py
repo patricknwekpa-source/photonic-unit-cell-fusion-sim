@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Validate the candidate SiN300 architecture against MPW #14 published rules.
 
-This precheck validates configuration and architecture decisions. It is not a
-polygon-based KLayout DRC, not CORNERSTONE's own pre-DRC, and not foundry signoff.
+This precheck validates configuration, active-route identity, and consistency
+with the optical simulation baseline. It is not a polygon-based KLayout DRC,
+not CORNERSTONE's own pre-DRC, and not foundry signoff.
 """
 
 from __future__ import annotations
@@ -17,10 +18,17 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PROCESS = ROOT / "config" / "open_pdk_target.yaml"
 ARCH = ROOT / "config" / "open_pdk_architecture.yaml"
+BASELINE = ROOT / "config" / "baseline_params.yaml"
+FDTD = ROOT / "config" / "sin300_3d_curved_coupler_fdtd.yaml"
 OUTPUT = ROOT / "results" / "cornerstone_mpw14_architecture_audit.json"
 
 
-def evaluate(process: dict[str, Any], arch: dict[str, Any]) -> dict[str, Any]:
+def evaluate(
+    process: dict[str, Any],
+    arch: dict[str, Any],
+    baseline: dict[str, Any] | None = None,
+    fdtd_config: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     mpw = process["mpw14"]
     pdk_optical = process["optical_reference"]
     p = arch["architecture"]
@@ -28,6 +36,12 @@ def evaluate(process: dict[str, Any], arch: dict[str, Any]) -> dict[str, Any]:
     heater = p["heater_design"]
     io = p["io"]
     release = p["release"]
+    process_route = process.get("process", {})
+    process_schedule = process_route.get("schedule", {})
+    baseline_route = (baseline or {}).get("fabrication_target", {})
+    baseline_physical = (baseline or {}).get("crow_circuit", {}).get("physical", {})
+    fdtd_model = (fdtd_config or {}).get("model", {})
+    fdtd_geometry = fdtd_model.get("geometry", {})
 
     findings: list[dict[str, str]] = []
 
@@ -44,10 +58,97 @@ def evaluate(process: dict[str, Any], arch: dict[str, Any]) -> dict[str, Any]:
     pdk_min_radius = float(pdk_optical["minimum_bend_radius_um"])
     recommended_radius = float(pdk_optical["recommended_bend_radius_um"])
 
+    # Cross-file route identity prevents stale or partially edited configs from
+    # looking consistent when they describe different hardware.
+    architecture_route_matches = (
+        p.get("foundry") == process_route.get("foundry")
+        and p.get("platform") == process_route.get("platform")
+        and p.get("mpw_call") == mpw.get("call_name")
+        and mpw.get("call_name") == process_schedule.get("mpw_call")
+    )
+    record(
+        "architecture_matches_active_process_route",
+        "PASS" if architecture_route_matches else "MISMATCH",
+        "Architecture foundry/platform/MPW call must match the active process profile. "
+        f"Architecture={p.get('foundry')}/{p.get('platform')}/{p.get('mpw_call')}; "
+        f"process={process_route.get('foundry')}/{process_route.get('platform')}/"
+        f"{process_schedule.get('mpw_call')}.",
+    )
+
+    baseline_route_matches = (
+        bool(baseline_route)
+        and baseline_route.get("foundry") == process_route.get("foundry")
+        and baseline_route.get("offering") == process_schedule.get("mpw_call")
+        and baseline_route.get("silicon_nitride_platform") == process_route.get("platform")
+        and baseline_route.get("architecture") == p.get("id")
+    )
+    record(
+        "simulation_baseline_matches_active_process_route",
+        "PASS" if baseline_route_matches else ("MISSING_INPUT" if not baseline_route else "MISMATCH"),
+        "The active fabrication target in baseline_params.yaml must identify the same "
+        "foundry, MPW offering, SiN platform, and architecture ID as the process and "
+        f"architecture configs. Baseline route={baseline_route or 'MISSING'}.",
+    )
+
+    baseline_commit = baseline_route.get("pdk_commit")
+    process_commit = process_route.get("pdk_commit")
+    record(
+        "simulation_baseline_pdk_revision_matches",
+        "PASS" if baseline_commit and baseline_commit == process_commit else "MISMATCH",
+        f"Baseline PDK commit={baseline_commit!r}; active process PDK commit={process_commit!r}.",
+    )
+
+    baseline_ring_count = baseline_physical.get("ring_count")
+    ring_count_status = (
+        "MISSING_INPUT" if baseline_ring_count is None
+        else "PASS" if ring_count == int(baseline_ring_count)
+        else "MISMATCH"
+    )
     record(
         "ring_count_matches_simulation",
-        "PASS" if ring_count == 8 else "MISMATCH",
-        f"Architecture has {ring_count}; current SAX baseline has 8.",
+        ring_count_status,
+        f"Architecture has {ring_count} rings; active crow_circuit.physical baseline has "
+        f"{baseline_ring_count!r}. The superseded initial_layout_baseline is intentionally ignored.",
+    )
+
+    baseline_radius_m = baseline_physical.get("ring_radius_m")
+    baseline_radius_um = None if baseline_radius_m is None else float(baseline_radius_m) * 1e6
+    radius_match = baseline_radius_um is not None and abs(radius - baseline_radius_um) <= 1e-9
+    record(
+        "ring_radius_matches_simulation",
+        "PASS" if radius_match else ("MISSING_INPUT" if baseline_radius_um is None else "MISMATCH"),
+        f"Architecture radius={radius:.6g} um; active simulation radius={baseline_radius_um!r} um.",
+    )
+
+    fdtd_pdk_commit = fdtd_model.get("pdk_commit")
+    record(
+        "3d_fdtd_model_pdk_revision_matches",
+        "PASS" if fdtd_pdk_commit and fdtd_pdk_commit == process_commit else ("MISSING_INPUT" if not fdtd_pdk_commit else "MISMATCH"),
+        f"3-D Meep model PDK commit={fdtd_pdk_commit!r}; active process PDK commit={process_commit!r}.",
+    )
+
+    fdtd_radius = fdtd_geometry.get("ring_radius_um")
+    radius_3d_match = fdtd_radius is not None and abs(radius - float(fdtd_radius)) <= 1e-9
+    record(
+        "ring_radius_matches_3d_fdtd_model",
+        "PASS" if radius_3d_match else ("MISSING_INPUT" if fdtd_radius is None else "MISMATCH"),
+        f"Architecture radius={radius:.6g} um; 3-D Meep model radius={fdtd_radius!r} um.",
+    )
+
+    fdtd_width = fdtd_geometry.get("core_width_um")
+    width_match = fdtd_width is not None and abs(wg_width - float(fdtd_width)) <= 1e-9
+    record(
+        "waveguide_width_matches_3d_fdtd_model",
+        "PASS" if width_match else ("MISSING_INPUT" if fdtd_width is None else "MISMATCH"),
+        f"Architecture width={wg_width:.6g} um; 3-D Meep model core width={fdtd_width!r} um.",
+    )
+
+    fdtd_gap = fdtd_geometry.get("bus_ring_edge_gap_um")
+    gap_3d_match = fdtd_gap is not None and abs(bus_gap - float(fdtd_gap)) <= 1e-9
+    record(
+        "bus_ring_gap_matches_3d_fdtd_model",
+        "PASS" if gap_3d_match else ("MISSING_INPUT" if fdtd_gap is None else "MISMATCH"),
+        f"Architecture bus-ring edge gap={bus_gap:.6g} um; 3-D Meep model gap={fdtd_gap!r} um.",
     )
     record(
         "waveguide_width_matches_pdk",
@@ -146,7 +247,9 @@ def main(argv: list[str] | None = None) -> int:
 
     process = yaml.safe_load(PROCESS.read_text(encoding="utf-8"))
     arch = yaml.safe_load(ARCH.read_text(encoding="utf-8"))
-    report = evaluate(process, arch)
+    baseline = yaml.safe_load(BASELINE.read_text(encoding="utf-8"))
+    fdtd_config = yaml.safe_load(FDTD.read_text(encoding="utf-8"))
+    report = evaluate(process, arch, baseline, fdtd_config)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
