@@ -251,3 +251,29 @@ mpw14:
     institution_must_pre_authorise_foundry_terms: true
     foundry_offers_pre_submission_drc_feedback: true
     design_review_drop_in_sessions_available: true
+
+heater_reference_component:
+  name: "Heater"
+  upstream_repository: "https://github.com/cornerstone-uos/cornerstone-pdk"
+  upstream_commit: "8ee990c9cfe779afababc51a16a87ba64b7daee1"
+  gds_path: "SiN300/components/Heater.gds"
+  gds_git_blob_sha: "354dbeae9cbbf9a6c99065137fc5b3db0259448d"
+  yaml_path: "SiN300/components/Heater.yaml"
+  yaml_git_blob_sha: "76480c5bef340d0ac64f11ab0aa88ff9bf86f6a7"
+  polygon_counts:
+    "39/0": 1
+    "41/0": 2
+  bbox_um: [-24.55, -0.45, 224.55, 180.45]
+  ports:
+    e1:
+      type: "electrical_dc"
+      center_um: [160.0, 180.45]
+      orientation_deg: 90.0
+      cross_section: "dc"
+    e2:
+      type: "electrical_dc"
+      center_um: [40.0, 180.45]
+      orientation_deg: 90.0
+      cross_section: "dc"
+  usage_status: "REFERENCE_ONLY_NOT_INTEGRATED_WITH_CROW"
+  thermal_model: "NOT_SUPPLIED_IN_PUBLIC_STANDARD_COMPONENT_FILES"
