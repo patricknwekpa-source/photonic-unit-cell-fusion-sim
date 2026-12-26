@@ -1,0 +1,56 @@
+name: SiN300 3-D coupler convergence study
+
+on:
+  workflow_dispatch:
+    inputs:
+      study:
+        description: "Which convergence sweep to execute"
+        required: true
+        type: choice
+        default: all
+        options:
+          - mesh
+          - pml
+          - domain
+          - all
+
+permissions:
+  contents: read
+
+jobs:
+  convergence:
+    name: Meep mesh, PML and domain convergence
+    # The 30/35 px-per-um 3-D Yee grids are intentionally not assigned to a
+    # standard hosted runner. Register a suitably provisioned self-hosted
+    # runner with this exact label after checking available RAM and disk.
+    runs-on: [self-hosted, linux, x64, meep-3d-highmem]
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Meep and MPB are available on the high-memory runner
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import meep as mp
+          import yaml
+          print("Meep:", getattr(mp, "__version__", "version not exposed"))
+          print("Prism:", hasattr(mp, "Prism"))
+          print("EigenModeSource:", hasattr(mp, "EigenModeSource"))
+          PY
+      - name: Record convergence plan
+        run: |
+          /usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py \
+            --study ${{ inputs.study }} \
+            --plan-only \
+            --output results/sin300_3d_curved_coupler_convergence_plan.json
+      - name: Run selected 3-D convergence sweep
+        run: |
+          /usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py \
+            --study ${{ inputs.study }} \
+            --output results/sin300_3d_curved_coupler_convergence.json
+      - name: Upload convergence report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-3d-coupler-convergence-${{ inputs.study }}
+          path: results/sin300_3d_curved_coupler_convergence*.json
+          if-no-files-found: warn

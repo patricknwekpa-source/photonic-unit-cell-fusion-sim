@@ -1,4 +1,4 @@
-.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze measurement-readiness curved-coupler-3d gate-process-audit
+.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze measurement-readiness curved-coupler-3d curved-coupler-convergence gate-process-audit
 
 verify:
 	python verify.py
@@ -62,3 +62,8 @@ gate-process-audit:
 curved-coupler-3d:
 	/usr/bin/python3 tools/simulate_sin300_3d_curved_coupler.py
 	/usr/bin/python3 -m unittest discover -s tests -p "test_sin300_3d_curved_coupler.py" -v
+
+# Execute the numerical convergence plan on a machine provisioned for the required 3-D Yee grids.
+# Example: make curved-coupler-convergence STUDY=mesh
+curved-coupler-convergence:
+	/usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py --study "$(or $(STUDY),all)"

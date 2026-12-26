@@ -1,0 +1,67 @@
+# SiN300 finite-3-D curved-coupler convergence study
+
+**Status: convergence plan and runner implemented; physical sweep results not yet executed. The model remains NOT FABRICATION READY.**
+
+This stage adds a reproducible driver and audit for mesh refinement, PML thickness, and computational-domain convergence of the finite 3-D Meep FDTD curved-coupler prototype. It does not change the device geometry, material inputs, or the existing single-mesh report.
+
+## Study design
+
+The plan is pinned in \`config/sin300_3d_curved_coupler_convergence.yaml\`.
+
+| Sweep | Cases | Comparison |
+|---|---|---|
+| Mesh | 20, 25, 30, 35 px/µm | Adjacent complex S-parameters and modal/flux powers |
+| PML | 1.0, 1.5, 2.0 µm at 30 px/µm | Adjacent PML settings, with the physical non-PML domain held fixed |
+| Domain | X-only, Y-only, Z-only, and XYZ-expanded at 30 px/µm | Each expanded cell against the base domain |
+
+The PML sweep increases each cell dimension by twice the PML-thickness increment. This preserves the location of the inner PML boundary and avoids conflating thicker absorbing layers with a smaller physical simulation region.
+
+The domain sweep is one-axis-at-a-time first, so the X, Y, and Z boundary sensitivities can be separated. A final simultaneous XYZ expansion checks the combined effect.
+
+## Acceptance criteria
+
+The comparator checks four complex coefficients (\`S11_bus_reflection\`, \`S21_bus_through\`, \`S21_curved_guide_cross\`, and the straight-reference coefficient) and five modal/flux power quantities. Current provisional numerical tolerances are:
+
+- Complex coefficient delta: \`0.01 + 0.02 × max(|S_ref|, |S_candidate|)\`.
+- Wrapped phase delta: at most 2 degrees when both coefficients have magnitude at least 0.05.
+- Each listed modal/flux power delta: at most 0.01 absolute.
+
+These are declared engineering screening tolerances, not foundry specifications. They must be reviewed before a qualification decision. Mesh comparisons are adjacent refinements; PML comparisons are adjacent thicknesses; domain cases are compared against the base domain. A missing or failed case blocks the corresponding convergence claim.
+
+## Running
+
+The complete study contains ten unique physical configurations after identical baseline cases are deduplicated. Each configuration requires a straight-bus reference solve and a curved-coupler solve. The 30/35 px/µm grids are substantially larger than the existing 8 px/µm prototype, so this workflow is manual and requires a self-hosted runner labelled \`meep-3d-highmem\`. Do not assign the full sweep to a standard GitHub-hosted runner. Verify RAM, scratch space, and runtime on the actual machine before launching \`all\`.
+
+Plan-only validation (no Meep solve):
+
+\`\`\`bash
+/usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py --study all --plan-only
+\`\`\`
+
+Run one group at a time, or run all groups on the high-memory runner:
+
+\`\`\`bash
+/usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py --study mesh
+/usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py --study pml
+/usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py --study domain
+/usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py --study all
+\`\`\`
+
+The runner writes an incremental checkpoint to \`results/sin300_3d_curved_coupler_convergence.json\` after each case. It preserves each full FDTD report and the exact resolution, PML thickness, and domain dimensions. A failed case is recorded and stops that sweep rather than being silently omitted.
+
+GitHub Actions exposes the same study as a manual workflow. It requires a self-hosted Linux x64 runner carrying the \`meep-3d-highmem\` label and an existing system Meep/MPB Python installation.
+
+## Interpretation and release gate
+
+A completed sweep with all comparisons passing establishes only numerical convergence within the declared tolerance for this model and these ports. It does not establish that the material model is correct, that the external silicon substrate index is foundry-approved, or that the result agrees with an independent Maxwell solver or measured device.
+
+The report therefore always keeps:
+
+- \`fabrication_ready = false\`;
+- \`promotion_to_circuit_model_allowed = false\`;
+- material dispersion/substrate review incomplete; and
+- independent solver or measurement comparison incomplete.
+
+Even if all three numerical sweep groups pass, a separate material-data review and independent-solver or measurement comparison remain required before coupler parameters can be promoted into the eight-ring circuit model.
+
+**This PR adds the study infrastructure only. No 20/25/30/35 px/µm convergence result is claimed until the manual high-memory workflow has completed and its JSON artifact has been audited.**
