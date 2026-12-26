@@ -1,4 +1,4 @@
-.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze measurement-readiness curved-coupler-3d curved-coupler-convergence gate-process-audit
+.PHONY: verify audit checks gds pdf experiments pdk-audit optical-test-plan optical-test-coupon cutback-analyze optical-bend-coupon bend-analyze measurement-readiness curved-coupler-3d curved-coupler-convergence curved-coupler-runner-audit gate-process-audit
 
 verify:
 	python verify.py
@@ -67,3 +67,8 @@ curved-coupler-3d:
 # Example: make curved-coupler-convergence STUDY=mesh
 curved-coupler-convergence:
 	/usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py --study "$(or $(STUDY),all)"
+
+
+# Capture host/Meep compatibility and live resources without starting an FDTD solve.
+curved-coupler-runner-audit:
+	/usr/bin/python3 tools/audit_sin300_3d_runner_environment.py --workspace "$(CURDIR)" --output results/sin300_3d_runner_environment.json
