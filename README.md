@@ -10,6 +10,8 @@ The active design branch targets CORNERSTONE's public SiN300 process at 1550 nm.
 
 This is not the original bonded-TFLN/RF architecture. The SiN300 process has no monolithic TFLN film or fast electro-optic RF modulator. Its intended tuning is quasi-static thermal trimming; fast time-bin modulation would require an external electro-optic component.
 
+The old LIGENTEC MPW-LN/AN800 profile is retained in `config/fabrication_target.yaml` as a superseded historical candidate. The `fabrication_readiness.py` CI report labels that legacy route separately and identifies CORNERSTONE SiN300 as the active process candidate; a legacy LIGENTEC result must not be interpreted as current SiN300 sign-off.
+
 ## Current engineering status
 
 - **Optical layout:** eight R=80 µm, 1.2 µm-wide SiN ring candidates and official 1550 nm grating-coupler geometry. Ring-to-ring and bus-to-ring gaps are 0.5 µm and remain optically uncalibrated.

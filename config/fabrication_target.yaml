@@ -1,5 +1,6 @@
-# Candidate manufacturing target for the 1550 nm SiN/TFLN unit cell.
-# Public platform data only. This is NOT a replacement for the licensed foundry PDK.
+# Historical manufacturing candidate for the original 1550 nm SiN/TFLN unit cell.
+# Superseded by config/open_pdk_target.yaml (active CORNERSTONE SiN300 workstream).
+# Retained only as a historical LIGENTEC MPW-LN/AN800 readiness evidence contract.
 target:
   foundry: "LIGENTEC" # Historical candidate only; active open-PDK evaluation is in open_pdk_target.yaml.
   offering: "MPW-LN"
