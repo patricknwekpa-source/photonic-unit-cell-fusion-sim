@@ -30,7 +30,7 @@ These are declared engineering screening tolerances, not foundry specifications.
 
 ## Running
 
-The complete study contains ten unique physical configurations after identical baseline cases are deduplicated. Each configuration requires a straight-bus reference solve and a curved-coupler solve. The 30/35 px/µm grids are substantially larger than the existing 8 px/µm prototype, so this workflow is manual and requires a self-hosted runner labelled \`meep-3d-highmem\`. Do not assign the full sweep to a standard GitHub-hosted runner. Verify RAM, scratch space, and runtime on the actual machine before launching \`all\`.
+The complete study contains ten unique physical configurations after identical baseline cases are deduplicated. Each configuration requires a straight-bus reference solve and a curved-coupler solve. The 30/35 px/µm grids are substantially larger than the existing 8 px/µm prototype, so this workflow is manual and requires a self-hosted runner labelled \`meep-3d-highmem-v2\`. Do not assign the full sweep to a standard GitHub-hosted runner. Verify RAM, scratch space, and runtime on the actual machine before launching \`all\`.
 
 Plan-only validation (no Meep solve):
 
@@ -67,7 +67,7 @@ For GitHub Actions, enter the prior workflow run ID in the optional \`resume_fro
 
 GitHub Actions now separates a lightweight hosted preflight from the actual Maxwell sweep. The preflight runs on `ubuntu-latest` for pull requests, relevant pushes to `main`, and manual dispatches. It prints a case-by-case estimate of Yee-grid dimensions and grid-point counts, then uploads the plan JSON. These are geometric grid-size estimates only; they are not RAM estimates and do not predict actual Meep memory use.
 
-The physical convergence job runs only for a manual dispatch, after the hosted preflight succeeds. It still requires a self-hosted Linux x64 runner carrying the `meep-3d-highmem` label and an existing system Meep/MPB Python installation. Pull-request and push preflights never request or wait for that runner.
+The physical convergence job runs only for a manual dispatch, after the hosted preflight succeeds. It still requires a self-hosted Linux x64 runner carrying the `meep-3d-highmem-v2` label and an existing system Meep/MPB Python installation. Pull-request and push preflights never request or wait for that runner.
 
 ### High-memory runner environment audit
 
@@ -83,7 +83,7 @@ It checks Linux/x86-64, Python 3.10 or newer, required Meep geometry/source/flux
 
 A passing audit means only that the required software interfaces and basic host telemetry are present. It does **not** certify enough memory or disk for a particular sweep, because Meep's true memory use depends on grid allocation, fields, material arrays, PML, runtime behaviour, and build configuration. Resource values are point-in-time observations. The report always sets `capacity_assessment = NOT_ASSESSED`, `simulation_executed = false`, and `fabrication_ready = false`; it must not be used as a RAM prediction or convergence result. An audit JSON artifact is retained even when the runner audit fails.
 
-The manual workflow dispatch includes a `preflight_only` boolean that defaults to `true`. The first dispatch on a newly registered runner should keep this default: it runs the software/resource audit and uploads the report and plan without launching any FDTD cases. Review the captured resources and independently confirm that the machine is provisioned for the selected sweep before dispatching again with `preflight_only = false`. Turning off preflight-only is an operator decision; it does not change the audit's capacity status or make the reported grid-point count a memory estimate.
+The updated workflow uses the versioned self-hosted label `meep-3d-highmem-v2`. Keep the retired `meep-3d-highmem` label off this runner while the earlier queued workflow run is still pending: that older run was created from a workflow revision that only requests the retired label. This separation prevents the stale queued job from being picked up by the newly registered runner.\n\nThe manual workflow dispatch includes a `preflight_only` boolean that defaults to `true`. The first dispatch on a newly registered runner should keep this default: it runs the software/resource audit and uploads the report and plan without launching any FDTD cases. Review the captured resources and independently confirm that the machine is provisioned for the selected sweep before dispatching again with `preflight_only = false`. Turning off preflight-only is an operator decision; it does not change the audit's capacity status or make the reported grid-point count a memory estimate.
 
 
 ## Interpretation and release gate
