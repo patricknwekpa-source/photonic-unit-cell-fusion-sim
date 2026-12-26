@@ -9,7 +9,10 @@ from tools.audit_sin300_3d_runner_environment import (
     REQUIRED_MEEP_APIS,
     build_report,
     probe_meep,
+    read_cgroup_cpu_quota,
+    read_cgroup_memory,
     read_linux_memory,
+    read_self_cgroup_telemetry,
 )
 
 
@@ -45,6 +48,101 @@ class SiN300RunnerMemoryProbeTests(unittest.TestCase):
         self.assertIsNone(total)
         self.assertEqual(available, 0)
 
+    def test_reads_cgroup_v2_memory_limit_and_available_bytes(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            (group / "memory.max").write_text(str(8 * 1024**3), encoding="utf-8")
+            (group / "memory.current").write_text(str(3 * 1024**3), encoding="utf-8")
+            result = read_cgroup_memory(group)
+
+        self.assertEqual(result["source"], "cgroup_v2")
+        self.assertEqual(result["status"], "LIMITED")
+        self.assertEqual(result["limit_bytes"], 8 * 1024**3)
+        self.assertEqual(result["available_bytes"], 5 * 1024**3)
+
+    def test_cgroup_v2_max_is_reported_as_unlimited(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            (group / "memory.max").write_text("max", encoding="utf-8")
+            (group / "memory.current").write_text("4096", encoding="utf-8")
+            result = read_cgroup_memory(group)
+        self.assertEqual(result["status"], "UNLIMITED")
+        self.assertIsNone(result["limit_bytes"])
+
+    def test_reads_cgroup_v1_memory_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            (group / "memory.limit_in_bytes").write_text(str(8 * 1024**3), encoding="utf-8")
+            (group / "memory.usage_in_bytes").write_text(str(2 * 1024**3), encoding="utf-8")
+            result = read_cgroup_memory(group)
+        self.assertEqual(result["source"], "cgroup_v1")
+        self.assertEqual(result["available_bytes"], 6 * 1024**3)
+
+    def test_cgroup_v1_unlimited_memory_sentinel_is_not_treated_as_capacity(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            (group / "memory.limit_in_bytes").write_text(str(1 << 61), encoding="utf-8")
+            (group / "memory.usage_in_bytes").write_text("4096", encoding="utf-8")
+            result = read_cgroup_memory(group)
+        self.assertEqual(result["status"], "UNLIMITED")
+        self.assertIsNone(result["limit_bytes"])
+
+    def test_reads_cgroup_v2_cpu_quota_as_fractional_capacity(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            (group / "cpu.max").write_text("150000 100000", encoding="utf-8")
+            result = read_cgroup_cpu_quota(group)
+        self.assertEqual(result["status"], "LIMITED")
+        self.assertEqual(result["quota_cpus"], 1.5)
+
+    def test_cgroup_v2_unlimited_cpu_quota(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            (group / "cpu.max").write_text("max 100000", encoding="utf-8")
+            result = read_cgroup_cpu_quota(group)
+        self.assertEqual(result["status"], "UNLIMITED")
+        self.assertIsNone(result["quota_cpus"])
+
+    def test_reads_cgroup_v1_cpu_quota(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            (group / "cpu.cfs_quota_us").write_text("250000", encoding="utf-8")
+            (group / "cpu.cfs_period_us").write_text("100000", encoding="utf-8")
+            result = read_cgroup_cpu_quota(group)
+        self.assertEqual(result["source"], "cgroup_v1")
+        self.assertEqual(result["quota_cpus"], 2.5)
+
+    def test_aggregates_parent_and_child_cgroup_limits(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            parent = root / "jobs"
+            child = parent / "worker"
+            child.mkdir(parents=True)
+            (parent / "memory.max").write_text(str(16 * 1024**3), encoding="utf-8")
+            (parent / "memory.current").write_text(str(8 * 1024**3), encoding="utf-8")
+            (parent / "cpu.max").write_text("250000 100000", encoding="utf-8")
+            (child / "memory.max").write_text(str(12 * 1024**3), encoding="utf-8")
+            (child / "memory.current").write_text(str(11 * 1024**3), encoding="utf-8")
+            (child / "cpu.max").write_text("400000 100000", encoding="utf-8")
+            membership = root / "proc-self-cgroup"
+            membership.write_text("0::/jobs/worker\n", encoding="utf-8")
+
+            result = read_self_cgroup_telemetry(membership, root)
+
+        self.assertEqual(result["version"], "v2")
+        self.assertEqual(result["memory"]["limit_bytes"], 12 * 1024**3)
+        self.assertEqual(result["memory"]["available_bytes"], 1 * 1024**3)
+        self.assertEqual(result["cpu"]["quota_cpus"], 2.5)
+
+    def test_cgroup_path_cannot_escape_the_mount_root(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            membership = root / "proc-self-cgroup"
+            membership.write_text("0::/../../tmp\n", encoding="utf-8")
+            result = read_self_cgroup_telemetry(membership, root)
+        self.assertEqual(result["memory"]["status"], "NOT_DETECTED")
+        self.assertEqual(result["cpu"]["status"], "NOT_DETECTED")
+
 
 class SiN300RunnerEnvironmentAuditTests(unittest.TestCase):
     @staticmethod
@@ -64,6 +162,7 @@ class SiN300RunnerEnvironmentAuditTests(unittest.TestCase):
             "python_version": (3, 12, 1),
             "python_version_string": "3.12.1",
             "cpu_count": 16,
+            "cpu_affinity_count": 12,
             "total_memory_bytes": 128 * 1024**3,
             "available_memory_bytes": 96 * 1024**3,
             "free_disk_bytes": 400 * 1024**3,
@@ -81,6 +180,53 @@ class SiN300RunnerEnvironmentAuditTests(unittest.TestCase):
         self.assertFalse(report["fabrication_ready"])
         self.assertEqual(report["failed_checks"], [])
         self.assertEqual(report["resources"]["available_memory_gib"], 96.0)  # type: ignore[index]
+        self.assertEqual(report["resources"]["effective_cpu_capacity"], 12.0)  # type: ignore[index]
+        self.assertEqual(report["schema_version"], 2)
+
+    def test_report_uses_cgroup_limits_instead_of_host_capacity(self) -> None:
+        cgroup = {
+            "version": "v2",
+            "memory": {
+                "status": "LIMITED",
+                "limit_bytes": 16 * 1024**3,
+                "current_bytes": 10 * 1024**3,
+                "available_bytes": 6 * 1024**3,
+            },
+            "cpu": {"status": "LIMITED", "quota_cpus": 2.5},
+        }
+        report = self.make_report(
+            total_memory_bytes=64 * 1024**3,
+            available_memory_bytes=40 * 1024**3,
+            cpu_affinity_count=8,
+            cgroup=cgroup,
+        )
+        self.assertEqual(report["resources"]["total_memory_gib"], 16.0)  # type: ignore[index]
+        self.assertEqual(report["resources"]["available_memory_gib"], 6.0)  # type: ignore[index]
+        self.assertEqual(report["resources"]["effective_cpu_capacity"], 2.5)  # type: ignore[index]
+
+    def test_missing_cgroup_usage_fails_closed_when_a_limit_exists(self) -> None:
+        cgroup = {
+            "version": "v2",
+            "memory": {
+                "status": "LIMIT_DETECTED_USAGE_UNAVAILABLE",
+                "limit_bytes": 16 * 1024**3,
+                "current_bytes": None,
+                "available_bytes": None,
+            },
+            "cpu": {"status": "NOT_DETECTED", "quota_cpus": None},
+        }
+        report = self.make_report(cgroup=cgroup)
+        self.assertIn("memory_telemetry_available", report["failed_checks"])
+        self.assertIsNone(report["resources"]["available_memory_bytes"])  # type: ignore[index]
+
+    def test_invalid_cgroup_cpu_quota_fails_closed(self) -> None:
+        cgroup = {
+            "version": "v2",
+            "memory": {"status": "UNLIMITED", "limit_bytes": None, "available_bytes": None},
+            "cpu": {"status": "INVALID", "quota_cpus": None},
+        }
+        report = self.make_report(cgroup=cgroup)
+        self.assertIn("cgroup_cpu_quota_telemetry_valid", report["failed_checks"])
 
     def test_wrong_architecture_fails_compatibility(self) -> None:
         report = self.make_report(machine="aarch64")
