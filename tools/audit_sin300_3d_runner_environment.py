@@ -26,6 +26,7 @@ REQUIRED_MEEP_APIS = (
     "Medium",
     "Block",
     "Prism",
+    "inf",
     "EigenModeSource",
     "GaussianSource",
     "PML",
