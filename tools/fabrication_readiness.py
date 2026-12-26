@@ -127,6 +127,14 @@ def evaluate_readiness(
         ),
         "evaluated_route_selection_status": selection_status,
         "active_process_route": active_route,
+        "active_route_scope_note": (
+            "Metadata only: this report evaluates the superseded LIGENTEC MPW-LN/AN800 "
+            "contract and does not qualify the active CORNERSTONE SiN300 process."
+            if historical and active_route is not None
+            else "No separate active-route metadata was supplied to this report."
+            if active_route is None
+            else "Active-route metadata only; fabrication qualification is evaluated separately."
+        ),
         "foundry": target["foundry"],
         "offering": target["offering"],
         "silicon_nitride_platform": target["silicon_nitride_platform"],
@@ -149,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--require-ready",
         action="store_true",
-        help="Return exit code 2 when any fabrication release prerequisite is missing.",
+        help="Return exit code 2 when the evaluated historical LIGENTEC release prerequisites are missing.",
     )
     args = parser.parse_args(argv)
 
@@ -186,7 +194,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"BLOCKER: {blocker}")
 
     if args.require_ready and not report["fabrication_ready"]:
-        print("RELEASE DENIED: fabrication qualification is incomplete.")
+        scope = (
+            "historical LIGENTEC MPW-LN/AN800 route"
+            if report["evaluated_route_scope"] == "HISTORICAL_SUPERSEDED_ROUTE_ONLY"
+            else "evaluated route"
+        )
+        print(f"RELEASE DENIED for {scope}: qualification is incomplete.")
         return 2
     return 0
 
