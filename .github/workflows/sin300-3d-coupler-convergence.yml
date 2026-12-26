@@ -13,9 +13,15 @@ on:
           - pml
           - domain
           - all
+      resume_from_run_id:
+        description: "Optional earlier workflow run ID containing a checkpoint artifact"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   convergence:
@@ -27,6 +33,21 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+      - name: Restore checkpoint artifact from an earlier run
+        id: restore_checkpoint
+        if: ${{ inputs.resume_from_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: sin300-3d-coupler-convergence-${{ inputs.study }}
+          run-id: ${{ inputs.resume_from_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: resume-checkpoint
+      - name: Stage restored convergence checkpoint
+        if: steps.restore_checkpoint.outcome == 'success'
+        run: |
+          mkdir -p results
+          cp resume-checkpoint/sin300_3d_curved_coupler_convergence.json \
+            results/sin300_3d_curved_coupler_convergence.json
       - name: Verify Meep and MPB are available on the high-memory runner
         run: |
           /usr/bin/python3 - <<'PY'
@@ -44,9 +65,13 @@ jobs:
             --output results/sin300_3d_curved_coupler_convergence_plan.json
       - name: Run selected 3-D convergence sweep
         run: |
-          /usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py \
-            --study ${{ inputs.study }} \
-            --output results/sin300_3d_curved_coupler_convergence.json
+          CHECKPOINT=results/sin300_3d_curved_coupler_convergence.json
+          ARGS=(--study "${{ inputs.study }}" --output "$CHECKPOINT")
+          if [ -s "$CHECKPOINT" ]; then
+            ARGS+=(--resume)
+            echo "Prior checkpoint restored; completed FDTD cases will be skipped."
+          fi
+          /usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py "${ARGS[@]}"
       - name: Upload convergence report
         if: always()
         uses: actions/upload-artifact@v4

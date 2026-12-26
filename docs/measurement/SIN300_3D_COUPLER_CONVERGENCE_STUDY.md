@@ -49,6 +49,22 @@ Run one group at a time, or run all groups on the high-memory runner:
 
 The runner writes an incremental checkpoint to \`results/sin300_3d_curved_coupler_convergence.json\` after each case. It preserves each full FDTD report and the exact resolution, PML thickness, and domain dimensions. A failed case is recorded and stops that sweep rather than being silently omitted.
 
+
+### Resuming an interrupted run
+
+A checkpoint can be resumed on the same machine:
+
+\`\`\`bash
+/usr/bin/python3 tools/run_sin300_3d_coupler_convergence.py \
+  --study mesh \
+  --output results/sin300_3d_curved_coupler_convergence.json \
+  --resume
+\`\`\`
+
+The runner fingerprints the study YAML, material inputs, base model, scope, cases, comparisons, and SHA-256 hashes of both the convergence runner and the underlying FDTD solver source. It reuses only completed cases whose report metadata, resolution, PDK revision, complex S-parameters and power metrics pass validation. A failed case is retried; previously completed cases are skipped. If the fingerprint differs, resume is rejected rather than silently mixing results from different model settings.
+
+For GitHub Actions, enter the prior workflow run ID in the optional \`resume_from_run_id\` field when dispatching the next run. The workflow downloads that run's checkpoint artifact and passes \`--resume\` automatically when the artifact is present. Use the same study selection as the prior run. If a run ID is supplied but its artifact is unavailable, the workflow stops before launching any FDTD cases. A checkpoint with a different fingerprint also fails closed.
+
 GitHub Actions exposes the same study as a manual workflow. It requires a self-hosted Linux x64 runner carrying the \`meep-3d-highmem\` label and an existing system Meep/MPB Python installation.
 
 ## Interpretation and release gate

@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 import copy
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from tools.run_sin300_3d_coupler_convergence import (
     assemble_study_report,
     build_plan,
     compare_reports,
     load_study,
+    run_study,
+    _comparison_design_check,
 )
 from tools.simulate_sin300_3d_curved_coupler import load_inputs
 
@@ -162,12 +168,149 @@ class SiN300ConvergenceComparatorTests(unittest.TestCase):
         study = load_study()
         materials, model = load_inputs()
         cases, comparisons = build_plan(study, model, "mesh")
-        fake_results = {case["case_id"]: self.report() for case in cases}
+        fake_results = {}
+        for case in cases:
+            item = self.report()
+            item["solver"] = {
+                "dimensions": 3,
+                "resolution_pixels_per_um": case["resolution_pixels_per_um"],
+            }
+            item["convergence_case"] = {
+                "case_id": case["case_id"],
+                "pml_thickness_um": case["pml_thickness_um"],
+                "cell_sizes_um": case["cell_sizes_um"],
+            }
+            fake_results[case["case_id"]] = item
         report = assemble_study_report(study, "mesh", cases, comparisons, fake_results, {})
         self.assertEqual("PARTIAL_STUDY_PASSED_NOT_FULL_CONVERGENCE", report["status"])
         self.assertFalse(report["qualification"]["full_numerical_convergence_established"])
         self.assertFalse(report["fabrication_ready"])
         self.assertFalse(report["promotion_to_circuit_model_allowed"])
+
+
+
+class SiN300ConvergenceResumeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.materials, cls.model = load_inputs()
+
+    def fake_report(self, materials, model, *, resolution):
+        return {
+            "fabrication_ready": False,
+            "solver": {
+                "dimensions": 3,
+                "resolution_pixels_per_um": resolution,
+            },
+            "material_model": {"pdk_commit": model["pdk_commit"]},
+            "ports": {
+                "s_parameters": {
+                    "S11_bus_reflection": {"real": 0.10, "imag": 0.02},
+                    "S21_bus_through": {"real": 0.80, "imag": 0.10},
+                    "S21_curved_guide_cross": {"real": 0.30, "imag": -0.05},
+                    "S21_straight_reference": {"real": 0.999, "imag": 0.0},
+                }
+            },
+            "power_fractions": {
+                "bus_reflection": 0.010,
+                "bus_through": 0.650,
+                "curved_guide_cross": 0.090,
+                "straight_reference_bus_through": 0.999,
+                "straight_reference_flux_transmission": 0.996,
+            },
+        }
+
+    def test_completed_checkpoint_resumes_without_repeating_cases(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "mesh.json"
+            with patch(
+                "tools.run_sin300_3d_coupler_convergence.run_fdtd",
+                side_effect=self.fake_report,
+            ) as solver:
+                first = run_study("mesh", output)
+                self.assertEqual(4, solver.call_count)
+                self.assertEqual("COMPLETE", first["run_state"])
+            with patch(
+                "tools.run_sin300_3d_coupler_convergence.run_fdtd",
+                side_effect=AssertionError("completed case was rerun"),
+            ):
+                resumed = run_study("mesh", output, resume=True)
+            self.assertEqual(4, resumed["completed_case_count"])
+            self.assertEqual("COMPLETE", resumed["run_state"])
+
+    def test_interrupted_run_reuses_completed_case_and_retries_failed_case(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "mesh.json"
+            calls = {"count": 0}
+
+            def stop_after_one(materials, model, *, resolution):
+                calls["count"] += 1
+                if calls["count"] == 2:
+                    raise RuntimeError("simulated interruption")
+                return self.fake_report(materials, model, resolution=resolution)
+
+            with patch(
+                "tools.run_sin300_3d_coupler_convergence.run_fdtd",
+                side_effect=stop_after_one,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "simulated interruption"):
+                    run_study("mesh", output)
+            saved = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual("FAILED", saved["run_state"])
+            self.assertEqual(1, saved["completed_case_count"])
+
+            with patch(
+                "tools.run_sin300_3d_coupler_convergence.run_fdtd",
+                side_effect=RuntimeError("second interruption"),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "second interruption"):
+                    run_study("mesh", output, resume=True)
+            saved_again = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual("FAILED", saved_again["run_state"])
+            self.assertTrue(saved_again["resume_history"])
+
+            with patch(
+                "tools.run_sin300_3d_coupler_convergence.run_fdtd",
+                side_effect=self.fake_report,
+            ) as solver:
+                resumed = run_study("mesh", output, resume=True)
+            self.assertEqual(3, solver.call_count)
+            self.assertEqual(4, resumed["completed_case_count"])
+            self.assertEqual("COMPLETE", resumed["run_state"])
+            self.assertGreaterEqual(len(resumed["resume_history"]), 2)
+
+    def test_resume_rejects_a_checkpoint_for_different_plan(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "mesh.json"
+            with patch(
+                "tools.run_sin300_3d_coupler_convergence.run_fdtd",
+                side_effect=self.fake_report,
+            ):
+                run_study("mesh", output)
+            saved = json.loads(output.read_text(encoding="utf-8"))
+            saved["plan_fingerprint"] = "not-the-current-plan"
+            output.write_text(json.dumps(saved), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                run_study("mesh", output, resume=True)
+
+    def test_mesh_comparison_rejects_changed_physical_domain(self) -> None:
+        reference = {
+            "solver": {"resolution_pixels_per_um": 20},
+            "convergence_case": {
+                "pml_thickness_um": 1.0,
+                "cell_sizes_um": [50.0, 13.5, 16.0],
+            },
+        }
+        candidate = {
+            "solver": {"resolution_pixels_per_um": 25},
+            "convergence_case": {
+                "pml_thickness_um": 1.0,
+                "cell_sizes_um": [52.0, 13.5, 16.0],
+            },
+        }
+        result = _comparison_design_check("mesh", reference, candidate)
+        self.assertFalse(result["passed"])
+        self.assertEqual("mesh_pair_must_refine_resolution_only", result["reason"])
+
 
 
 if __name__ == "__main__":
