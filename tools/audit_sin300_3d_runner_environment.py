@@ -87,7 +87,17 @@ def read_cgroup_memory(cgroup_dir: Path) -> dict[str, Any]:
 
     if v2_limit.is_file():
         source = "cgroup_v2"
-        limit_text = v2_limit.read_text(encoding="utf-8").strip()
+        try:
+            limit_text = v2_limit.read_text(encoding="utf-8").strip()
+        except OSError:
+            return {
+                "source": source,
+                "status": "UNRESOLVED",
+                "limit_bytes": None,
+                "current_bytes": None,
+                "available_bytes": None,
+                "resolution_error": "cgroup v2 memory limit file is unreadable",
+            }
         current = _read_int(v2_current)
         if limit_text == "max":
             limit = None
@@ -149,7 +159,15 @@ def read_cgroup_cpu_quota(cgroup_dir: Path) -> dict[str, Any]:
     v1_period = cgroup_dir / "cpu.cfs_period_us"
 
     if v2_quota.is_file():
-        fields = v2_quota.read_text(encoding="utf-8").split()
+        try:
+            fields = v2_quota.read_text(encoding="utf-8").split()
+        except OSError:
+            return {
+                "source": "cgroup_v2",
+                "status": "UNRESOLVED",
+                "quota_cpus": None,
+                "resolution_error": "cgroup v2 CPU quota file is unreadable",
+            }
         if len(fields) != 2:
             return {"source": "cgroup_v2", "status": "INVALID", "quota_cpus": None}
         if fields[0] == "max":
@@ -168,9 +186,18 @@ def read_cgroup_cpu_quota(cgroup_dir: Path) -> dict[str, Any]:
 
     if v1_quota.is_file() and v1_period.is_file():
         try:
-            quota = int(v1_quota.read_text(encoding="utf-8").strip())
-            period = int(v1_period.read_text(encoding="utf-8").strip())
-        except (OSError, ValueError):
+            quota_text = v1_quota.read_text(encoding="utf-8").strip()
+            period_text = v1_period.read_text(encoding="utf-8").strip()
+        except OSError:
+            return {
+                "source": "cgroup_v1",
+                "status": "UNRESOLVED",
+                "quota_cpus": None,
+                "resolution_error": "cgroup v1 CPU quota files are unreadable",
+            }
+        try:
+            quota, period = int(quota_text), int(period_text)
+        except ValueError:
             return {"source": "cgroup_v1", "status": "INVALID", "quota_cpus": None}
         if quota < 0:
             return {"source": "cgroup_v1", "status": "UNLIMITED", "quota_cpus": None}
@@ -218,17 +245,27 @@ def _aggregate_memory_limits(
     process_dir: Path | None,
     mount_root: Path,
     version: str,
+    unresolved_reason: str | None = None,
 ) -> dict[str, Any]:
     if process_dir is None:
-        return read_cgroup_memory(Path("/__cgroup_not_present__"))
+        return {
+            "source": version,
+            "status": "UNRESOLVED" if unresolved_reason else "NOT_DETECTED",
+            "limit_bytes": None,
+            "current_bytes": None,
+            "available_bytes": None,
+            **({"resolution_error": unresolved_reason} if unresolved_reason else {}),
+        }
     records = [
         read_cgroup_memory(directory)
         for directory in _cgroup_ancestors(process_dir, mount_root)
     ]
-    if any(item.get("status") == "INVALID" for item in records):
+    blocking_statuses = {item.get("status") for item in records} & {"INVALID", "UNRESOLVED"}
+    if blocking_statuses:
+        blocking_status = "INVALID" if "INVALID" in blocking_statuses else "UNRESOLVED"
         return {
             "source": version,
-            "status": "INVALID",
+            "status": blocking_status,
             "limit_bytes": None,
             "current_bytes": None,
             "available_bytes": None,
@@ -265,17 +302,25 @@ def _aggregate_cpu_quotas(
     process_dir: Path | None,
     mount_root: Path,
     version: str,
+    unresolved_reason: str | None = None,
 ) -> dict[str, Any]:
     if process_dir is None:
-        return read_cgroup_cpu_quota(Path("/__cgroup_not_present__"))
+        return {
+            "source": version,
+            "status": "UNRESOLVED" if unresolved_reason else "NOT_DETECTED",
+            "quota_cpus": None,
+            **({"resolution_error": unresolved_reason} if unresolved_reason else {}),
+        }
     records = [
         read_cgroup_cpu_quota(directory)
         for directory in _cgroup_ancestors(process_dir, mount_root)
     ]
-    if any(item.get("status") == "INVALID" for item in records):
+    blocking_statuses = {item.get("status") for item in records} & {"INVALID", "UNRESOLVED"}
+    if blocking_statuses:
+        blocking_status = "INVALID" if "INVALID" in blocking_statuses else "UNRESOLVED"
         return {
             "source": version,
-            "status": "INVALID",
+            "status": blocking_status,
             "quota_cpus": None,
             "ancestor_quotas": records,
         }
@@ -308,11 +353,22 @@ def read_self_cgroup_telemetry(
     try:
         lines = proc_cgroup_path.read_text(encoding="utf-8").splitlines()
     except OSError:
-        missing = Path("/__cgroup_not_present__")
         return {
             "version": "unknown",
-            "memory": read_cgroup_memory(missing),
-            "cpu": read_cgroup_cpu_quota(missing),
+            "memory": {
+                "source": "cgroup",
+                "status": "UNRESOLVED",
+                "limit_bytes": None,
+                "current_bytes": None,
+                "available_bytes": None,
+                "resolution_error": "could not read /proc/self/cgroup",
+            },
+            "cpu": {
+                "source": "cgroup",
+                "status": "UNRESOLVED",
+                "quota_cpus": None,
+                "resolution_error": "could not read /proc/self/cgroup",
+            },
         }
 
     unified_path: str | None = None
@@ -330,10 +386,19 @@ def read_self_cgroup_telemetry(
 
     if unified_path is not None:
         process_dir = _safe_cgroup_directory(cgroup_root, unified_path)
+        unresolved_reason = (
+            "cgroup v2 membership path could not be mapped safely within the cgroup mount"
+            if process_dir is None
+            else None
+        )
         return {
             "version": "v2",
-            "memory": _aggregate_memory_limits(process_dir, cgroup_root, "cgroup_v2"),
-            "cpu": _aggregate_cpu_quotas(process_dir, cgroup_root, "cgroup_v2"),
+            "memory": _aggregate_memory_limits(
+                process_dir, cgroup_root, "cgroup_v2", unresolved_reason
+            ),
+            "cpu": _aggregate_cpu_quotas(
+                process_dir, cgroup_root, "cgroup_v2", unresolved_reason
+            ),
         }
 
     memory_path = controller_paths.get("memory")
@@ -355,10 +420,24 @@ def read_self_cgroup_telemetry(
                 cpu_mount_root = root
                 break
 
+    memory_unresolved = (
+        "cgroup v1 memory-controller membership could not be mapped safely"
+        if memory_path is not None and memory_dir is None
+        else None
+    )
+    cpu_unresolved = (
+        "cgroup v1 CPU-controller membership could not be mapped safely"
+        if cpu_path is not None and cpu_dir is None
+        else None
+    )
     return {
         "version": "v1" if controller_paths else "unknown",
-        "memory": _aggregate_memory_limits(memory_dir, memory_root, "cgroup_v1"),
-        "cpu": _aggregate_cpu_quotas(cpu_dir, cpu_mount_root or (cgroup_root / "cpu"), "cgroup_v1"),
+        "memory": _aggregate_memory_limits(
+            memory_dir, memory_root, "cgroup_v1", memory_unresolved
+        ),
+        "cpu": _aggregate_cpu_quotas(
+            cpu_dir, cpu_mount_root or (cgroup_root / "cpu"), "cgroup_v1", cpu_unresolved
+        ),
     }
 
 
@@ -396,6 +475,8 @@ def _effective_memory(
     cgroup_memory: dict[str, Any],
 ) -> tuple[int | None, int | None]:
     """Return conservative process-visible totals/availability, not host-only figures."""
+    if cgroup_memory.get("status") in {"INVALID", "UNRESOLVED"}:
+        return None, None
     limit = cgroup_memory.get("limit_bytes")
     cgroup_available = cgroup_memory.get("available_bytes")
     if isinstance(limit, int):
@@ -452,10 +533,14 @@ def build_report(
     effective_total, effective_available = _effective_memory(
         total_memory_bytes, available_memory_bytes, memory_cgroup
     )
-    effective_cpu = _effective_cpu_capacity(
-        cpu_count,
-        cpu_affinity_count,
-        cpu_cgroup.get("quota_cpus"),
+    effective_cpu = (
+        None
+        if cpu_cgroup.get("status") in {"INVALID", "UNRESOLVED"}
+        else _effective_cpu_capacity(
+            cpu_count,
+            cpu_affinity_count,
+            cpu_cgroup.get("quota_cpus"),
+        )
     )
 
     checks = {
@@ -468,8 +553,8 @@ def build_report(
             and isinstance(effective_cpu, (int, float))
             and effective_cpu > 0
         ),
-        "cgroup_cpu_quota_telemetry_valid": cpu_cgroup.get("status") != "INVALID",
-        "cgroup_memory_telemetry_valid": memory_cgroup.get("status") != "INVALID",
+        "cgroup_cpu_quota_telemetry_valid": cpu_cgroup.get("status") not in {"INVALID", "UNRESOLVED"},
+        "cgroup_memory_telemetry_valid": memory_cgroup.get("status") not in {"INVALID", "UNRESOLVED"},
         "memory_telemetry_available": (
             isinstance(effective_total, int)
             and effective_total > 0
@@ -513,7 +598,7 @@ def build_report(
     }
 
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "audit_id": "SIN300_3D_MEEP_RUNNER_ENVIRONMENT",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "status": "PASS_COMPATIBILITY_ONLY" if compatible else "FAIL",
@@ -534,6 +619,7 @@ def build_report(
         "interpretation": [
             "A passing report confirms only platform, interpreter, telemetry, and Meep API compatibility.",
             "Host memory and CPU counts are separated from cgroup/container limits; effective values use the tighter visible limit when available.",
+            "If cgroup membership cannot be mapped or a required cgroup file cannot be read, telemetry is UNRESOLVED and host-only resources are not substituted.",
             "This audit does not estimate Meep RAM consumption, MPI scaling, wall time, or scratch-space needs.",
             "Available memory and free disk are point-in-time observations, not guarantees for the duration of a sweep.",
             "No Maxwell solve, numerical convergence decision, physical measurement, or fabrication qualification is performed.",
