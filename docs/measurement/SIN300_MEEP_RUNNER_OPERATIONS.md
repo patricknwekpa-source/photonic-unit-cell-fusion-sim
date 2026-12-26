@@ -11,6 +11,14 @@ The 3-D curved-coupler convergence workflow has two distinct jobs:
 
 The full study contains ten unique physical configurations across mesh, PML, and domain sweeps. Grid-point counts are geometric estimates, not Meep RAM predictions. Do not infer that a machine is sufficiently provisioned from the preflight plan alone.
 
+## Security warning for this repository
+
+This repository is public. GitHub recommends using self-hosted runners only with private repositories because workflows from forked pull requests can execute untrusted code on a self-hosted machine. The current Meep job is restricted to manual `workflow_dispatch`, but this guard must not be weakened to run the Meep job for pull requests or other untrusted events.
+
+Before registering any runner, a repository administrator should review the public-repository risk and the workflow permissions. Use a dedicated, isolated machine or disposable virtual machine for this workload; do not place personal files, credentials, broad network access, or unrelated projects on it. Permit only trusted maintainers to run the manual dispatch, inspect the selected workflow ref before launch, and never expose registration tokens or other credentials in logs or repository files.
+
+See GitHub's current guidance on [adding self-hosted runners](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners) and [assigning custom runner labels](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/apply-labels).
+
 ## Register the runner
 
 A repository administrator should:
