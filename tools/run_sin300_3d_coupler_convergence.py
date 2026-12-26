@@ -102,12 +102,20 @@ def build_plan(
             existing = cases_by_key[key]
             existing["aliases"].append(label)
             return str(existing["case_id"])
+        grid_dimensions = [
+            int(round(float(size) * int(resolution)))
+            for size in cell_sizes
+        ]
         case = {
             "case_id": label,
             "aliases": [label],
             "resolution_pixels_per_um": int(resolution),
             "pml_thickness_um": float(pml_um),
             "cell_sizes_um": [float(v) for v in cell_sizes],
+            # Approximate Yee-cell count from physical domain × resolution.
+            # Meep's exact discretization and solver memory are implementation-dependent.
+            "estimated_yee_grid_dimensions": grid_dimensions,
+            "estimated_yee_grid_points": math.prod(grid_dimensions),
         }
         _validate_case_geometry(model, case)
         cases_by_key[key] = case
@@ -626,13 +634,18 @@ def main() -> int:
     _, model = load_inputs()
     cases, comparisons = build_plan(study, model, args.study)
     if args.plan_only:
+        total_grid_points = sum(case["estimated_yee_grid_points"] for case in cases)
         print(json.dumps({
             "study_id": study["id"],
             "scope": args.study,
             "cases": cases,
             "comparisons": comparisons,
+            "total_estimated_yee_grid_points_across_cases": total_grid_points,
             "tolerances": study["tolerances"],
-            "execution_note": "PLAN ONLY; no Maxwell solve has been run.",
+            "execution_note": (
+                "PLAN ONLY; no Maxwell solve has been run. Grid-point counts are geometric "
+                "estimates, not measured RAM requirements or Meep memory predictions."
+            ),
         }, indent=2))
         return 0
 

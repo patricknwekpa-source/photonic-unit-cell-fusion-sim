@@ -39,6 +39,16 @@ class SiN300ConvergencePlanTests(unittest.TestCase):
         self.assertEqual(4, sum(item["group"] == "domain" for item in comparisons))
         self.assertEqual(len(cases), len({case["case_id"] for case in cases}))
         self.assertEqual(10, len(cases))
+        mesh_cases = [case for case in cases if case["case_id"].startswith("mesh_")]
+        self.assertEqual(
+            [86_400_000, 169_000_000, 291_600_000, 462_560_000],
+            [case["estimated_yee_grid_points"] for case in mesh_cases],
+        )
+        for case in cases:
+            self.assertEqual(
+                case["estimated_yee_grid_points"],
+                __import__("math").prod(case["estimated_yee_grid_dimensions"]),
+            )
 
     def test_pml_sweep_keeps_the_non_pml_domain_fixed(self) -> None:
         cases, _ = build_plan(self.study, self.model, "pml")
