@@ -150,6 +150,75 @@ def evaluate(
         "PASS" if gap_3d_match else ("MISSING_INPUT" if fdtd_gap is None else "MISMATCH"),
         f"Architecture bus-ring edge gap={bus_gap:.6g} um; 3-D Meep model gap={fdtd_gap!r} um.",
     )
+
+    # Compare the simulated vertical stack to the selected process profile.
+    process_stack = process.get("stack", {})
+    stack_dimensions = (
+        (
+            "core_thickness_matches_pdk",
+            fdtd_geometry.get("core_thickness_um"),
+            process_stack.get("core", {}).get("thickness_um"),
+            "SiN core thickness",
+        ),
+        (
+            "box_thickness_matches_pdk",
+            fdtd_geometry.get("box_thickness_um"),
+            process_stack.get("substrate_box", {}).get("thickness_um"),
+            "BOX thickness",
+        ),
+        (
+            "top_cladding_thickness_matches_pdk",
+            fdtd_geometry.get("top_cladding_thickness_um"),
+            process_stack.get("top_cladding", {}).get("thickness_um"),
+            "top-cladding thickness",
+        ),
+    )
+    for check, model_value, pdk_value, label in stack_dimensions:
+        matches = (
+            model_value is not None
+            and pdk_value is not None
+            and abs(float(model_value) - float(pdk_value)) <= 1e-9
+        )
+        missing = model_value is None or pdk_value is None
+        record(
+            check,
+            "PASS" if matches else ("MISSING_INPUT" if missing else "MISMATCH"),
+            f"3-D Meep {label}={model_value!r} um; active PDK {label}={pdk_value!r} um.",
+        )
+
+    fdtd_simulation = fdtd_model.get("simulation", {})
+    fdtd_wavelength = fdtd_simulation.get("wavelength_nm")
+    architecture_wavelength = p.get("operating_wavelength_nm")
+    pdk_wavelength = process_stack.get("nominal_reference_wavelength_nm")
+    wavelength_values = (fdtd_wavelength, architecture_wavelength, pdk_wavelength)
+    wavelength_matches = (
+        all(value is not None for value in wavelength_values)
+        and max(float(value) for value in wavelength_values)
+        - min(float(value) for value in wavelength_values) <= 1e-9
+    )
+    record(
+        "3d_fdtd_wavelength_matches_architecture_and_pdk",
+        "PASS" if wavelength_matches else ("MISSING_INPUT" if any(value is None for value in wavelength_values) else "MISMATCH"),
+        f"Meep wavelength={fdtd_wavelength!r} nm; architecture wavelength={architecture_wavelength!r} nm; PDK reference wavelength={pdk_wavelength!r} nm.",
+    )
+
+    baseline_wavelength = baseline_route.get("target_wavelength_nm")
+    record(
+        "simulation_baseline_wavelength_matches_architecture",
+        "PASS" if baseline_wavelength is not None and architecture_wavelength is not None and abs(float(baseline_wavelength) - float(architecture_wavelength)) <= 1e-9 else ("MISSING_INPUT" if baseline_wavelength is None or architecture_wavelength is None else "MISMATCH"),
+        f"Baseline target wavelength={baseline_wavelength!r} nm; architecture wavelength={architecture_wavelength!r} nm.",
+    )
+
+    baseline_reference_wavelength_m = (baseline or {}).get("project", {}).get("reference_wavelength_m")
+    baseline_reference_wavelength_nm = (
+        None if baseline_reference_wavelength_m is None
+        else float(baseline_reference_wavelength_m) * 1e9
+    )
+    record(
+        "simulation_reference_wavelength_matches_architecture",
+        "PASS" if baseline_reference_wavelength_nm is not None and architecture_wavelength is not None and abs(baseline_reference_wavelength_nm - float(architecture_wavelength)) <= 1e-9 else ("MISSING_INPUT" if baseline_reference_wavelength_nm is None or architecture_wavelength is None else "MISMATCH"),
+        f"Baseline project reference wavelength={baseline_reference_wavelength_nm!r} nm; architecture wavelength={architecture_wavelength!r} nm.",
+    )
     record(
         "waveguide_width_matches_pdk",
         "PASS" if abs(wg_width - float(pdk_optical["nominal_waveguide_width_um"])) < 1e-9 else "MISMATCH",
