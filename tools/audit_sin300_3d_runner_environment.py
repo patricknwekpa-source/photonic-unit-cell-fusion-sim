@@ -384,6 +384,26 @@ def read_self_cgroup_telemetry(
         for controller in controllers.split(","):
             controller_paths[controller] = membership
 
+    if unified_path is None and not controller_paths:
+        unresolved = "cgroup membership file contained no parseable controller records"
+        return {
+            "version": "unknown",
+            "memory": {
+                "source": "cgroup",
+                "status": "UNRESOLVED",
+                "limit_bytes": None,
+                "current_bytes": None,
+                "available_bytes": None,
+                "resolution_error": unresolved,
+            },
+            "cpu": {
+                "source": "cgroup",
+                "status": "UNRESOLVED",
+                "quota_cpus": None,
+                "resolution_error": unresolved,
+            },
+        }
+
     if unified_path is not None:
         process_dir = _safe_cgroup_directory(cgroup_root, unified_path)
         unresolved_reason = (
