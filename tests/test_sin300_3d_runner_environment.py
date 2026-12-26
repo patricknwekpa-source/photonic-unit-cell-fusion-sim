@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from tools.audit_sin300_3d_runner_environment import (
     REQUIRED_MEEP_APIS,
@@ -78,6 +79,24 @@ class SiN300RunnerMemoryProbeTests(unittest.TestCase):
         self.assertEqual(result["status"], "INVALID")
         self.assertIsNone(result["available_bytes"])
 
+    def test_unreadable_cgroup_v2_memory_limit_is_unresolved(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            group = Path(temp_dir)
+            limit_file = group / "memory.max"
+            limit_file.write_text(str(8 * 1024**3), encoding="utf-8")
+            original_read_text = Path.read_text
+
+            def deny_limit_file(path: Path, *args: object, **kwargs: object) -> str:
+                if path == limit_file:
+                    raise PermissionError("permission denied")
+                return original_read_text(path, *args, **kwargs)  # type: ignore[arg-type]
+
+            with patch.object(Path, "read_text", new=deny_limit_file):
+                result = read_cgroup_memory(group)
+
+        self.assertEqual(result["status"], "UNRESOLVED")
+        self.assertIn("unreadable", result["resolution_error"])
+
     def test_reads_cgroup_v1_memory_limit(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             group = Path(temp_dir)
@@ -149,8 +168,27 @@ class SiN300RunnerMemoryProbeTests(unittest.TestCase):
             membership = root / "proc-self-cgroup"
             membership.write_text("0::/../../tmp\n", encoding="utf-8")
             result = read_self_cgroup_telemetry(membership, root)
-        self.assertEqual(result["memory"]["status"], "NOT_DETECTED")
-        self.assertEqual(result["cpu"]["status"], "NOT_DETECTED")
+        self.assertEqual(result["memory"]["status"], "UNRESOLVED")
+        self.assertEqual(result["cpu"]["status"], "UNRESOLVED")
+
+    def test_missing_cgroup_membership_directory_is_unresolved(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            membership = root / "proc-self-cgroup"
+            membership.write_text("0::/jobs/runner\n", encoding="utf-8")
+            result = read_self_cgroup_telemetry(membership, root)
+
+        self.assertEqual(result["memory"]["status"], "UNRESOLVED")
+        self.assertEqual(result["cpu"]["status"], "UNRESOLVED")
+        self.assertIn("could not be mapped", result["memory"]["resolution_error"])
+
+    def test_unreadable_proc_cgroup_is_unresolved(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            missing = Path(temp_dir) / "missing-proc-cgroup"
+            result = read_self_cgroup_telemetry(missing, Path(temp_dir))
+
+        self.assertEqual(result["memory"]["status"], "UNRESOLVED")
+        self.assertEqual(result["cpu"]["status"], "UNRESOLVED")
 
 
 class SiN300RunnerEnvironmentAuditTests(unittest.TestCase):
@@ -190,7 +228,7 @@ class SiN300RunnerEnvironmentAuditTests(unittest.TestCase):
         self.assertEqual(report["failed_checks"], [])
         self.assertEqual(report["resources"]["available_memory_gib"], 96.0)  # type: ignore[index]
         self.assertEqual(report["resources"]["effective_cpu_capacity"], 12.0)  # type: ignore[index]
-        self.assertEqual(report["schema_version"], 2)
+        self.assertEqual(report["schema_version"], 3)
 
     def test_report_uses_cgroup_limits_instead_of_host_capacity(self) -> None:
         cgroup = {
@@ -227,6 +265,27 @@ class SiN300RunnerEnvironmentAuditTests(unittest.TestCase):
         report = self.make_report(cgroup=cgroup)
         self.assertIn("memory_telemetry_available", report["failed_checks"])
         self.assertIsNone(report["resources"]["available_memory_bytes"])  # type: ignore[index]
+
+    def test_unresolved_cgroup_telemetry_fails_closed_without_host_fallback(self) -> None:
+        cgroup = {
+            "version": "v2",
+            "memory": {
+                "status": "UNRESOLVED",
+                "limit_bytes": None,
+                "current_bytes": None,
+                "available_bytes": None,
+            },
+            "cpu": {"status": "UNRESOLVED", "quota_cpus": None},
+        }
+        report = self.make_report(cgroup=cgroup)
+
+        self.assertIn("cgroup_memory_telemetry_valid", report["failed_checks"])
+        self.assertIn("cgroup_cpu_quota_telemetry_valid", report["failed_checks"])
+        self.assertIn("memory_telemetry_available", report["failed_checks"])
+        self.assertIsNone(report["resources"]["total_memory_bytes"])  # type: ignore[index]
+        self.assertIsNone(report["resources"]["available_memory_bytes"])  # type: ignore[index]
+        self.assertIsNone(report["resources"]["effective_cpu_capacity"])  # type: ignore[index]
+        self.assertFalse(report["environment_compatible"])
 
     def test_invalid_cgroup_memory_limit_fails_closed(self) -> None:
         cgroup = {
