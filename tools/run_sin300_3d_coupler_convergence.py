@@ -358,6 +358,11 @@ def _plan_fingerprint(
     """Hash every input that changes the planned physical cases or their audit."""
     import hashlib
 
+    solver_path = Path(__file__).with_name("simulate_sin300_3d_curved_coupler.py")
+    source_hashes = {
+        "convergence_runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "fdtd_solver_sha256": hashlib.sha256(solver_path.read_bytes()).hexdigest(),
+    }
     payload = {
         "study": study,
         "materials": materials,
@@ -365,6 +370,7 @@ def _plan_fingerprint(
         "scope": scope,
         "cases": cases,
         "comparisons": comparison_specs,
+        "solver_source_hashes": source_hashes,
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
