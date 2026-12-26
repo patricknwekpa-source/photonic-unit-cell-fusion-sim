@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import base64
-import json
 import os
 import subprocess
 import tempfile
@@ -26,8 +24,7 @@ class PinnedPdkFetchFallbackTests(unittest.TestCase):
             script = tools_dir / "fetch_and_audit_sin300_pdk.sh"
             script.write_text(FETCH_SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
             (tools_dir / "audit_sin300_pdk_layer_contract.py").write_text(
-                textwrap.dedent(
-                    """
+                textwrap.dedent("""\
                     import sys
                     from pathlib import Path
 
@@ -43,25 +40,24 @@ class PinnedPdkFetchFallbackTests(unittest.TestCase):
                         assert path.name == name
                         assert path.read_text(encoding="utf-8") == f"fixture:{name}\\n"
                     assert "--require-pass" in args
-                    """
-                ),
+                """),
                 encoding="utf-8",
             )
 
             curl_stub = bin_dir / "curl"
             curl_stub.write_text(
-                textwrap.dedent(
-                    """                    #!/usr/bin/env python3
+                textwrap.dedent("""\
+                    #!/usr/bin/env python3
                     import base64
                     import json
+                    import os
                     import sys
                     from pathlib import Path
-                    from urllib.parse import urlparse
 
                     args = sys.argv[1:]
                     url = next(value for value in args if value.startswith("https://"))
                     output = Path(args[args.index("-o") + 1])
-                    log_path = Path(__import__("os").environ["CURL_TEST_LOG"])
+                    log_path = Path(os.environ["CURL_TEST_LOG"])
 
                     with log_path.open("a", encoding="utf-8") as log:
                         log.write(url + "\\n")
@@ -75,7 +71,11 @@ class PinnedPdkFetchFallbackTests(unittest.TestCase):
                         raise SystemExit(2)
 
                     relative = url.split("/contents/SiN300/", 1)[1].split("?", 1)[0]
-                    filename = "cross_sections.yaml" if relative.endswith("cross_sections.yaml") else relative.rsplit("/", 1)[-1]
+                    filename = (
+                        "cross_sections.yaml"
+                        if relative.endswith("cross_sections.yaml")
+                        else relative.rsplit("/", 1)[-1]
+                    )
                     payload = f"fixture:{filename}\\n".encode("utf-8")
                     response = {
                         "type": "file",
@@ -84,8 +84,7 @@ class PinnedPdkFetchFallbackTests(unittest.TestCase):
                         "content": base64.b64encode(payload).decode("ascii"),
                     }
                     output.write_text(json.dumps(response), encoding="utf-8")
-                    """
-                ),
+                """),
                 encoding="utf-8",
             )
             curl_stub.chmod(0o755)
@@ -107,16 +106,28 @@ class PinnedPdkFetchFallbackTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
             requests = log_path.read_text(encoding="utf-8").splitlines()
             raw_requests = [url for url in requests if "raw.githubusercontent.com/" in url]
-            api_requests = [url for url in requests if "api.github.com/repos/cornerstone-uos/cornerstone-pdk/contents/" in url]
+            api_requests = [
+                url for url in requests
+                if "api.github.com/repos/cornerstone-uos/cornerstone-pdk/contents/" in url
+            ]
             self.assertEqual(len(raw_requests), 4)
             self.assertEqual(len(api_requests), 4)
-            self.assertTrue(all("ref=8ee990c9cfe779afababc51a16a87ba64b7daee1" in url for url in api_requests))
+            self.assertTrue(
+                all("ref=8ee990c9cfe779afababc51a16a87ba64b7daee1" in url for url in api_requests)
+            )
 
             output_dir = root / ".cache" / "cornerstone-sin300-pdk"
-            self.assertEqual((output_dir / "process_overview.yaml").read_text(encoding="utf-8"), "fixture:process_overview.yaml\\n")
-            self.assertEqual((output_dir / "layers.lyp").read_text(encoding="utf-8"), "fixture:layers.lyp\\n")
-            self.assertEqual((output_dir / "drc_rules.lydrc").read_text(encoding="utf-8"), "fixture:drc_rules.lydrc\\n")
-            self.assertEqual((output_dir / "cross_sections.yaml").read_text(encoding="utf-8"), "fixture:cross_sections.yaml\\n")
+            expected_files = {
+                "process_overview.yaml": "fixture:process_overview.yaml\n",
+                "layers.lyp": "fixture:layers.lyp\n",
+                "drc_rules.lydrc": "fixture:drc_rules.lydrc\n",
+                "cross_sections.yaml": "fixture:cross_sections.yaml\n",
+            }
+            for filename, contents in expected_files.items():
+                self.assertEqual(
+                    (output_dir / filename).read_text(encoding="utf-8"),
+                    contents,
+                )
 
 
 if __name__ == "__main__":
