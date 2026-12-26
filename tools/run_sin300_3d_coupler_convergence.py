@@ -265,12 +265,19 @@ def assemble_study_report(
                 "status": "MISSING_CASE_RESULT",
             })
             continue
+        reference_report = case_results[reference_id]
+        candidate_report = case_results[candidate_id]
+        design_check = _comparison_design_check(
+            spec["group"], reference_report, candidate_report
+        )
         result = compare_reports(
-            case_results[reference_id],
-            case_results[candidate_id],
+            reference_report,
+            candidate_report,
             tolerances,
             metrics,
         )
+        result["case_design_check"] = design_check
+        result["passed"] = bool(result["passed"] and design_check["passed"])
         comparisons.append({**spec, **result})
 
     all_cases_completed = len(case_results) == len(cases) and not errors
@@ -339,20 +346,187 @@ def assemble_study_report(
     }
 
 
-def run_study(scope: str, output: Path) -> dict[str, Any]:
+
+def _plan_fingerprint(
+    study: dict[str, Any],
+    materials: dict[str, Any],
+    model: dict[str, Any],
+    scope: str,
+    cases: list[dict[str, Any]],
+    comparison_specs: list[dict[str, str]],
+) -> str:
+    """Hash every input that changes the planned physical cases or their audit."""
+    import hashlib
+
+    payload = {
+        "study": study,
+        "materials": materials,
+        "model": model,
+        "scope": scope,
+        "cases": cases,
+        "comparisons": comparison_specs,
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _validate_saved_case_report(
+    report: dict[str, Any],
+    case: dict[str, Any],
+    model: dict[str, Any],
+    study: dict[str, Any],
+) -> None:
+    """Reject stale, partial, or mismatched reports before reusing a checkpoint."""
+    if not isinstance(report, dict) or report.get("fabrication_ready") is not False:
+        raise ValueError(f"Checkpoint case {case['case_id']} is not a valid non-fabrication-ready report.")
+    if report.get("solver", {}).get("dimensions") != 3:
+        raise ValueError(f"Checkpoint case {case['case_id']} is not a 3-D FDTD report.")
+    if int(report.get("solver", {}).get("resolution_pixels_per_um", -1)) != int(case["resolution_pixels_per_um"]):
+        raise ValueError(f"Checkpoint case {case['case_id']} has the wrong mesh resolution.")
+    if report.get("material_model", {}).get("pdk_commit") != model["pdk_commit"]:
+        raise ValueError(f"Checkpoint case {case['case_id']} uses a different PDK revision.")
+
+    metadata = report.get("convergence_case")
+    if not isinstance(metadata, dict):
+        raise ValueError(f"Checkpoint case {case['case_id']} lacks convergence-case metadata.")
+    if metadata.get("case_id") != case["case_id"]:
+        raise ValueError(f"Checkpoint case ID mismatch for {case['case_id']}.")
+    if not math.isclose(float(metadata.get("pml_thickness_um", float("nan"))), float(case["pml_thickness_um"]), abs_tol=1e-9):
+        raise ValueError(f"Checkpoint case {case['case_id']} has a different PML thickness.")
+    saved_cells = metadata.get("cell_sizes_um")
+    if not isinstance(saved_cells, list) or len(saved_cells) != 3:
+        raise ValueError(f"Checkpoint case {case['case_id']} has invalid cell-size metadata.")
+    if any(not math.isclose(float(a), float(b), abs_tol=1e-9) for a, b in zip(saved_cells, case["cell_sizes_um"])):
+        raise ValueError(f"Checkpoint case {case['case_id']} has different cell dimensions.")
+
+    for name in study["metrics"]["complex_s_parameters"]:
+        value = report.get("ports", {}).get("s_parameters", {}).get(name)
+        if not isinstance(value, dict):
+            raise ValueError(f"Checkpoint case {case['case_id']} is missing {name}.")
+        real = float(value.get("real", float("nan")))
+        imag = float(value.get("imag", float("nan")))
+        if not math.isfinite(real) or not math.isfinite(imag):
+            raise ValueError(f"Checkpoint case {case['case_id']} has non-finite {name}.")
+
+    for name in study["metrics"]["power_fractions"]:
+        value = float(report.get("power_fractions", {}).get(name, float("nan")))
+        if not math.isfinite(value):
+            raise ValueError(f"Checkpoint case {case['case_id']} has non-finite {name}.")
+
+
+def _comparison_design_check(
+    group: str,
+    reference: dict[str, Any],
+    candidate: dict[str, Any],
+) -> dict[str, Any]:
+    """Verify that a pair varies only the parameter named by the sweep group."""
+    left = reference.get("convergence_case", {})
+    right = candidate.get("convergence_case", {})
+    left_resolution = int(reference.get("solver", {}).get("resolution_pixels_per_um", -1))
+    right_resolution = int(candidate.get("solver", {}).get("resolution_pixels_per_um", -1))
+    left_pml = float(left.get("pml_thickness_um", float("nan")))
+    right_pml = float(right.get("pml_thickness_um", float("nan")))
+    left_cells = left.get("cell_sizes_um", [])
+    right_cells = right.get("cell_sizes_um", [])
+    reason = "ok"
+
+    if len(left_cells) != 3 or len(right_cells) != 3:
+        passed = False
+        reason = "missing_cell_dimensions"
+    elif group == "mesh":
+        passed = (
+            left_resolution > 0
+            and right_resolution > left_resolution
+            and math.isclose(left_pml, right_pml, abs_tol=1e-9)
+            and all(math.isclose(float(a), float(b), abs_tol=1e-9) for a, b in zip(left_cells, right_cells))
+        )
+        if not passed:
+            reason = "mesh_pair_must_refine_resolution_only"
+    elif group == "pml":
+        left_inner = [float(size) / 2.0 - left_pml for size in left_cells]
+        right_inner = [float(size) / 2.0 - right_pml for size in right_cells]
+        passed = (
+            left_resolution == right_resolution
+            and right_pml > left_pml
+            and all(math.isclose(a, b, abs_tol=1e-8) for a, b in zip(left_inner, right_inner))
+        )
+        if not passed:
+            reason = "pml_pair_must_increase_pml_and_preserve_inner_domain"
+    elif group == "domain":
+        passed = (
+            left_resolution == right_resolution
+            and math.isclose(left_pml, right_pml, abs_tol=1e-9)
+            and all(float(b) >= float(a) for a, b in zip(left_cells, right_cells))
+            and any(float(b) > float(a) for a, b in zip(left_cells, right_cells))
+        )
+        if not passed:
+            reason = "domain_pair_must_expand_cell_only"
+    else:
+        passed = False
+        reason = "unknown_comparison_group"
+
+    return {"passed": bool(passed), "reason": reason}
+
+
+def run_study(scope: str, output: Path, *, resume: bool = False) -> dict[str, Any]:
     study = load_study()
     materials, base_model = load_inputs()
     cases, comparison_specs = build_plan(study, base_model, scope)
+    fingerprint = _plan_fingerprint(study, materials, base_model, scope, cases, comparison_specs)
     case_results: dict[str, dict[str, Any]] = {}
     errors: dict[str, str] = {}
+    resume_history: list[dict[str, Any]] = []
 
-    checkpoint = assemble_study_report(
-        study, scope, cases, comparison_specs, case_results, errors
-    )
-    checkpoint["run_state"] = "IN_PROGRESS"
-    _write_checkpoint(output, checkpoint)
+    if resume:
+        if not output.is_file():
+            raise FileNotFoundError(f"Cannot resume: checkpoint does not exist: {output}")
+        saved = json.loads(output.read_text(encoding="utf-8"))
+        if saved.get("plan_fingerprint") != fingerprint:
+            raise ValueError(
+                "Checkpoint does not match the current study/model inputs. "
+                "Use a fresh output path or rerun without --resume."
+            )
+        if saved.get("study_scope") != scope:
+            raise ValueError("Checkpoint study scope does not match the requested scope.")
+        saved_cases = saved.get("cases")
+        if not isinstance(saved_cases, list):
+            raise ValueError("Checkpoint does not contain a valid cases list.")
+        saved_by_id = {item.get("case_id"): item for item in saved_cases if isinstance(item, dict)}
+        if set(saved_by_id) != {case["case_id"] for case in cases}:
+            raise ValueError("Checkpoint case inventory does not match the current plan.")
+        for case in cases:
+            saved_case = saved_by_id[case["case_id"]]
+            state = saved_case.get("status")
+            if state == "COMPLETED":
+                report = saved_case.get("report")
+                _validate_saved_case_report(report, case, base_model, study)
+                case_results[case["case_id"]] = report
+            elif state == "FAILED":
+                resume_history.append({
+                    "case_id": case["case_id"],
+                    "previous_error": saved_case.get("error"),
+                    "action": "retry_on_resume",
+                })
+            elif state not in {"NOT_RUN", None}:
+                raise ValueError(f"Unsupported checkpoint state for {case['case_id']}: {state}")
 
+    def save(state: str) -> dict[str, Any]:
+        payload = assemble_study_report(
+            study, scope, cases, comparison_specs, case_results, errors
+        )
+        payload["plan_fingerprint"] = fingerprint
+        payload["resume_history"] = resume_history
+        payload["run_state"] = state
+        _write_checkpoint(output, payload)
+        return payload
+
+    save("IN_PROGRESS")
     for index, case in enumerate(cases, start=1):
+        case_id = case["case_id"]
+        if case_id in case_results:
+            print(f"[{index}/{len(cases)}] {case_id}: restored from checkpoint; skipping FDTD solve.", flush=True)
+            continue
+
         case_model = copy.deepcopy(base_model)
         simulation = case_model["simulation"]
         simulation["pml_thickness_um"] = case["pml_thickness_um"]
@@ -360,7 +534,7 @@ def run_study(scope: str, output: Path) -> dict[str, Any]:
         simulation["cell_size_y_um"] = case["cell_sizes_um"][1]
         simulation["cell_size_z_um"] = case["cell_sizes_um"][2]
         print(
-            f"[{index}/{len(cases)}] {case['case_id']}: "
+            f"[{index}/{len(cases)}] {case_id}: "
             f"resolution={case['resolution_pixels_per_um']} px/um, "
             f"PML={case['pml_thickness_um']} um, "
             f"cell={case['cell_sizes_um']} um",
@@ -376,41 +550,33 @@ def run_study(scope: str, output: Path) -> dict[str, Any]:
             if report.get("fabrication_ready") is not False:
                 raise RuntimeError("Underlying FDTD report did not preserve fabrication_ready=false.")
             report["convergence_case"] = {
-                "case_id": case["case_id"],
+                "case_id": case_id,
                 "aliases": case["aliases"],
+                "resolution_pixels_per_um": case["resolution_pixels_per_um"],
                 "pml_thickness_um": case["pml_thickness_um"],
                 "cell_sizes_um": case["cell_sizes_um"],
                 "wall_clock_seconds": float(time.monotonic() - started),
             }
-            case_results[case["case_id"]] = report
+            _validate_saved_case_report(report, case, base_model, study)
+            case_results[case_id] = report
+            errors.pop(case_id, None)
         except Exception as exc:
-            errors[case["case_id"]] = f"{type(exc).__name__}: {exc}"
-            checkpoint = assemble_study_report(
-                study, scope, cases, comparison_specs, case_results, errors
-            )
-            checkpoint["run_state"] = "FAILED"
-            _write_checkpoint(output, checkpoint)
+            errors[case_id] = f"{type(exc).__name__}: {exc}"
+            save("FAILED")
             raise
 
-        checkpoint = assemble_study_report(
-            study, scope, cases, comparison_specs, case_results, errors
-        )
-        checkpoint["run_state"] = "IN_PROGRESS"
-        _write_checkpoint(output, checkpoint)
+        save("IN_PROGRESS")
 
-    final_report = assemble_study_report(
-        study, scope, cases, comparison_specs, case_results, errors
-    )
-    _write_checkpoint(output, final_report)
+    final_report = save("COMPLETE" if len(case_results) == len(cases) and not errors else "INCOMPLETE")
     print(json.dumps({
         "status": final_report["status"],
         "completed_case_count": final_report["completed_case_count"],
         "planned_case_count": final_report["planned_case_count"],
         "group_convergence": final_report["group_convergence"],
+        "resumed_case_count": len(resume_history),
         "output": str(output),
     }, indent=2))
     return final_report
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -431,7 +597,15 @@ def main() -> int:
         action="store_true",
         help="Print planned cases/comparisons without invoking Meep.",
     )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume completed cases from a matching checkpoint at --output.",
+    )
     args = parser.parse_args()
+
+    if args.resume and args.plan_only:
+        parser.error("--resume cannot be combined with --plan-only.")
 
     study = load_study()
     _, model = load_inputs()
@@ -447,7 +621,7 @@ def main() -> int:
         }, indent=2))
         return 0
 
-    report = run_study(args.study, args.output)
+    report = run_study(args.study, args.output, resume=args.resume)
     return 0 if report["run_state"] == "COMPLETE" and report["status"] != "CONVERGENCE_NOT_ESTABLISHED" else 2
 
 
