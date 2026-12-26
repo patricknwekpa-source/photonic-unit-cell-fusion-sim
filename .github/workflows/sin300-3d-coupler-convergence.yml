@@ -1,13 +1,28 @@
 name: SiN300 3-D coupler convergence study
 
 on:
+  pull_request:
+    paths:
+      - "config/sin300_3d_curved_coupler_convergence.yaml"
+      - "config/sin300_3d_curved_coupler_fdtd.yaml"
+      - "tools/run_sin300_3d_coupler_convergence.py"
+      - "tools/simulate_sin300_3d_curved_coupler.py"
+      - ".github/workflows/sin300-3d-coupler-convergence.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/sin300_3d_curved_coupler_convergence.yaml"
+      - "config/sin300_3d_curved_coupler_fdtd.yaml"
+      - "tools/run_sin300_3d_coupler_convergence.py"
+      - "tools/simulate_sin300_3d_curved_coupler.py"
+      - ".github/workflows/sin300-3d-coupler-convergence.yml"
   workflow_dispatch:
     inputs:
       study:
         description: "Which convergence sweep to execute"
         required: true
         type: choice
-        default: all
+        default: mesh
         options:
           - mesh
           - pml
@@ -24,8 +39,35 @@ permissions:
   actions: read
 
 jobs:
+  preflight:
+    name: Hosted plan and grid-size preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install plan-only dependencies
+        run: python -m pip install numpy PyYAML
+      - name: Generate plan and estimated Yee-grid sizes
+        env:
+          STUDY: ${{ github.event_name == 'workflow_dispatch' && inputs.study || 'mesh' }}
+        run: |
+          mkdir -p results
+          python tools/run_sin300_3d_coupler_convergence.py \
+            --study "$STUDY" \
+            --plan-only | tee results/sin300_3d_curved_coupler_convergence_plan.json
+      - name: Upload hosted preflight plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-3d-coupler-plan-${{ github.run_id }}
+          path: results/sin300_3d_curved_coupler_convergence_plan.json
+          if-no-files-found: error
+
   convergence:
     name: Meep mesh, PML and domain convergence
+    if: github.event_name == 'workflow_dispatch'
+    needs: preflight
     # The 30/35 px-per-um 3-D Yee grids are intentionally not assigned to a
     # standard hosted runner. Register a suitably provisioned self-hosted
     # runner with this exact label after checking available RAM and disk.
