@@ -84,6 +84,12 @@ def evaluate_readiness(
 
     blockers: list[str] = []
 
+    if historical:
+        blockers.append(
+            "The LIGENTEC MPW-LN/AN800 profile is superseded; historical evidence cannot "
+            "authorize fabrication of the active CORNERSTONE SiN300 design."
+        )
+
     if pdk.get("status") != "ACQUIRED":
         blockers.append("Licensed foundry PDK has not been acquired.")
 
