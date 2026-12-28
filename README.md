@@ -4,6 +4,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 
+## Project roadmap and narrated simulation demo
+
+- [2027 engineering and qualification roadmap](docs/ROADMAP_2027.md)
+- [32-second narrated coupled-mode demonstration](docs/demo/photonic_crow_demo.mp4) · [method, limitations and reproduction instructions](docs/demo/README.md)
+
+The animation is a dimensionless lossless coupled-mode illustration of the nominal eight-ring chain, not a measured chip or full-wave 3-D simulation. The 99%+ target belongs to the separate conditional CZ research model and remains unverified.
+
 ## Active process route
 
 The active design branch targets CORNERSTONE's public SiN300 process at 1550 nm. It is an eight-ring passive coupled-resonator optical waveguide (CROW) with a preliminary TiN thermal-heater candidate.
