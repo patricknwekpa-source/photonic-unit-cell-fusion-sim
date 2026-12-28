@@ -1,0 +1,115 @@
+{
+  "schema": "crow_layer_evidence_v1",
+  "status": "DESIGN_NOMINALS_ONLY_NOT_FABRICATION_READY",
+  "source_sha256": {
+    "config/open_pdk_architecture.yaml": "c4d963a5b771e9f1e6e3e1fc5b562ed69d06659228376fcde5b339a071fe4741",
+    "config/open_pdk_target.yaml": "07c509dea516ea39aaca0b392b4413abb6990738bda3fab6d6f554537bc5a505"
+  },
+  "pdk_commit": "8ee990c9cfe779afababc51a16a87ba64b7daee1",
+  "architecture_id": "CROW_SIN300_THERMAL_TUNING_R0",
+  "wavelength_nm": 1550,
+  "geometry": {
+    "ring_count": 8,
+    "radius_um": 80.0,
+    "waveguide_width_um": 1.2,
+    "gap_um": 0.5,
+    "bus_gap_um": 0.5,
+    "pitch_um": 161.7,
+    "span_um": 1293.1,
+    "centers_um": [
+      -565.95,
+      -404.25,
+      -242.55,
+      -80.85,
+      80.85,
+      242.55,
+      404.25,
+      565.95
+    ],
+    "outer_radius_um": 80.6
+  },
+  "heater": {
+    "width_um": 2.0,
+    "radius_um": 77.0,
+    "sweep_deg": 300.0,
+    "lead_length_um": 40.0,
+    "pad_size_um": 20.0,
+    "min_planar_clearance_um": 1.4,
+    "neighbor_arc_gap_um": 5.7,
+    "count": 8,
+    "pad_count": 16
+  },
+  "physical_layers": [
+    {
+      "name": "Silicon handle",
+      "role": "Mechanical support",
+      "thickness_um": null,
+      "mask": null
+    },
+    {
+      "name": "Buried SiO2",
+      "role": "Optical isolation from silicon handle",
+      "thickness_um": 3.0,
+      "mask": null
+    },
+    {
+      "name": "SiN core",
+      "role": "Guided optical mode",
+      "thickness_um": 0.3,
+      "tolerance_um": 0.015,
+      "mask": [
+        203,
+        0
+      ]
+    },
+    {
+      "name": "Top SiO2",
+      "role": "Optical cladding; retained in candidate",
+      "thickness_um": 2.0,
+      "tolerance_um": 0.2,
+      "mask": null
+    },
+    {
+      "name": "TiN heater",
+      "role": "Quasi-static thermal resonance trim",
+      "thickness_um": 0.22,
+      "tolerance_um": 0.01,
+      "mask": [
+        39,
+        0
+      ]
+    },
+    {
+      "name": "Al contact",
+      "role": "Heater electrical contact",
+      "thickness_um": 0.22,
+      "tolerance_um": 0.01,
+      "mask": [
+        41,
+        0
+      ]
+    }
+  ],
+  "mask_roles": {
+    "203/0": "SiN core; rings, strip buses and standard grating core",
+    "204/0": "Alternate-polarity grating features in pinned standard component only; not another film",
+    "22/0": "Intentionally empty; no cladding openings",
+    "39/0": "TiN heater pattern",
+    "41/0": "Al contact pattern",
+    "99/0": "Information-only floorplan",
+    "100/0": "Information-only label; rule clarification pending"
+  },
+  "limitations": [
+    "Silicon handle thickness unspecified; substrate depicted truncated.",
+    "Physical order is a nominal process drawing, not measured vertical interfaces or detailed contact cross-section.",
+    "0.5 um intentional gaps require coupling extraction and foundry review.",
+    "TiN and Al are patterned films, not blanket layers; no exact contact overlap vertical stack asserted.",
+    "No monolithic TFLN/RF modulation. No measured gate fidelity or full foundry approval."
+  ],
+  "evidence": {
+    "coupling_validated": false,
+    "thermal_validated": false,
+    "fabrication_ready": false,
+    "physical_gate_fidelity_verified": false
+  }
+}

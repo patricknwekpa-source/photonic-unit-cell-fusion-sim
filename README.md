@@ -7,7 +7,10 @@
 ## Project roadmap and narrated simulation demo
 
 - [2027 engineering and qualification roadmap](docs/ROADMAP_2027.md)
-- [32-second narrated coupled-mode demonstration](docs/demo/photonic_crow_demo.mp4) · [method, limitations and reproduction instructions](docs/demo/README.md)
+[![Narrated cinematic cutaway of the eight-ring SiN300 CROW](docs/demo/crow_cinematic_poster.jpg)](docs/demo/crow_cinematic_demo.mp4)
+
+- **[Watch the 80-second HD engineering explainer](docs/demo/crow_cinematic_demo.mp4)** · [layer measurements, rationale and reproduction](docs/demo/CINEMATIC_DEMONSTRATOR.md) · [nominal layer evidence](docs/demo/crow_layer_evidence.json)
+- [Original 32-second coupled-mode demonstration](docs/demo/photonic_crow_demo.mp4) · [method and reproduction instructions](docs/demo/README.md)
 
 The animation is a dimensionless lossless coupled-mode illustration of the nominal eight-ring chain, not a measured chip or full-wave 3-D simulation. The 99%+ target belongs to the separate conditional CZ research model and remains unverified.
 
