@@ -6,21 +6,19 @@
 
 ## R1 external-contact design review
 
-[![R1 chip layout and external contacts](docs/demo/sin300_r1_poster.jpg)](docs/demo/sin300_r1_architecture.mp4)
+![R1 chip layout and external contacts](docs/demo/sin300_r1_poster.jpg)
 
-[Watch the 66-second narrated architecture film](docs/demo/sin300_r1_architecture.mp4) · [Review dimensions and qualification gates](docs/architecture/SIN300_R1_EXTERNAL_CONTACT.md) · [Inspect all eight heater cross-sections](docs/architecture/r1_radial_sections.json)
+[Review dimensions and qualification gates](docs/architecture/SIN300_R1_EXTERNAL_CONTACT.md) · [Inspect all eight heater cross-sections](docs/architecture/r1_radial_sections.json)
 
 R1 preserves the eight-ring optical masks and moves the heaters and contacts outside the rings. The proposed 80 × 80 µm pads require packaging review. R0 remains the active baseline while thermal, optical and manufacturing checks are open.
 
-## Project roadmap and earlier R0 demonstrations
+## Roadmap and model evidence
 
 - [2027 engineering and qualification roadmap](docs/ROADMAP_2027.md)
-[![Narrated cinematic cutaway of the eight-ring SiN300 CROW](docs/demo/crow_cinematic_poster.jpg)](docs/demo/crow_cinematic_demo.mp4)
+- [R0 layer dimensions and rationale](docs/demo/CINEMATIC_DEMONSTRATOR.md) · [Nominal layer evidence](docs/demo/crow_layer_evidence.json)
+- [Eight-ring coupled-mode calculation](docs/demo/README.md)
 
-- **[Watch the 80-second HD engineering explainer](docs/demo/crow_cinematic_demo.mp4)** · [layer measurements, rationale and reproduction](docs/demo/CINEMATIC_DEMONSTRATOR.md) · [nominal layer evidence](docs/demo/crow_layer_evidence.json)
-- [Original 32-second coupled-mode demonstration](docs/demo/photonic_crow_demo.mp4) · [method and reproduction instructions](docs/demo/README.md)
-
-The animation is a dimensionless lossless coupled-mode illustration of the nominal eight-ring chain, not a measured chip or full-wave 3-D simulation. The 99%+ target belongs to the separate conditional CZ research model and remains unverified.
+The coupled-mode model illustrates energy exchange in an ideal lossless chain. The separate conditional CZ research model has a 99%+ fidelity target that remains unverified.
 
 ## Active process route
 

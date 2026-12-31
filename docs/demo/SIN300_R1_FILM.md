@@ -1,6 +1,6 @@
 # R1 physical-architecture film
 
-[Watch the 66-second narrated engineering film](sin300_r1_architecture.mp4) · [Captions / narration](sin300_r1_caption.srt) · [Architecture and engineering evidence](../architecture/SIN300_R1_EXTERNAL_CONTACT.md).
+[Captions / narration](sin300_r1_caption.srt) · [Architecture and engineering evidence](../architecture/SIN300_R1_EXTERNAL_CONTACT.md).
 
 ![Audited GDS-derived visual](sin300_r1_poster.jpg)
 

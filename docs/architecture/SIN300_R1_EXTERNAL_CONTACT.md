@@ -2,7 +2,7 @@
 
 **Stage: research redesign candidate / NOT FABRICATION READY.** R0 remains the active baseline. This revision is not a claim that the final device, package, optical loss, thermal tuning or quantum gate works experimentally. The change is deliberately isolated from the R0 calibration inputs.
 
-[66-second engineering film](../demo/sin300_r1_architecture.mp4) · [Configuration](../../config/sin300_r1_external_contact.yaml) · [Round-trip dimensions](r1_layer_geometry_report.json) · [Independent geometry screen](r1_klayout_geometry_screen.json).
+[Configuration](../../config/sin300_r1_external_contact.yaml) · [Round-trip dimensions](r1_layer_geometry_report.json) · [Independent geometry screen](r1_klayout_geometry_screen.json).
 
 ## Why change the geometry?
 

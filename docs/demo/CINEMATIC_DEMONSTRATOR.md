@@ -1,6 +1,6 @@
 # Photonic Unit Cell — cinematic engineering demonstrator
 
-[Watch the 80-second narrated HD MP4](crow_cinematic_demo.mp4) · [Narration](cinematic_narration.md) · [Closed-caption file](cinematic_captions.srt)
+[Narration](cinematic_narration.md) · [Closed-caption file](cinematic_captions.srt)
 
 ![Cinematic cutaway of the eight-ring device region](crow_cinematic_poster.jpg)
 

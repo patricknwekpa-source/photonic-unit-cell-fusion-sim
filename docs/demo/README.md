@@ -1,8 +1,7 @@
 # Narrated optical demonstrator
 
 A 32-second scientific illustration of the nominal SiN300 geometry and a
-dimensionless eight-resonator coupled-mode calculation. Watch
-[photonic_crow_demo.mp4](photonic_crow_demo.mp4).
+dimensionless eight-resonator coupled-mode calculation.
 
 The schematic deliberately exaggerates gaps and linewidths. The computed
 bars show relative stored energy in an ideal closed, lossless nearest-neighbor
