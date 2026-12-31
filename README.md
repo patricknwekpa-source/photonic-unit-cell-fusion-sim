@@ -4,6 +4,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 
+## Compare the two heater layouts
+
+[Research methods, results and replication](docs/RESEARCH_PLATFORM.md)
+
+Open the latest successful Verify run and download **research-console-scenarios-only**. Extract the archive and open the HTML file locally. Adjust the power on each of eight heaters, compare coupling sensitivity and inspect the separate conditional CZ scenario. The results use assumed material inputs. Experimental validation remains open.
+
 ## R1 external-contact design review
 
 ![R1 chip layout and external contacts](docs/demo/sin300_r1_poster.jpg)

@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiN300 · Research console</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a25;color:#eff5fa;font:16px/1.5 system-ui}main{max-width:1150px;margin:auto;padding:4vw}h1{font-size:clamp(30px,4vw,48px);margin:10px 0;font-weight:540;letter-spacing:-.04em}h2{font-size:20px;margin:0 0 14px}header,section{margin-bottom:22px}section{border:1px solid #344457;border-radius:16px;background:#172535;padding:22px}small,p,label{color:#bccddd}strong,output{color:#68e1cc}select,button{font:inherit;color:white;background:#20384b;border:1px solid #63778c;border-radius:8px;padding:7px}input{accent-color:#68e1cc;max-width:100%}label{display:block}#sliders,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}#sliders{grid-template-columns:repeat(4,minmax(0,1fr))}svg{width:100%}table{width:100%;border-collapse:collapse;font-size:14px}td,th{overflow-wrap:anywhere;padding:8px 3px;text-align:right;border-bottom:1px solid #405267}td:first-child,th:first-child{text-align:left}summary{cursor:pointer}pre{overflow:auto;font-size:12px} @media(max-width:680px){.grid{display:block}#sliders{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:13px}table{font-size:12px}}
+</style>
+<main><header><strong>SiN300 &nbsp; / &nbsp; 1550 nm &nbsp; / &nbsp; Simulation only</strong>
+<h1>Eight-ring research console</h1>Explore modeled temperature changes across the optical chain. Physical validation and fabrication approval remain open.</header>
+<section><h2>Thermal response</h2>
+<select id="design" aria-label="Heater design"><option value="R0">R0 · Inner heaters</option><option value="R1">R1 · Exterior heaters</option></select>
+<button id="reset">Reset powers</button>
+<svg viewBox="0 0 880 152" id="rings" aria-label="Mean temperature rise per ring in millikelvin"></svg>
+<div id="sliders"></div><p>Each slider sets hypothetical dissipated power in mW. Ring labels show mean rise in mK. The schematic exaggerates spacing. These controls provide no hardware drive limits.</p>
+<table><thead><tr><th>Scenario</th><th>TiN Ω</th><th>Self K/W</th><th>Max cross / self</th><th>Grid change</th></tr></thead><tbody id="compare"></tbody></table></section>
+<div class="grid"><section><h2>Coupling sensitivity</h2><p>Straight-guide splitting proxy, µm⁻¹. Percentiles reflect illustrative geometry perturbations.</p><table><thead><tr><th>Gap µm</th><th>5th</th><th>Median</th><th>95th</th></tr></thead><tbody id="gaps"></tbody></table><p id="choice"></p></section>
+<section><h2>Conditional CZ model</h2><label>Additional phase noise σ (rad) <input id="phase" type="range" min="0" max="0.5" step=".01" value="0"> <output id="sigma"></output></label><h1 id="fidelity"></h1><div id="target"></div><p>Legacy two-fusion scenario with independent Gaussian phase noise. Separate from the passive optical chip. Detection loss changes availability under this model.</p><small id="detection"></small></section></div>
+<section><h2>3D field diagnostic</h2><div id="em"></div><p>Cross-window fraction of integrated squared electric field. These coarse local patches cannot establish transmission or circuit coupling.</p>
+<h2>Fabrication review</h2><table><tbody id="gates"></tbody></table><details><summary>Inspect calculation inputs, metal sensitivities, matrices and evidence flags</summary><pre id="raw"></pre></details></section></main>
+<script>
+const data=__SCREEN_JSON__, by=id=>document.getElementById(id), percent=x=>(100*x).toFixed(3)+'%';
+const sliders=Array.from({length:8},(_,i)=>{let l=document.createElement('label');l.innerHTML='H'+(i+1)+' · <output></output><br><input type="range" min="0" max="1" step=".01" value="'+(i===0?1:0)+'">';by('sliders').append(l);return l.querySelector('input')});
+function render(){
+ const a=data.designs[by('design').value].thermal.K_per_W;
+ const p=sliders.map(s=>{s.parentElement.querySelector('output').value=(+s.value).toFixed(2)+' mW';return +s.value});
+ by('rings').innerHTML=a.map((r,i)=>{let v=r.reduce((s,z,j)=>s+z*p[j],0);return '<g transform="translate('+(55+i*110)+' 67)"><circle r="48" stroke="#69ddce" stroke-width="4" fill="rgba(250,168,65,'+Math.min(.9,v/Math.max(...a.flat()))+')"/><text fill="white" text-anchor="middle" y="7" font-size="21">'+v.toFixed(1)+'</text><text fill="#bfd4e5" text-anchor="middle" y="75">R'+(i+1)+'</text></g>'}).join('');
+ let s=+by('phase').value,q=data.quantum;by('sigma').value=s.toFixed(2);by('fidelity').textContent=percent(.25+(q.legacy.conditional_average-.25)*(3+Math.exp(-s*s/2))/4);by('target').textContent='Target '+percent(q.target)+' · unverified';by('detection').textContent='Single photon detection scenario '+percent(q.legacy.single_photon_detection);
+}
+by('reset').onclick=()=>{sliders.forEach(s=>s.value=0);render()};document.addEventListener('input',render);by('design').onchange=render;
+function row(id,a){by(id).insertAdjacentHTML('beforeend','<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>')}
+for(let [key,d] of Object.entries(data.designs)){let t=d.thermal;row('compare',[key,t.ideal_ohm.toFixed(1),t.mean_self_K_per_W.toFixed(2),percent(t.max_neighbor_over_self),percent(t.max_relative_quadrature_change)])}
+for(let r of data.gap_search.candidates)row('gaps',[r.gap_um.toFixed(2)+(r.baseline?' R0':''),...r.p05_p50_p95_per_um.map(x=>x.toFixed(5))]);
+by('choice').textContent='Lowest RMS error at '+data.gap_search.selected_gap_um+' µm. No layout changes applied.';
+for(let [k,v] of Object.entries(data.shared_dielectric_patch)) by('em').insertAdjacentHTML('beforeend','<p>'+k.replace('_',' to ')+' · '+v.map(x=>x.px_um+' px/µm → '+percent(x.cross_window_E2_fraction)).join(' &nbsp; / &nbsp; ')+'</p>');
+for (let [name,state] of Object.entries(data.readiness.gates)) row('gates',[name.replaceAll('_',' '),state.toLowerCase().replaceAll('_',' ')]);by('raw').textContent=JSON.stringify(data,null,2);render();
+</script></html>
