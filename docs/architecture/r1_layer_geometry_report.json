@@ -1,0 +1,702 @@
+{
+  "architecture_id": "CROW_SIN300_R1_EXTERNAL_CONTACT",
+  "status": "GDS_ROUNDTRIP_GEOMETRY_AUDIT_PASS_NOT_FABRICATION_READY",
+  "source_optical_baseline": {
+    "master_sha256": "145775150bcfd3d8960bf9bca7c20af1968943c1db60a7caa9c6914d00b01051",
+    "manifest_sha256": "2285d79a43e369cdf1f47a3d47a5b956bc6074e81ccdcdfb58ea4d854d5b7fb5",
+    "pdk_commit": "8ee990c9cfe779afababc51a16a87ba64b7daee1",
+    "preserved_masks": [
+      "203/0",
+      "204/0",
+      "99/0"
+    ],
+    "source_gc_geometry_verified": true
+  },
+  "source_config_sha256": {
+    "sin300_r1_external_contact.yaml": "4ce62f7bbdff203709bfd1d10bc9766052fde6430a04aa6d8b51568098a84969",
+    "open_pdk_architecture.yaml": "c4d963a5b771e9f1e6e3e1fc5b562ed69d06659228376fcde5b339a071fe4741",
+    "open_pdk_target.yaml": "07c509dea516ea39aaca0b392b4413abb6990738bda3fab6d6f554537bc5a505"
+  },
+  "source_pdk_git_blobs": {
+    "process_overview.yaml": "e5a95b1866f8b5afda6c9e56c626ca4c002514da",
+    "cross_sections.yaml": "35318d6154ae8825d63475e20e5006c2a0e3c440",
+    "layers.lyp": "367345f660a0e30b125f79303a3ae4065d4a151c",
+    "drc_rules.lydrc": "76b2fece16f4ade23b0bf9a6acd532e4bd514b38",
+    "standard_grating_gds": "0be67914a4907d61f5765d9fce91ec383782cd35",
+    "standard_grating_yaml": "1670da633f32c875691099163861a6dc0067bc3a"
+  },
+  "physical_stack": {
+    "silicon_handle": {
+      "thickness_um": null,
+      "status": "UNSPECIFIED_BY_PINNED_LAYER_STACK"
+    },
+    "films": [
+      {
+        "name": "BOX",
+        "description": "BOX - buried oxide",
+        "material": "SiO2",
+        "thickness_um": 3.0,
+        "tolerance_um": null,
+        "gds_layer": null
+      },
+      {
+        "name": "Waveguide",
+        "description": "Full thickness SiN layer",
+        "material": "SiN",
+        "thickness_um": 0.3,
+        "tolerance_um": 0.015,
+        "gds_layer": "wg_lf or not wg_df"
+      },
+      {
+        "name": "TOX",
+        "description": "Top cladding layer",
+        "material": "SiO2",
+        "thickness_um": 2.0,
+        "tolerance_um": 0.2,
+        "gds_layer": "not Clad_Open_DF"
+      },
+      {
+        "name": "Heater_filament",
+        "description": "Heater filament layer (TiN)",
+        "material": "metal1",
+        "thickness_um": 0.22,
+        "tolerance_um": 0.01,
+        "gds_layer": "Heat_Fil_LF"
+      },
+      {
+        "name": "Contact_pads",
+        "description": "Al layer for contact pads and electrical routing",
+        "material": "metal2",
+        "thickness_um": 0.22,
+        "tolerance_um": 0.01,
+        "gds_layer": "Heat_CP_LF"
+      }
+    ]
+  },
+  "geometry": {
+    "tin_min_spacing_um": 123.47016587014004,
+    "al_min_spacing_um": 37.38000000000011,
+    "tin_to_optical_mask_min_projected_clearance_um": 1.398943868210425,
+    "al_to_optical_mask_min_projected_clearance_um": 5.843674163826483,
+    "min_own_contact_overlap_area_over_width_um": 5.0,
+    "contact_count": 16,
+    "heater_count": 8,
+    "unassigned_tin_al_overlaps": 0,
+    "metal_optical_projected_overlaps": 0,
+    "cladding_window_count": 0,
+    "ring_count": 8,
+    "ring_radius_um": 80.0,
+    "waveguide_width_um": 1.2,
+    "ring_gap_um": 0.5,
+    "ring_span_um": 1293.1,
+    "pitch_um": 161.7,
+    "heater_centerline_radius_um": 83.0,
+    "heater_arc_sweep_deg": 90.0,
+    "heater_width_um": 2.0,
+    "landing_pad_um": [
+      80.0,
+      80.0
+    ],
+    "al_route_width_um": 5.0,
+    "device_pattern_bbox_um": [
+      4675.595,
+      7515.0,
+      6794.405,
+      7935.0
+    ],
+    "device_pattern_extent_um": [
+      2118.8099999999995,
+      420.0
+    ],
+    "user_cell_um": [
+      11470.0,
+      15450.0
+    ],
+    "centerline_lengths_um": [
+      154.3760507117163,
+      154.3760507117155,
+      154.37605071171623,
+      154.37605071171538,
+      154.3760507117162,
+      154.37605071171544,
+      154.3760507117163,
+      154.37605071171544
+    ]
+  },
+  "measured_gds_optical_geometry": {
+    "method": "Merged serialized 203/0 GDS regions; axes and polygon distances; tolerance 2 nm for nominal dimensional comparison",
+    "per_ring": [
+      {
+        "center_um": [
+          5169.05,
+          7725.0
+        ],
+        "outer_diameter_x_um": 161.20000000000073,
+        "outer_diameter_y_um": 161.20000000000073,
+        "axis_widths_um": [
+          1.2010000000000218,
+          1.2000000000007276,
+          1.2000000000007276,
+          1.2000000000007276
+        ]
+      },
+      {
+        "center_um": [
+          5330.75,
+          7725.0
+        ],
+        "outer_diameter_x_um": 161.20000000000073,
+        "outer_diameter_y_um": 161.20000000000073,
+        "axis_widths_um": [
+          1.2010000000000218,
+          1.2000000000007276,
+          1.2000000000007276,
+          1.2000000000007276
+        ]
+      },
+      {
+        "center_um": [
+          5492.45,
+          7725.0
+        ],
+        "outer_diameter_x_um": 161.20000000000073,
+        "outer_diameter_y_um": 161.20000000000073,
+        "axis_widths_um": [
+          1.2010000000000218,
+          1.2000000000007276,
+          1.2000000000007276,
+          1.2000000000007276
+        ]
+      },
+      {
+        "center_um": [
+          5654.150000000001,
+          7725.0
+        ],
+        "outer_diameter_x_um": 161.20000000000073,
+        "outer_diameter_y_um": 161.20000000000073,
+        "axis_widths_um": [
+          1.2010000000000218,
+          1.2000000000007276,
+          1.2000000000007276,
+          1.2000000000007276
+        ]
+      },
+      {
+        "center_um": [
+          5815.85,
+          7725.0
+        ],
+        "outer_diameter_x_um": 161.20000000000073,
+        "outer_diameter_y_um": 161.20000000000073,
+        "axis_widths_um": [
+          1.2010000000000218,
+          1.2000000000007276,
+          1.2000000000007276,
+          1.2000000000007276
+        ]
+      },
+      {
+        "center_um": [
+          5977.55,
+          7725.0
+        ],
+        "outer_diameter_x_um": 161.20000000000073,
+        "outer_diameter_y_um": 161.20000000000073,
+        "axis_widths_um": [
+          1.2010000000000218,
+          1.2000000000007276,
+          1.2000000000007276,
+          1.2000000000007276
+        ]
+      },
+      {
+        "center_um": [
+          6139.25,
+          7725.0
+        ],
+        "outer_diameter_x_um": 161.20000000000073,
+        "outer_diameter_y_um": 161.20000000000073,
+        "axis_widths_um": [
+          1.2010000000000218,
+          1.2000000000007276,
+          1.2000000000007276,
+          1.2000000000007276
+        ]
+      },
+      {
+        "center_um": [
+          6300.95,
+          7725.0
+        ],
+        "outer_diameter_x_um": 161.20000000000073,
+        "outer_diameter_y_um": 161.20000000000073,
+        "axis_widths_um": [
+          1.2010000000000218,
+          1.2000000000007276,
+          1.2000000000007276,
+          1.2000000000007276
+        ]
+      }
+    ],
+    "neighbor_gaps_um": [
+      0.4999999999990905,
+      0.4999999999990905,
+      0.5,
+      0.4999999999990905,
+      0.4999999999990905,
+      0.4999999999990905,
+      0.4999999999990905
+    ],
+    "end_bus_gaps_um": [
+      0.5,
+      0.4999999999990905
+    ],
+    "end_bus_widths_um": [
+      1.199999999999818,
+      1.2000000000007276
+    ],
+    "array_span_um": 1293.1000000000004
+  },
+  "measured_gds_metal_geometry": [
+    {
+      "heater": 1,
+      "apex_width_um": 2.0,
+      "ports": [
+        {
+          "id": "H1_R",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        },
+        {
+          "id": "H1_L",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        }
+      ]
+    },
+    {
+      "heater": 2,
+      "apex_width_um": 2.0,
+      "ports": [
+        {
+          "id": "H2_R",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        },
+        {
+          "id": "H2_L",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        }
+      ]
+    },
+    {
+      "heater": 3,
+      "apex_width_um": 2.0,
+      "ports": [
+        {
+          "id": "H3_R",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        },
+        {
+          "id": "H3_L",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        }
+      ]
+    },
+    {
+      "heater": 4,
+      "apex_width_um": 2.0,
+      "ports": [
+        {
+          "id": "H4_R",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        },
+        {
+          "id": "H4_L",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        }
+      ]
+    },
+    {
+      "heater": 5,
+      "apex_width_um": 2.0,
+      "ports": [
+        {
+          "id": "H5_R",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        },
+        {
+          "id": "H5_L",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        }
+      ]
+    },
+    {
+      "heater": 6,
+      "apex_width_um": 2.0,
+      "ports": [
+        {
+          "id": "H6_R",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        },
+        {
+          "id": "H6_L",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        }
+      ]
+    },
+    {
+      "heater": 7,
+      "apex_width_um": 2.0,
+      "ports": [
+        {
+          "id": "H7_R",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        },
+        {
+          "id": "H7_L",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        }
+      ]
+    },
+    {
+      "heater": 8,
+      "apex_width_um": 2.0,
+      "ports": [
+        {
+          "id": "H8_R",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        },
+        {
+          "id": "H8_L",
+          "center_cut_width_um": 80.0,
+          "full_square_coverage_um2": 6400.0,
+          "route_cut_width_um": 5.0
+        }
+      ]
+    }
+  ],
+  "r1_electrical_screen": {
+    "basis": "DC ideal rectangular TiN only; R=rho L/(w t); bulk literature scenarios, no measured film/contact or safe drive",
+    "length_um": 154.3760507117163,
+    "width_um": 2.0,
+    "thickness_um": 0.22,
+    "nominal_squares": 77.18802535585814,
+    "scenarios": [
+      {
+        "resistivity_ohm_m": 8e-07,
+        "resistance_ohm": 280.6837285667569
+      },
+      {
+        "resistivity_ohm_m": 2.2e-06,
+        "resistance_ohm": 771.8802535585816
+      },
+      {
+        "resistivity_ohm_m": 4e-06,
+        "resistance_ohm": 1403.4186428337844
+      }
+    ],
+    "ring_centerline_angular_coverage_fraction": 0.25,
+    "operating_voltage": null,
+    "operating_current": null,
+    "pi_power": null,
+    "temperature_rise": null
+  },
+  "ports": [
+    {
+      "id": "H1_R",
+      "center_um": [
+        5227.74,
+        7555.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "bottom"
+    },
+    {
+      "id": "H1_L",
+      "center_um": [
+        5110.36,
+        7555.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "bottom"
+    },
+    {
+      "id": "H2_R",
+      "center_um": [
+        5389.4400000000005,
+        7895.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "top"
+    },
+    {
+      "id": "H2_L",
+      "center_um": [
+        5272.06,
+        7895.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "top"
+    },
+    {
+      "id": "H3_R",
+      "center_um": [
+        5551.14,
+        7555.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "bottom"
+    },
+    {
+      "id": "H3_L",
+      "center_um": [
+        5433.76,
+        7555.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "bottom"
+    },
+    {
+      "id": "H4_R",
+      "center_um": [
+        5712.84,
+        7895.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "top"
+    },
+    {
+      "id": "H4_L",
+      "center_um": [
+        5595.46,
+        7895.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "top"
+    },
+    {
+      "id": "H5_R",
+      "center_um": [
+        5874.54,
+        7555.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "bottom"
+    },
+    {
+      "id": "H5_L",
+      "center_um": [
+        5757.16,
+        7555.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "bottom"
+    },
+    {
+      "id": "H6_R",
+      "center_um": [
+        6036.24,
+        7895.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "top"
+    },
+    {
+      "id": "H6_L",
+      "center_um": [
+        5918.86,
+        7895.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "top"
+    },
+    {
+      "id": "H7_R",
+      "center_um": [
+        6197.9400000000005,
+        7555.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "bottom"
+    },
+    {
+      "id": "H7_L",
+      "center_um": [
+        6080.56,
+        7555.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "bottom"
+    },
+    {
+      "id": "H8_R",
+      "center_um": [
+        6359.64,
+        7895.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "top"
+    },
+    {
+      "id": "H8_L",
+      "center_um": [
+        6242.26,
+        7895.0
+      ],
+      "pad_um": [
+        80.0,
+        80.0
+      ],
+      "orientation": "top"
+    }
+  ],
+  "mask_exports": {
+    "203/0": {
+      "name": "SiN light-field waveguides",
+      "file": "layer_203_r1.gds",
+      "boundary_count": 100,
+      "area_um2": 8630.599736,
+      "sha256": "c60462426b4693ab79cc8fbfc91e6363e6247982f181d61f0eed8b335386c357"
+    },
+    "204/0": {
+      "name": "SiN dark-field standard grating features",
+      "file": "layer_204_r1.gds",
+      "boundary_count": 60,
+      "area_um2": 435.6,
+      "sha256": "ef5713b1ea7ddfdaa4254dbe5ad240398f39aa8a88ff18c35171d4a41fa8fdbb"
+    },
+    "39/0": {
+      "name": "TiN heater",
+      "file": "layer_39_r1.gds",
+      "boundary_count": 8,
+      "area_um2": 2450.58239,
+      "sha256": "bc24cfdd14d6d571a3e705c86d4ee8c873df453606dae44edc0994cdf2524355"
+    },
+    "41/0": {
+      "name": "Al route and pad",
+      "file": "layer_41_r1.gds",
+      "boundary_count": 16,
+      "area_um2": 107544.8,
+      "sha256": "edfbf72e84118ef19b903c3fe7d8087f25930ca790792a7b4dad35a31ec216c8"
+    },
+    "22/0": {
+      "name": "Cladding openings (empty)",
+      "file": "layer_22_r1.gds",
+      "boundary_count": 0,
+      "area_um2": 0.0,
+      "sha256": "1fae171ed2b9fb27daac1f597231bd03428f757e049f061cbf42ce585fef2e1c"
+    },
+    "99/0": {
+      "name": "Floorplan (informational)",
+      "file": "layer_99_r1.gds",
+      "boundary_count": 1,
+      "area_um2": 177211500.0,
+      "sha256": "6b6b47e427715880ffa00bfa5788dc639537c1d967510dc6d174fba7604a3c4d"
+    },
+    "100/0": {
+      "name": "Etched labels (empty)",
+      "file": "layer_100_r1.gds",
+      "boundary_count": 0,
+      "area_um2": 0.0,
+      "sha256": "ef0a3349483acc84ce1716f844711ba26e0425c7f07f5296bcd74fb9456dbde2"
+    }
+  },
+  "master": {
+    "file": "Cell0_INSTITUTION_PENDING_R1.gds",
+    "sha256": "c48f4808a5e79c53537710cb179de6d87cfb77f965c184ce78fb3d7177f02565"
+  },
+  "release": {
+    "architecture_promoted_to_active": false,
+    "r0_optical_calibration_reusable_as_r1": false,
+    "r0_thermal_calibration_reusable_as_r1": false,
+    "coupling_validated": false,
+    "thermal_validated": false,
+    "metal_absorption_validated": false,
+    "package_verified": false,
+    "foundry_full_drc": "NOT_RUN",
+    "fabrication_ready": false,
+    "gate_fidelity_target": 0.99,
+    "physical_gate_fidelity_verified": false
+  },
+  "limitations": [
+    "R1 geometry proposal, not certified physical chip; no measured layer thicknesses.",
+    "External landing width is from pinned DC cross-section; height/routing are design choices, not a package specification.",
+    "90 degree outside heater changes thermal tuning, loss and power; R0 thermal results cannot qualify R1.",
+    "204/0 is the pinned grating dark-field mask, not a separate physical film; 100/0 omitted pending label convention.",
+    "Official public macro and foundry full DRC are separate; no physical gate evidence added."
+  ]
+}
