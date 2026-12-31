@@ -15,6 +15,15 @@ The baseline is R0. R1 changes only the heater and landing geometry in this comp
 
 These are local reference calculations using the archived optical candidate and R1 masks. Use the generated JSON for each run. Reduced crosstalk warrants a comparison on test structures. Differences in lead shunting, package heat sinking and film conductivity could change this ordering. At equal voltage the ideal dissipated powers differ. The dashboard therefore compares the designs at equal *power*. Never derive an approved drive setting from these screens.
 
+## Field-grid comparison
+
+| Patch | 10 pixels/µm | 20 pixels/µm |
+|---|---:|---:|
+| Bus beside ring | 2.3145% | 3.1808% |
+| Two arcs | 1.9205% | 3.5754% |
+
+These are cross-window fractions of accumulated squared E field for the local dielectric diagnostic. Both change substantially under refinement. Do not use them as coupling probabilities or to update the ring network. The higher-resolution run alone does not settle the discrepancy.
+
 ## Methods and limits
 
 1. **Mask integrity.** Inspect flattened 1 nm GDS regions. Require matching 203, 204 and 99 geometry, empty 22 and etched-label polygons, eight TiN components, sixteen Al components, two assigned contacts per heater and positive projected optical clearance. The existing R1 generator, radial cuts, KLayout checks and pinned pre-DRC remain separate checks. Text labels are excluded from polygon comparisons. The readiness check reads public reports generated in the same CI workspace. Independent users should regenerate reports with each mask revision.

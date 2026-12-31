@@ -50,6 +50,8 @@ class Screens(unittest.TestCase):
         self.assertEqual(r.optimize(o, s), r.optimize(o, s))
 
     def test_evidence(self):
+        if not (r.ROOT / "results/research_screen.json").is_file():
+            self.skipTest("Integration test runs after the field campaign")
         a = r.read(r.ROOT / "results/research_screen.json")
         self.assertFalse(
             a["fabrication_ready"]

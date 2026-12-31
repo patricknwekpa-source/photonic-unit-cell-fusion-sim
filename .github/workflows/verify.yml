@@ -244,6 +244,7 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
         run: |
           python tools/research_screen.py
+          test -s results/research_screen.json
           python -m unittest discover -s tests -p test_research_screen.py -v
           python tools/replicate_research.py --ci
           python tools/build_research_console.py
