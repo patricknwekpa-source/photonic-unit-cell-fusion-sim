@@ -21,10 +21,13 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-gds.txt
+            requirements-r1-geometry.txt
       - name: Install physics dependencies
         run: python -m pip install -r requirements.txt
       - name: Install GDS dependencies
         run: python -m pip install -r requirements-gds.txt
+      - name: Install R1 geometry audit dependencies
+        run: python -m pip install -r requirements-r1-geometry.txt
       - name: Test pinned CORNERSTONE PDK fetch fallback
         run: python -m unittest discover -s tests -p "test_sin300_pdk_fetch_fallback.py" -v
       - name: Fetch and audit pinned CORNERSTONE SiN300 PDK layer contract
@@ -41,6 +44,12 @@ jobs:
         run: python tools/audit_sin300_layer203_candidate.py
       - name: Test CORNERSTONE SiN300 optical candidate GDS
         run: python -m unittest discover -s tests -p "test_sin300_optical_candidate.py" -v
+      - name: Generate and audit R1 external-contact architecture
+        run: |
+          python tools/build_sin300_r1_external_contact.py
+          python tools/check_sin300_r1_sections.py gds/open_pdk_sin300_r1
+          python tools/audit_sin300_r1_klayout_geometry.py --gds gds/open_pdk_sin300_r1/Cell0_INSTITUTION_PENDING_R1.gds --report gds/open_pdk_sin300_r1/r1_layer_geometry_report.json --output gds/open_pdk_sin300_r1/r1_klayout_geometry_screen.json
+          python -m unittest discover -s tests -p "test_sin300_r1_external_contact.py" -v
       - name: Generate pinned CORNERSTONE SiN300 heater reference
         run: python tools/generate_sin300_heater_reference.py
       - name: Audit pinned CORNERSTONE SiN300 heater reference
@@ -154,6 +163,25 @@ jobs:
             --retry 6 --retry-all-errors --retry-delay 2 --retry-max-time 90 \
             https://raw.githubusercontent.com/cornerstone-uos/cornerstone-pdk/8ee990c9cfe779afababc51a16a87ba64b7daee1/SiN300/drc_rules.lydrc \
             -o /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
+      - name: Run pinned CORNERSTONE public-PDK pre-DRC on R1
+        run: |
+          cmp .cache/cornerstone-sin300-pdk/drc_rules.lydrc /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
+          REPORT_PATH="$GITHUB_WORKSPACE/results/sin300_r1_cornerstone_pre_drc.lyrdb"
+          INPUT_GDS="$GITHUB_WORKSPACE/gds/open_pdk_sin300_r1/Cell0_INSTITUTION_PENDING_R1.gds"
+          klayout -b -rd input="$INPUT_GDS" -rd report="$REPORT_PATH" -r /tmp/cornerstone_sin300_mpw14_pre_drc.lydrc
+          test -s "$REPORT_PATH"
+          python tools/audit_sin300_cornerstone_pre_drc.py --report "$REPORT_PATH" --output results/sin300_r1_cornerstone_pre_drc_summary.json --scope full
+      - name: Upload R1 candidate geometry and public-PDK pre-DRC evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin300-r1-external-contact-candidate-NOT-FABRICATION-READY
+          path: |
+            gds/open_pdk_sin300_r1/*.gds
+            gds/open_pdk_sin300_r1/*.json
+            results/sin300_r1_cornerstone_pre_drc.lyrdb
+            results/sin300_r1_cornerstone_pre_drc_summary.json
+          if-no-files-found: warn
       - name: Run CORNERSTONE public-PDK pre-DRC on optical + heater candidate
         run: |
           mkdir -p results
@@ -308,3 +336,4 @@ jobs:
             results/sin300_curved_coupler_screen.json
             results/sin300_femwell_thermal_cross_section.json
           if-no-files-found: error
+

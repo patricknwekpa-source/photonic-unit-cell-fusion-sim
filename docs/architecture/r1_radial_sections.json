@@ -1,0 +1,110 @@
+{
+  "gds_sha256": "c48f4808a5e79c53537710cb179de6d87cfb77f965c184ce78fb3d7177f02565",
+  "method": "2 nm wide radial cut from each ring center outward. Distances in nm. No Al intersects these cuts.",
+  "sections": [
+    {
+      "ring": 1,
+      "side": "bottom",
+      "core_nm": [
+        79399,
+        80600
+      ],
+      "heater_nm": [
+        82000,
+        84000
+      ],
+      "clearance_nm": 1400
+    },
+    {
+      "ring": 2,
+      "side": "top",
+      "core_nm": [
+        79399,
+        80600
+      ],
+      "heater_nm": [
+        82000,
+        84000
+      ],
+      "clearance_nm": 1400
+    },
+    {
+      "ring": 3,
+      "side": "bottom",
+      "core_nm": [
+        79399,
+        80600
+      ],
+      "heater_nm": [
+        82000,
+        84000
+      ],
+      "clearance_nm": 1400
+    },
+    {
+      "ring": 4,
+      "side": "top",
+      "core_nm": [
+        79399,
+        80600
+      ],
+      "heater_nm": [
+        82000,
+        84000
+      ],
+      "clearance_nm": 1400
+    },
+    {
+      "ring": 5,
+      "side": "bottom",
+      "core_nm": [
+        79399,
+        80600
+      ],
+      "heater_nm": [
+        82000,
+        84000
+      ],
+      "clearance_nm": 1400
+    },
+    {
+      "ring": 6,
+      "side": "top",
+      "core_nm": [
+        79399,
+        80600
+      ],
+      "heater_nm": [
+        82000,
+        84000
+      ],
+      "clearance_nm": 1400
+    },
+    {
+      "ring": 7,
+      "side": "bottom",
+      "core_nm": [
+        79399,
+        80600
+      ],
+      "heater_nm": [
+        82000,
+        84000
+      ],
+      "clearance_nm": 1400
+    },
+    {
+      "ring": 8,
+      "side": "top",
+      "core_nm": [
+        79399,
+        80600
+      ],
+      "heater_nm": [
+        82000,
+        84000
+      ],
+      "clearance_nm": 1400
+    }
+  ]
+}

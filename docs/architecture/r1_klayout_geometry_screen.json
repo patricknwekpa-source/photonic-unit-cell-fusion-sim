@@ -1,0 +1,69 @@
+{
+  "status": "INDEPENDENT_KLAYOUT_GEOMETRY_SCREEN_ZERO_MARKERS",
+  "gds_sha256": "c48f4808a5e79c53537710cb179de6d87cfb77f965c184ce78fb3d7177f02565",
+  "top_cell": "Cell0_INSTITUTION_PENDING_R1",
+  "dbu_um": 0.001,
+  "layers": {
+    "203/0": {
+      "connected_regions": 10,
+      "markers": {
+        "grid_1nm": 0,
+        "minimum_width_249nm": 0,
+        "conservative_long_width_349nm": 0,
+        "minimum_space_249nm": 0
+      }
+    },
+    "204/0": {
+      "connected_regions": 60,
+      "markers": {
+        "grid_1nm": 0,
+        "minimum_width_249nm": 0,
+        "minimum_space_249nm": 0,
+        "conservative_long_space_349nm": 0
+      }
+    },
+    "39/0": {
+      "connected_regions": 8,
+      "markers": {
+        "grid_1nm": 0,
+        "minimum_width_600nm": 0,
+        "minimum_space_5000nm": 0
+      }
+    },
+    "41/0": {
+      "connected_regions": 16,
+      "markers": {
+        "grid_1nm": 0,
+        "minimum_width_2000nm": 0,
+        "minimum_space_5000nm": 0
+      }
+    },
+    "22/0": {
+      "connected_regions": 0,
+      "markers": {
+        "grid_1nm": 0,
+        "minimum_width_20000nm": 0,
+        "minimum_space_20000nm": 0
+      }
+    },
+    "99/0": {
+      "connected_regions": 1,
+      "markers": {
+        "grid_1nm": 0
+      }
+    },
+    "100/0": {
+      "connected_regions": 0,
+      "markers": {
+        "grid_1nm": 0,
+        "minimum_width_250nm": 0,
+        "minimum_space_250nm": 0
+      }
+    }
+  },
+  "marker_count": 0,
+  "official_public_macro_run": false,
+  "foundry_full_drc": false,
+  "fabrication_ready": false,
+  "interpretation": "Independent KLayout Python checks based on pinned thresholds; conservative 349 nm screens replace conditional length checks; NOT an execution of the foundry public macro or foundry DRC. Full macro is a separate CI job."
+}

@@ -1,0 +1,47 @@
+# Research layout candidate only: do not populate R0 calibration or release inputs from this file.
+architecture:
+  id: CROW_SIN300_R1_EXTERNAL_CONTACT
+  status: GEOMETRY_REDESIGN_CANDIDATE_NOT_MASK_RELEASE
+  predecessor: CROW_SIN300_THERMAL_TUNING_R0
+  process: CORNERSTONE_SIN300
+  pdk_commit: 8ee990c9cfe779afababc51a16a87ba64b7daee1
+  optical_source: "Preserve R0 eight-ring optical master, official grating GDS and end buses without editing layers 203/0 or 204/0."
+  heater:
+    centerline_radius_um: 83.0
+    width_um: 2.0
+    arc_sweep_deg: 90.0
+    terminal_length_um: 12.0
+    # For each ring the arc faces away from its end bus. Adjacent rings alternate.
+    orientations: [bottom, top, bottom, top, bottom, top, bottom, top]
+    layer: [39, 0]
+  external_contacts:
+    layer: [41, 0]
+    route_width_um: 5.0
+    overlap_length_um: 5.0
+    pad_width_um: 80.0
+    pad_height_um: 80.0
+    pad_center_offset_y_um: 170.0
+    pad_inner_route_overlap_um: 8.0
+    # 80 µm width matches the pinned dc cross-section; pad height/landing placement are design proposals.
+    interface_status: INDEPENDENT_PROBE_LANDING_CANDIDATE_NOT_PACKAGE_APPROVED
+  geometry_gates:
+    minimum_tin_optical_projected_clearance_um: 1.0
+    minimum_al_optical_projected_clearance_um: 3.0
+    minimum_same_layer_metal_spacing_um: 10.0
+    minimum_tin_al_geometric_overlap_um: 2.0
+  cladding_opening_layer_22: INTENTIONALLY_EMPTY
+  label_layer_100: INTENTIONALLY_EMPTY_PENDING_FOUNDRY_LABEL_REVIEW
+  floorplan_layer_99: PRESERVE_INFORMATION_ONLY_BASELINE
+  top_cell: Cell0_INSTITUTION_PENDING_R1
+  release:
+    architecture_promoted_to_active: false
+    r0_optical_calibration_reusable_as_r1: false
+    r0_thermal_calibration_reusable_as_r1: false
+    coupling_validated: false
+    thermal_validated: false
+    metal_absorption_validated: false
+    package_verified: false
+    foundry_full_drc: NOT_RUN
+    fabrication_ready: false
+    gate_fidelity_target: 0.99
+    physical_gate_fidelity_verified: false

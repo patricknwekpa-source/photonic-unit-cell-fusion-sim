@@ -4,7 +4,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 
-## Project roadmap and narrated simulation demo
+## R1 external-contact design review
+
+[![R1 chip layout and external contacts](docs/demo/sin300_r1_poster.jpg)](docs/demo/sin300_r1_architecture.mp4)
+
+[Watch the 66-second narrated architecture film](docs/demo/sin300_r1_architecture.mp4) · [Review dimensions and qualification gates](docs/architecture/SIN300_R1_EXTERNAL_CONTACT.md) · [Inspect all eight heater cross-sections](docs/architecture/r1_radial_sections.json)
+
+R1 preserves the eight-ring optical masks and moves the heaters and contacts outside the rings. The proposed 80 × 80 µm pads require packaging review. R0 remains the active baseline while thermal, optical and manufacturing checks are open.
+
+## Project roadmap and earlier R0 demonstrations
 
 - [2027 engineering and qualification roadmap](docs/ROADMAP_2027.md)
 [![Narrated cinematic cutaway of the eight-ring SiN300 CROW](docs/demo/crow_cinematic_poster.jpg)](docs/demo/crow_cinematic_demo.mp4)
