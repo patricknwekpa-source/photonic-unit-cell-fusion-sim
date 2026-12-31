@@ -239,6 +239,22 @@ jobs:
             results/sin300_bend_test_coupon_pre_drc.lyrdb
             results/sin300_bend_test_coupon_pre_drc_summary.json
           if-no-files-found: warn
+      - name: Compare R0 and R1 research scenarios and verify numerical summaries
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python tools/research_screen.py
+          python -m unittest discover -s tests -p test_research_screen.py -v
+          python tools/replicate_research.py --ci
+          python tools/build_research_console.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-console-scenarios-only
+          if-no-files-found: error
+          path: |
+            results/research_screen.json
+            results/research_readiness.json
+            results/research_console.html
       - name: Upload SiN300 optical candidate GDS
         uses: actions/upload-artifact@v4
         with:
@@ -336,4 +352,3 @@ jobs:
             results/sin300_curved_coupler_screen.json
             results/sin300_femwell_thermal_cross_section.json
           if-no-files-found: error
-
