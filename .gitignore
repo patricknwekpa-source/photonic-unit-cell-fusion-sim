@@ -16,3 +16,18 @@ experiments/bench_fusion/analysis_output.json
 
 # Generated upstream CORNERSTONE heater reference package and cached source files.
 gds/open_pdk_sin300/heater_reference/
+
+# Keep rendered video and caption tracks outside the research tree.
+*.[mM][pP]4
+*.[mM]4[vV]
+*.[mM][oO][vV]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[aA][vV][iI]
+*.[mM][pP][eE][gG]
+*.[mM][pP][gG]
+*.[oO][gG][vV]
+*.[wW][mM][vV]
+*.[fF][lL][vV]
+*.[sS][rR][tT]
+*.[vV][tT][tT]

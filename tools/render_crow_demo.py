@@ -5,14 +5,13 @@ from __future__ import annotations
 import argparse
 import math
 from pathlib import Path
-import subprocess
 
 import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-W, H, FPS, DURATION = 960, 540, 20, 32
+W, H = 960, 540
 BG, CARD, INK, MUTED = "#0b1827", "#122439", "#e7f3fc", "#9fb5c9"
 CYAN, GOLD, TEAL = "#5dd9fa", "#ffc675", "#6fe7b7"
 
@@ -71,7 +70,6 @@ def frame(t, a, s):
         txt(35,101,subtitle,16,MUTED)
         d.line((35,493,925,493),fill="#294053",width=1)
         txt(35,507,"ILLUSTRATIVE MODEL  •  NO MEASURED DEVICE DATA  •  NOT FABRICATION READY",13,GOLD,True)
-        d.rectangle((35,532,35+890*t/DURATION,535),fill=CYAN)
     n=a["optical_geometry"]["ring_count"]; g=a["optical_geometry"]
     def chain(y, energy=None, hot=False):
         xs=np.linspace(92,868,n); rad=min(42,int((xs[1]-xs[0])/2)-2)
@@ -123,26 +121,14 @@ def frame(t, a, s):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output",type=Path,required=True)
-    parser.add_argument("--audio",type=Path,help="Optional original narration WAV")
-    args=parser.parse_args()
-    a,s=configuration()
-    args.output.parent.mkdir(parents=True,exist_ok=True)
-    cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-"]
-    if args.audio:
-        cmd += ["-i",str(args.audio),"-map","0:v:0","-map","1:a:0","-af","volume=7dB,apad","-c:a","aac","-b:a","96k","-t",str(DURATION)]
-    else:
-        cmd += ["-an"]
-    cmd += ["-c:v","libx264","-preset","fast","-crf","24","-pix_fmt","yuv420p","-movflags","+faststart",str(args.output)]
-    with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
-        assert proc.stdin is not None
-        for i in range(FPS*DURATION):
-            proc.stdin.write(frame(i/FPS,a,s).tobytes())
-        proc.stdin.close()
-        if proc.wait():
-            raise RuntimeError("ffmpeg render failed")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True, help="Directory for four static PNG diagrams")
+    args = parser.parse_args()
+    a, s = configuration()
+    args.output.mkdir(parents=True, exist_ok=True)
+    for name, t in [("geometry", 0), ("exchange", 12.4), ("detuned", 20.55), ("qualification", 26)]:
+        frame(t, a, s).save(args.output / (name + ".png"))
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()

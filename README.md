@@ -14,14 +14,14 @@ Open the latest successful Verify run and download **research-console-scenarios-
 
 ![R1 chip layout and external contacts](docs/demo/sin300_r1_poster.jpg)
 
-[Review dimensions and qualification gates](docs/architecture/SIN300_R1_EXTERNAL_CONTACT.md) · [Inspect all eight heater cross-sections](docs/architecture/r1_radial_sections.json)
+[Rebuild static views](docs/demo/R1_VIEWS.md) · [Review dimensions and qualification gates](docs/architecture/SIN300_R1_EXTERNAL_CONTACT.md) · [Inspect all eight heater cross-sections](docs/architecture/r1_radial_sections.json)
 
 R1 preserves the eight-ring optical masks and moves the heaters and contacts outside the rings. The proposed 80 × 80 µm pads require packaging review. R0 remains the active baseline while thermal, optical and manufacturing checks are open.
 
 ## Roadmap and model evidence
 
 - [2027 engineering and qualification roadmap](docs/ROADMAP_2027.md)
-- [R0 layer dimensions and rationale](docs/demo/CINEMATIC_DEMONSTRATOR.md) · [Nominal layer evidence](docs/demo/crow_layer_evidence.json)
+- [R0 layer dimensions and rationale](docs/demo/R0_LAYERS.md) · [Nominal layer evidence](docs/demo/crow_layer_evidence.json)
 - [Eight-ring coupled-mode calculation](docs/demo/README.md)
 
 The coupled-mode model illustrates energy exchange in an ideal lossless chain. The separate conditional CZ research model has a 99%+ fidelity target that remains unverified.

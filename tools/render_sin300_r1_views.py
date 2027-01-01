@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build six engineering-film scenes from the audited R1 polygons, report and CGI.
+"""Build six static engineering views from the audited R1 polygons, report and CGI.
 This is a geometry explainer, not electromagnetic/thermal simulation or microscopy.
 """
 
-import argparse, json, math, subprocess, textwrap
+import argparse, json, math, textwrap
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -342,91 +342,12 @@ def make(data, report, assets, out):
     im.save(out / "scene_6.png")
 
 
-def video(out, narration, path):
-    clips = []
-    for i in range(1, 7):
-        fn = out / f"scene_{i}.png"
-        clip = out / f"scene_{i}.mp4"
-        # Slight cinematic push-in with safe margins; exact diagrams remain stable.
-        filt = (
-            "scale=1440:810,setsar=1,fade=t=in:st=0:d=0.22,fade=t=out:st=10.78:d=0.22"
-        )
-        if i == 1:
-            filt = "scale=2880:1620,zoompan=z='1+0.00008*on':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=264:s=1440x810:fps=24,fade=t=in:st=0:d=0.22,fade=t=out:st=10.78:d=0.22"
-        subprocess.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-y",
-                "-loop",
-                "1",
-                "-i",
-                str(fn),
-                "-t",
-                "11",
-                "-vf",
-                filt,
-                "-r",
-                "24",
-                "-an",
-                "-c:v",
-                "libx264",
-                "-pix_fmt",
-                "yuv420p",
-                "-preset",
-                "fast",
-                "-crf",
-                "21",
-                str(clip),
-            ],
-            check=True,
-        )
-        clips.append(clip)
-    concat = out / "concat.txt"
-    concat.write_text("".join(f"file '{p.name}'\n" for p in clips))
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-y",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(concat),
-            "-i",
-            str(narration),
-            "-map",
-            "0:v:0",
-            "-map",
-            "1:a:0",
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
-            "-t",
-            "66",
-            "-movflags",
-            "+faststart",
-            str(path),
-        ],
-        check=True,
-    )
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("visual_geometry", type=Path)
     p.add_argument("report", type=Path)
     p.add_argument("assets", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("--narration", type=Path)
-    p.add_argument("--mp4", type=Path)
     a = p.parse_args()
     data = json.loads(a.visual_geometry.read_text())
     report = json.loads(a.report.read_text())
@@ -439,8 +360,6 @@ def main():
     ):
         raise ValueError("Recheck apex cross-section before rendering")
     make(data, report, a.assets, a.output)
-    if a.narration and a.mp4:
-        video(a.output, a.narration, a.mp4)
 
 
 if __name__ == "__main__":
