@@ -131,7 +131,7 @@ rate is inferred from clearance or gap alone.
 5. Require an independent quantum process definition, traceable model
    inputs, leakage, loss and uncertainty, and a validated process-level
    average gate-fidelity lower bound at or above the separate 99% target.
-   The passive CROW is not a demonstrated CZ gate. An attractive film or
+   The passive CROW is not a demonstrated CZ gate. A layout drawing or
    zero DRC markers cannot justify a physical gate-fidelity figure.
 
 All promotion/release flags remain closed, irrespective of geometry
@@ -155,7 +155,7 @@ python tools/audit_sin300_r1_klayout_geometry.py \
 python -m unittest discover -s tests -p "test_sin300_r1_external_contact.py" -v
 ```
 
-### Cross-section check for the film
+### Cross-section check for the static views
 
 [Eight independent radial cuts](r1_radial_sections.json) through the heater
 apices each show 1.400 µm of lateral clearance and no intersecting Al. The

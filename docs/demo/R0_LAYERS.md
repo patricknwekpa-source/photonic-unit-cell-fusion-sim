@@ -1,6 +1,4 @@
-# Photonic Unit Cell — cinematic engineering demonstrator
-
-[Narration](cinematic_narration.md) · [Closed-caption file](cinematic_captions.srt)
+# R0 geometry and material layers
 
 ![Cinematic cutaway of the eight-ring device region](crow_cinematic_poster.jpg)
 
@@ -15,14 +13,7 @@ itself a demonstrated bend-loss specification. Per-ring TiN thermal trimming
 is slow/quasi-static, not a replacement for external fast electro-optic
 modulation.
 
-The computed animation uses the existing ideal closed lossless coupled-mode
-model. Its normalized time Jt and stored-energy populations are unitless.
-It is **not a full-wave electromagnetic field or measured throughput**.
-The CGI is an original geometry-based illustration (not a fabrication
-photograph, full die, mask file, or calibrated electromagnetic rendering).
-The standard grating-coupler geometry is deliberately not redrawn; end buses
-are shown truncated. The physical mask remains controlled by the pinned PDK
-and the generated GDS candidate, not this video.
+The geometry illustration omits the grating couplers and shows truncated buses. Use the pinned PDK and generated GDS for mask review.
 
 ## Traceable nominal layer contract
 
@@ -48,15 +39,9 @@ The layer contract can be rebuilt before each presentation revision:
 python tools/build_crow_layer_evidence.py --output /tmp/crow/assets/layers.json
 python -m unittest discover -s tests -p test_crow_layer_evidence.py -v
 blender -b -P tools/render_crow_cinematic_stills.py -- /tmp/crow/assets/layers.json /tmp/crow/assets
-python tools/render_crow_cinematic_video.py --assets /tmp/crow/assets \
-  --contract /tmp/crow/assets/layers.json --output /tmp/crow/cinematic_silent.mp4
 ```
-Blender 4.x (Cycles CPU), ffmpeg with libx264, NumPy, PyYAML, Pillow,
-and DejaVu Sans fonts are required. For a narrated render, add
-`--audio /path/to/authorized_80_second_narration.wav`. The original
-speech is synthetic; the published transcript is the source script.
-Revisit the narration, hard-coded explanatory text and rendered visuals if
-the YAML values or qualification state change.
+
+Use Blender 4.x for static views. Check the nominal input values before interpreting the illustrations.
 
 ## Qualification boundary
 
